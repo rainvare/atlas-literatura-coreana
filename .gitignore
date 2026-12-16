@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 *.xml.bz2
 datos/traducciones_es.json.bak
+datos/ws.db

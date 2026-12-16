@@ -43,7 +43,7 @@ def _corta(g: str, n: int = 90) -> str:
     return g if len(g) <= n else g[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
-def construir(lemas: dict[str, list], dic_en: Path, dic_es: Path, traducir=None) -> dict:
+def construir(lemas: dict[str, list], dic_en: Path, dic_es: Path, traducir=None, previo: dict | None = None) -> dict:
     """lemas: {lema: [frecuencia, etiqueta]}. Devuelve {lema: {...}}."""
     es = {}
     for line in open(dic_es, encoding="utf-8"):
@@ -81,6 +81,10 @@ def construir(lemas: dict[str, list], dic_en: Path, dic_es: Path, traducir=None)
             r["es_fuente"] = "wikcionario"
         r.setdefault("rr", romanizar(w))
         out[w] = r
+    for w, r in out.items():  # reutiliza glosas automáticas ya calculadas para la misma glosa inglesa
+        p = (previo or {}).get(w)
+        if p and "es" not in r and p.get("es_fuente") == "auto" and p.get("en") == r.get("en"):
+            r["es"], r["es_fuente"] = p["es"], "auto"
     if traducir:
         # Se traduce segmento por segmento, con un artículo o un «to» delante para dar contexto
         # gramatical (sin él, «well» sale «bien» en vez de «pozo»), y luego se quita.

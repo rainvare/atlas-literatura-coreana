@@ -63,6 +63,7 @@ def limpiar(wt: str) -> str:
     """Wikitexto → texto plano conservando versos y párrafos."""
     t = re.split(r"^==\s*라이선스\s*==", wt, flags=re.M)[0]
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
+    t = re.sub(r"__[A-Z]+__", "", t)  # palabras mágicas (__NOTOC__…)
     t = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>", "", t, flags=re.S)
     for _ in range(4):  # plantillas anidadas
         t = re.sub(r"\{\{[^{}]*\}\}", "", t)

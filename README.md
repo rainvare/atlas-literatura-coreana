@@ -1,27 +1,36 @@
 # Atlas computacional de la literatura coreana
 
-Web interactiva y motor de lectura para la literatura coreana moderna de dominio público: 38 obras de 12 autores (1920–1946), con mapa de lugares, línea de tiempo, red de revistas y escuelas, estilometría, catálogo de traducciones al español y un lector anotado palabra por palabra. La interfaz está en español, coreano e inglés.
+Web interactiva y motor de lectura para la literatura coreana moderna de dominio público: 2.369 obras de 71 autores (1876–1962), unos 6,3 millones de palabras. Incluye mapa de lugares, línea de tiempo, red de revistas y escuelas, estilometría, catálogo de traducciones al español y un lector anotado palabra por palabra. La interfaz está en español, coreano e inglés.
 
 **Sitio:** https://rainvare.github.io/atlas-literatura-coreana/
+
+| Género | Obras |
+|---|---|
+| poesía | 1495 |
+| narrativa | 471 |
+| ensayo | 251 |
+| infantil | 137 |
+| teatro | 15 |
 
 ## Qué hay en el sitio
 
 | Vista | Qué muestra | De dónde sale |
 |---|---|---|
-| Mapa | 50 lugares nombrados en las obras (tamaño = menciones) y el lugar de nacimiento de cada autor | Nombres propios detectados por Kiwi, geocodificados con Wikidata y revisados a mano |
-| Tiempo | Cada obra en su año y la vida de cada autor, sobre los periodos de la historia literaria | Corpus + notas editoriales |
+| Mapa | 101 lugares nombrados en las obras (tamaño = menciones) y el lugar de nacimiento de los autores | Nombres propios detectados por Kiwi, geocodificados con Wikidata y revisados a mano; se cuentan solo al inicio de palabra |
+| Tiempo | Obras por año y género, y la vida de cada autor con sus obras, sobre los periodos de la historia literaria | Años de las páginas de autor de Wikisource (no todas las obras tienen año) |
 | Red | Autores unidos a revistas (Changjo, Baekjo, Gaebyeok, Simunhak), grupos (Guinhoe), corrientes y escuelas | Historia literaria general, marcada como «nota editorial» |
-| Estilo | Mapa PCA de la frecuencia de partículas y terminaciones (estilometría de Burrows), tabla de rasgos y palabras distintivas (TF-IDF) | Análisis morfológico propio |
+| Estilo | Mapa PCA de la frecuencia de partículas y terminaciones (estilometría de Burrows), por autor o por obra (desde 400 palabras), tabla de rasgos y palabras distintivas (TF-IDF) | Análisis morfológico propio |
 | Traducciones | Títulos publicados en español, editoriales, traductores y países | API abierta de LTI Korea (se genera con un script; ver abajo) |
 | Lector | Texto coreano con glosa al tocar cada palabra (morfemas, lema, español, inglés, hanja, romanización), texto paralelo en español, ortografía de época, notas de contexto y chat | Corpus + glosario + traducciones de trabajo |
-| Concordancias | Búsqueda por lema o texto literal en todo el corpus, en formato KWIC | Índice de lemas |
+| Concordancias | Búsqueda por lema en todo el corpus (total y una muestra de hasta 300 apariciones repartida por las obras) o por texto literal dentro de un autor, en formato KWIC | Índice de lemas |
 
 ## Fuentes y licencias
 
-- **Textos:** volcado completo de Wikisource coreano (`kowikisource-pages-articles`). Solo obras cuyo autor murió hace más de 70 años, de dominio público.
+- **Textos:** volcado completo de Wikisource coreano (`kowikisource-pages-articles`), siguiendo la lista de obras de cada página de autor. Entran los autores coreanos nacidos entre 1840 y 1935 y muertos en 1962 o antes: en Corea sus obras son de dominio público, porque el plazo de 30 o 50 años venció antes de la ampliación a 70 años de 2013. Se excluyen las traducciones, los textos en chino clásico y las secciones no literarias.
+- **Quedan fuera por ahora:** autores con fecha de muerte desconocida, sobre todo escritores que pasaron al Norte (Yi Tae-jun, Kim Gi-rim, Kim Eok, Hyeon Deok, An Hoe-nam…), hasta verificar su situación uno por uno; y los clásicos de Joseon, que necesitan otro analizador.
 - **Autores y lugares:** Wikidata (CC0), con revisión manual de coordenadas y nombres.
 - **Glosario:** Wikcionario en inglés y en español, vía los volcados de kaikki.org (CC BY-SA 4.0). Donde no hay glosa española, se traduce la inglesa con Opus-MT (Helsinki-NLP, CC BY 4.0), y el lector la marca como «automática». `datos/glosario.json` hereda la licencia CC BY-SA.
-- **Traducciones de trabajo** (`datos/traducciones_trabajo.json`): versiones al español de los 18 poemas, alineadas verso a verso y hechas con asistencia de IA para estudio. No son traducciones publicadas; el lector lo advierte.
+- **Traducciones de trabajo** (`datos/traducciones_trabajo.json`): versiones al español de 18 poemas, alineadas verso a verso y hechas con asistencia de IA para estudio. No son traducciones publicadas; el lector lo advierte.
 - **Catálogo de traducciones:** LTI Korea, «한국문학 번역출간도서정보» (data.go.kr 3043698), bajo la Korea Open Government License (atribución, uso no comercial). El robots.txt de la biblioteca de LTI no admite rastreadores automáticos, por eso el catálogo se descarga con un script que ejecuta una persona.
 
 ## Cómo se construye
@@ -29,8 +38,10 @@ Web interactiva y motor de lectura para la literatura coreana moderna de dominio
 ```bash
 pip install -r requirements.txt
 
-# 1. Corpus desde el volcado de Wikisource (~150 MB)
-python -m atlas.volcado ruta/a/kowikisource-AAAAMMDD-pages-articles.xml.bz2
+# 1. Corpus desde el volcado de Wikisource (~150 MB): primero a SQLite, después las obras
+python -m atlas.volcado_completo cargar ruta/a/kowikisource-AAAAMMDD-pages-articles.xml.bz2
+python -m atlas.volcado_completo construir
+python -m atlas.autores_wd          # metadatos de autores en Wikidata
 
 # 2. (opcional) Catálogo de traducciones al español desde la API de LTI Korea
 python -m atlas.traducciones_lti
@@ -63,13 +74,16 @@ El chat recibe el texto completo de la obra (o sus primeros 14.000 caracteres) y
 - La ortografía de época (por ejemplo, la de Yi Sang) se analiza peor; el lector lo avisa.
 - La posición de los poemas breves en el mapa de estilo es inestable, porque tienen pocas palabras.
 - Las menciones de lugares se cuentan por coincidencia literal del nombre; algunas pueden ser homónimos.
-- 3.800 lemas (sobre todo nombres propios, dialecto y formas raras) no tienen glosa.
+- El glosario cubre el 90 % de las apariciones de palabras (sin contar nombres propios). Muchas glosas españolas son traducción automática de la inglesa y están marcadas.
+- Una cuarta parte de las obras no tiene año en Wikisource y no aparece en la línea de tiempo.
+- El análisis de cada palabra es el de su primera aparición en el corpus; en palabras ambiguas puede no ser el del contexto.
 
 ## Estructura
 
 ```
 atlas/            pipeline en Python (corpus, análisis, glosario, contexto, construcción)
-datos/            corpus, glosario, lugares curados, traducciones de trabajo
-docs/             sitio estático (GitHub Pages): index.html, app.js, i18n.js, estilo.css, datos/
+datos/            corpus (una obra por archivo), glosario, lugares curados, traducciones de trabajo
+docs/             sitio estático (GitHub Pages): index.html, app.js, i18n.js, estilo.css
+docs/datos/       catálogo, textos por partes y fragmentos de análisis, glosario y concordancias
 tests/            comprobaciones de datos
 ```

@@ -10,25 +10,36 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf = (n) => new Intl.NumberFormat(estado.idioma).format(n);
 const vista = () => $("#vista");
+const encod = (id) => encodeURIComponent(id);
 
 async function datos(nombre) {
   if (!estado.cache[nombre]) estado.cache[nombre] = fetch("datos/" + nombre).then((r) => { if (!r.ok) throw new Error(nombre); return r.json(); });
   return estado.cache[nombre];
 }
-const encod = (id) => encodeURIComponent(id);
+// Fragmento al que va una palabra o lema (igual que atlas/construir.py: sílaba inicial sin consonante final).
+function clave(s) { const c = s.codePointAt(0); return c >= 0xac00 && c <= 0xd7a3 ? String(Math.floor((c - 0xac00) / 28)) : "x"; }
+const lemaDe = (f, tag) => (/^(VV|VA|VX|VCP|VCN)/.test(tag) ? f + "다" : f);
+
+async function catalogo() {
+  if (!estado.cat) {
+    const [obras, autores] = await Promise.all([datos("obras.json"), datos("autores.json")]);
+    estado.cat = { obras, autores, porId: Object.fromEntries(obras.map((o) => [o.id, o])), autor: Object.fromEntries(autores.map((a) => [a.ko, a])) };
+  }
+  return estado.cat;
+}
 
 function tituloObra(o) {
-  if (estado.idioma === "ko") return o.titulo;
-  return (estado.idioma === "en" ? o.titulo_en : o.titulo_es) || o.titulo;
+  if (estado.idioma === "ko") return o.t;
+  return (estado.idioma === "en" ? o.en : o.es) || "";
 }
 function nombreAutor(a) { return estado.idioma === "ko" ? a.ko : a.es; }
-function nombreAutorObra(o) { return estado.idioma === "ko" ? o.autor : o.autor_es; }
+function nombreKo(ko) { const a = estado.cat?.autor[ko]; return a ? nombreAutor(a) : ko; }
 function campo(o, base) { return o[base + "_" + estado.idioma] || o[base + "_es"] || o[base] || ""; }
-const generoT = (g) => t({ "poesía": "poesia", "narrativa": "narrativa", "ensayo": "ensayo" }[g] || g);
-const colorGenero = (g) => `var(--g-${{ "poesía": "poesia", "narrativa": "narrativa", "ensayo": "ensayo" }[g]})`;
-const simboloGenero = (g) => ({ "poesía": d3.symbolCircle, "narrativa": d3.symbolSquare, "ensayo": d3.symbolTriangle }[g]);
-
-// En pantallas estrechas el viewBox encoge el texto: este factor lo devuelve a un tamaño legible.
+const GENEROS = ["poesía", "narrativa", "ensayo", "infantil", "teatro"];
+const claveGen = { "poesía": "poesia", "narrativa": "narrativa", "ensayo": "ensayo", "infantil": "infantil", "teatro": "teatro" };
+const generoT = (g) => t(claveGen[g] || g);
+const colorGenero = (g) => `var(--g-${claveGen[g] || "poesia"})`;
+const simboloGenero = (g) => ({ "poesía": d3.symbolCircle, "narrativa": d3.symbolSquare, "ensayo": d3.symbolTriangle, "infantil": d3.symbolDiamond, "teatro": d3.symbolStar }[g] || d3.symbolCircle);
 const escalaTexto = (anchoVista, sel) => Math.min(2.4, Math.max(1, anchoVista / ($(sel)?.clientWidth || anchoVista)));
 
 function tooltip(html, ev) {
@@ -38,71 +49,71 @@ function tooltip(html, ev) {
   const x = Math.min(ev.clientX + 14, innerWidth - tt.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tt.offsetHeight - 8);
   tt.style.left = x + "px"; tt.style.top = y + "px";
 }
-
 function aplicarIdioma() {
   document.documentElement.lang = estado.idioma;
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("[data-idioma]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.idioma === estado.idioma));
   document.title = t("titulo");
 }
-
-function aplicarTema(tema) {
-  document.documentElement.dataset.tema = tema;
-  guardado("tema", tema);
+function aplicarTema(tema) { document.documentElement.dataset.tema = tema; guardado("tema", tema); }
+function leyendaGeneros(gs = GENEROS) {
+  const s = (g) => `<svg width="14" height="14"><path transform="translate(7,7)" d="${d3.symbol(simboloGenero(g), 70)()}" fill="${colorGenero(g)}"/></svg>`;
+  return `<div class="leyenda">${gs.map((g) => `<span>${s(g)}${esc(generoT(g))}</span>`).join("")}</div>`;
 }
+function chocan(caja, puestas) { return puestas.some((p) => !(caja[2] < p[0] || caja[0] > p[2] || caja[3] < p[1] || caja[1] > p[3])); }
+const enlaceObra = (o, extra = "") => `<a href="#leer/${encod(o.id)}${extra}" lang="ko">${esc(o.t)}</a>`;
 
 // ---------- Enrutado ----------
 const VISTAS = { inicio, mapa, tiempo, red, estilo, traducciones, leer, buscar };
 async function enrutar() {
   const [nombre, ...resto] = (location.hash.slice(1) || "inicio").split("/");
-  const [base, query] = nombre.split("?");
+  const crudo = resto.join("/");
+  const [base] = nombre.split("?");
+  const [idParte, query] = (resto.length ? crudo : nombre).split("?");
   const f = VISTAS[base] || inicio;
   document.querySelectorAll("#pestanas a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + (VISTAS[base] ? base : "inicio") ? "page" : "false"));
   tooltip(null);
   $("#chat").hidden = true;
   const params = new URLSearchParams(query || "");
-  try { await f(decodeURIComponent(resto.join("/")), params); }
+  try { await catalogo(); await f(resto.length ? decodeURIComponent(idParte) : "", params); }
   catch (e) { console.error(e); vista().innerHTML = `<p class="aviso">Error: ${esc(e.message)}</p>`; }
 }
 
 // ---------- Inicio ----------
 async function inicio() {
-  const [res, obras] = await Promise.all([datos("resumen.json"), datos("obras.json")]);
-  const destacadas = ["sowol-진달래꽃", "dongju-서시", "hyoseok-메밀꽃_필_무렵", "jingeon-운수_좋은_날", "sang-날개", "yongun-님의_침묵"]
-    .map((id) => obras.find((o) => o.id === id)).filter(Boolean);
+  const res = await datos("resumen.json"), { obras, autores, porId } = estado.cat;
+  const destacadas = ["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵"].map((id) => porId[id]).filter(Boolean);
+  const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
   vista().innerHTML = `
     <section class="hero">
-      <div>
-        <h1>${esc(t("hero_t"))}</h1>
-        <p>${esc(t("hero_p"))}</p>
-        <div class="botones">
-          <a class="boton principal" href="#leer/sowol-진달래꽃">${esc(t("empezar_leer"))}</a>
-          <a class="boton" href="#mapa">${esc(t("ver_mapa"))}</a>
-        </div>
-      </div>
-      <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,
-        <small>윤동주, 「서시」 (1941)</small></blockquote>
+      <div><h1>${esc(t("hero_t"))}</h1><p>${esc(t("hero_p"))}</p>
+        <div class="botones"><a class="boton principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))}</a><a class="boton" href="#mapa">${esc(t("ver_mapa"))}</a></div></div>
+      <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
     </section>
     <div class="cifras">
       <div class="cifra"><b>${nf(res.obras)}</b><span>${esc(t("obras"))}</span></div>
       <div class="cifra"><b>${nf(res.autores)}</b><span>${esc(t("autores"))}</span></div>
       <div class="cifra"><b>${nf(res.palabras)}</b><span>${esc(t("palabras"))}</span></div>
       <div class="cifra"><b>${nf(res.lugares)}</b><span>${esc(t("lugares"))}</span></div>
-      <div class="cifra"><b>${nf(res.lemas)}</b><span>${esc(t("lemas"))}</span></div>
+      <div class="cifra"><b>${nf(res.glosados)}</b><span>${esc(t("lemas"))}</span></div>
     </div>
+    ${leyendaGeneros()}<p class="intro">${GENEROS.map((g) => `${esc(generoT(g))}: ${nf(res.generos[g] || 0)}`).join(" · ")}</p>
     <div class="columnas">
       <section><h2>${esc(t("destacadas"))}</h2><div class="tarjetas">${destacadas.map(tarjeta).join("")}</div></section>
       <section><h2>${esc(t("metodo_t"))}</h2><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
-    </div>`;
+    </div>
+    <h2>${esc(t("lista_autores"))}</h2>
+    <div class="autores-lista">${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
+      `<a href="#leer?a=${encod(a.ko)}">${esc(nombreAutor(a))} <small>${estado.idioma === "ko" ? "" : esc(a.ko) + " · "}${a.nac}–${a.muerte} · ${porAutor.get(a.ko) || 0}</small></a>`).join("")}</div>`;
 }
 function tarjeta(o) {
-  return `<a class="tarjeta" href="#leer/${encod(o.id)}"><div class="ko" lang="ko">${esc(o.titulo)}</div>
-    <div>${estado.idioma === "ko" ? "" : esc(tituloObra(o))}</div>
-    <div class="meta">${esc(nombreAutorObra(o))} · ${o.anio} · <span class="chip"><i style="background:${colorGenero(o.genero)}"></i>${esc(generoT(o.genero))}</span></div></a>`;
+  return `<a class="tarjeta" href="#leer/${encod(o.id)}"><div class="ko" lang="ko">${esc(o.t)}</div><div>${esc(tituloObra(o))}</div>
+    <div class="meta">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · <span class="chip"><i style="background:${colorGenero(o.g)}"></i>${esc(generoT(o.g))}</span></div></a>`;
 }
 
 // ---------- Mapa ----------
 let mundo;
+const MUNDO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
 async function mapa() {
   vista().innerHTML = `<h2>${esc(t("mapa_t"))}</h2><p class="intro">${esc(t("mapa_p"))}</p>
     <div class="lienzo"><div class="figura" id="fig-mapa">
@@ -110,30 +121,26 @@ async function mapa() {
     </div><aside class="detalle" id="det-mapa"><p class="vacio">${esc(t("mapa_p"))}</p></aside></div>
     <div class="leyenda"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--lugar)"/></svg>${esc(t("lugar"))}</span>
       <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="var(--nac)"/></svg>${esc(t("nacimiento"))}</span></div>`;
-  mundo = mundo || await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then((r) => r.json()).catch(() => null);
-  const [lugares, autores, obras] = await Promise.all([datos("lugares.json"), datos("autores.json"), datos("obras.json")]);
+  mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
+  const lugares = await datos("lugares.json"), { autores } = estado.cat;
   const W = 900, H = 720;
-  const marco = { type: "MultiPoint", coordinates: [[119, 30.5], [141.5, 44.5]] };
-  const proy = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], marco);
-  const camino = d3.geoPath(proy);
+  const proy = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], { type: "MultiPoint", coordinates: [[115.5, 30.5], [141.5, 46.5]] });
   const svg = d3.select("#fig-mapa").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("mapa_t"));
   svg.append("rect").attr("width", W).attr("height", H).attr("fill", "var(--mar)");
   const g = svg.append("g");
-  if (mundo) g.append("path").attr("class", "tierra").attr("d", camino(topojson.feature(mundo, mundo.objects.countries)));
+  if (mundo) g.append("path").attr("class", "tierra").attr("d", d3.geoPath(proy)(topojson.feature(mundo, mundo.objects.countries)));
   const total = (l) => d3.sum(Object.values(l.menciones));
-  const r = d3.scaleSqrt().domain([1, d3.max(lugares, total)]).range([3.5, 16]);
-  const capaL = g.append("g"), capaA = g.append("g"), capaT = g.append("g");
-  const nodosL = capaL.selectAll("circle").data(lugares.sort((a, b) => total(b) - total(a))).join("circle")
+  const r = d3.scaleSqrt().domain([1, d3.max(lugares, total)]).range([3, 18]);
+  const nodosL = g.append("g").selectAll("circle").data([...lugares].sort((a, b) => total(b) - total(a))).join("circle")
     .attr("class", "marca-dato").attr("fill", "var(--lugar)").attr("fill-opacity", .85)
-    .attr("cx", (d) => proy([d.lon, d.lat])[0]).attr("cy", (d) => proy([d.lon, d.lat])[1]).attr("r", (d) => r(total(d)))
-    .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.ko)}</b> ${esc(estado.idioma === "en" ? d.en : d.es)}<br>${total(d)} ${esc(t("menciones"))}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleLugar(d, obras));
-  const porLugar = d3.group(autores, (a) => a.coord.join());
-  const nodosA = capaA.selectAll("rect").data([...porLugar.values()]).join("rect")
-    .attr("class", "marca-dato").attr("fill", "var(--nac)")
-    .on("mousemove", (ev, d) => tooltip(`<b>${esc(t("nacimiento"))}</b><br>${d.map((a) => esc(nombreAutor(a))).join(", ")} · ${esc(d[0].nac_lugar)}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleNacimiento(d, obras));
-  const etiquetas = capaT.selectAll("text").data(lugares).join("text").attr("class", "etiqueta")
+    .attr("cx", (d) => proy([d.lon, d.lat])[0]).attr("cy", (d) => proy([d.lon, d.lat])[1])
+    .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.ko)}</b> ${esc(estado.idioma === "en" ? d.en : d.es)}<br>${nf(total(d))} ${esc(t("menciones"))} · ${Object.keys(d.menciones).length} ${esc(t("obra_n"))}`, ev))
+    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleLugar(d));
+  const porLugar = d3.group(autores.filter((a) => a.coord), (a) => a.coord.join());
+  const nodosA = g.append("g").selectAll("rect").data([...porLugar.values()]).join("rect").attr("class", "marca-dato").attr("fill", "var(--nac)")
+    .on("mousemove", (ev, d) => tooltip(`<b>${esc(t("nacimiento"))}</b><br>${d.map((a) => esc(nombreAutor(a))).join(", ")}`, ev))
+    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleNacimiento(d));
+  const etiquetas = g.append("g").selectAll("text").data([...lugares].sort((a, b) => total(b) - total(a))).join("text").attr("class", "etiqueta")
     .text((d) => estado.idioma === "ko" ? d.ko : (estado.idioma === "en" ? d.en : d.es));
   const fe = escalaTexto(W, "#fig-mapa");
   function dibujar(k) {
@@ -142,14 +149,13 @@ async function mapa() {
       const [x, y] = proy([d[0].coord[1], d[0].coord[0]]), s = 9 / Math.sqrt(k);
       d3.select(this).attr("x", x - s / 2).attr("y", y - s / 2).attr("width", s).attr("height", s).attr("stroke-width", 2 / k);
     });
-    // Etiquetas: solo las que no chocan, empezando por los lugares más nombrados.
     const puestas = [];
     etiquetas.style("font-size", 11 * fe / k + "px").style("stroke-width", 3 * fe / k + "px").attr("display", null).each(function (d) {
       const [x, y] = proy([d.lon, d.lat]), dx = (r(total(d)) / Math.sqrt(k)) + 3 / k;
       const caja = [x + dx, y - 6 * fe / k, x + dx + this.getComputedTextLength(), y + 6 * fe / k];
-      const choca = puestas.some((p) => !(caja[2] < p[0] || caja[0] > p[2] || caja[3] < p[1] || caja[1] > p[3]));
-      d3.select(this).attr("x", x + dx).attr("y", y + 4 / k).attr("display", choca ? "none" : null);
-      if (!choca) puestas.push(caja);
+      const ch = chocan(caja, puestas);
+      d3.select(this).attr("x", x + dx).attr("y", y + 4 / k).attr("display", ch ? "none" : null);
+      if (!ch) puestas.push(caja);
     });
   }
   const zoom = d3.zoom().scaleExtent([1, 60]).on("zoom", (ev) => { g.attr("transform", ev.transform); dibujar(ev.transform.k); });
@@ -161,104 +167,106 @@ async function mapa() {
     if (b.dataset.z === "seul") ir(126.98, 37.565, 22); else if (b.dataset.z === "pyong") ir(125.755, 39.03, 30); else svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity);
   });
 }
-async function detalleLugar(l, obras) {
-  const textos = await datos("textos.json");
-  const filas = Object.entries(l.menciones).sort((a, b) => b[1] - a[1]).map(([id, n]) => {
-    const o = obras.find((x) => x.id === id);
-    const k = textos[id].findIndex((ln) => ln.includes(l.ko));
-    const ln = textos[id][k] || "";
-    const i = ln.indexOf(l.ko);
-    const kw = esc(ln.slice(Math.max(0, i - 28), i)) + "<mark>" + esc(l.ko) + "</mark>" + esc(ln.slice(i + l.ko.length, i + l.ko.length + 28));
-    return `<li><a href="#leer/${encod(id)}?l=${k}">${esc(o.titulo)}</a> · ${esc(nombreAutorObra(o))} · ${n}×<div class="kwic" lang="ko">…${kw}…</div></li>`;
-  });
+function detalleLugar(l) {
+  const { porId } = estado.cat;
+  const filas = Object.entries(l.menciones).sort((a, b) => b[1] - a[1]);
+  const porAutor = d3.rollups(filas, (v) => d3.sum(v, (x) => x[1]), ([id]) => porId[id].a).sort((a, b) => b[1] - a[1]);
   $("#det-mapa").innerHTML = `<h3><span lang="ko">${esc(l.ko)}</span> · ${esc(estado.idioma === "en" ? l.en : l.es)}</h3>
     <div class="meta">${esc(l.tipo)} ${l.wikidata ? `· <a href="https://www.wikidata.org/wiki/${l.wikidata}" target="_blank" rel="noopener">Wikidata</a>` : ""}</div>
-    <h4>${esc(t("en_obras"))}</h4><ul class="lista-obras">${filas.join("")}</ul>`;
+    <p>${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
+    <h4>${esc(t("en_obras"))} (${filas.length})</h4><ul class="lista-obras">${filas.slice(0, 60).map(([id, n]) => {
+      const o = porId[id]; return `<li>${enlaceObra(o, "?q=" + encod(l.ko))} · ${esc(nombreKo(o.a))} · ${n}×</li>`; }).join("")}</ul>`;
 }
-function detalleNacimiento(grupo, obras) {
+function detalleNacimiento(grupo) {
+  const { obras } = estado.cat;
   $("#det-mapa").innerHTML = grupo.map((a) => `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3>
-    <div class="meta">${esc(t("nacio_aqui"))}: ${esc(a.nac_lugar)} (${esc(a.nac_lugar_ko)}) · ${a.nac}–${a.muerte}</div>
-    <p>${esc(campo(a, "nota"))}</p>
-    <ul class="lista-obras">${a.obras.map((id) => { const o = obras.find((x) => x.id === id); return `<li><a href="#leer/${encod(id)}">${esc(o.titulo)}</a> · ${esc(tituloObra(o))} (${o.anio})</li>`; }).join("")}</ul>`).join("");
+    <div class="meta">${esc(t("nacio_aqui"))}: ${esc(a.nac_lugar || "")} · ${a.nac}–${a.muerte} · ${esc(a.nac_fuente || "")}</div>
+    <p>${esc(campo(a, "nota") || a.desc_ko)}</p><p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`).join("");
 }
 
 // ---------- Línea de tiempo ----------
 async function tiempo() {
-  vista().innerHTML = `<h2>${esc(t("tiempo_t"))}</h2><p class="intro">${esc(t("tiempo_p"))}</p>
-    <div class="figura ancha" id="fig-tiempo"></div>${leyendaGeneros()}`;
-  const [obras, autores, periodos] = await Promise.all([datos("obras.json"), datos("autores.json"), datos("periodos.json")]);
-  const W = 1000, M = { l: 120, r: 20, t: 44 }, altoObras = 190, fila = 26, H = M.t + altoObras + 40 + autores.length * fila + 30;
-  const x = d3.scaleLinear().domain([1876, 1952]).range([M.l, W - M.r]);
+  vista().innerHTML = `<h2>${esc(t("tiempo_t"))}</h2><p class="intro">${esc(t("tiempo_p"))} ${esc(t("con_anio_nota"))}</p>
+    <div class="lienzo"><div><div class="figura ancha" id="fig-tiempo"></div>${leyendaGeneros()}</div><aside class="detalle" id="det-tiempo"><p class="vacio">${esc(t("obras_anio"))}</p></aside></div>`;
+  const periodos = await datos("periodos.json"), { obras, autores } = estado.cat;
+  const fechadas = obras.filter((o) => o.y);
+  const D0 = 1876, D1 = 1963;
+  const W = 1000, M = { l: 130, r: 20, t: 44 }, altoH = 200, fila = 15, H = M.t + altoH + 30 + autores.length * fila + 30;
+  const x = d3.scaleLinear().domain([D0, D1]).range([M.l, W - M.r]);
   const svg = d3.select("#fig-tiempo").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("tiempo_t"));
   periodos.forEach((p, i) => {
-    const x0 = x(Math.max(p.desde, 1876)), x1 = x(Math.min(p.hasta, 1952));
+    const x0 = x(Math.max(p.desde, D0)), x1 = x(Math.min(p.hasta, D1));
     svg.append("rect").attr("class", "banda").attr("x", x0).attr("y", M.t - 18).attr("width", x1 - x0).attr("height", H - M.t).attr("opacity", i % 2 ? .45 : .9);
-    svg.append("text").attr("class", "banda-t").attr("x", x0 + 4).attr("y", M.t - 5 + (i % 2) * 14).text(estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es)
-      .append("title").text(campo(p, "nota"));
+    svg.append("text").attr("class", "banda-t").attr("x", x0 + 4).attr("y", M.t - 5 + (i % 2) * 14).text(estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es).append("title").text(campo(p, "nota"));
   });
-  svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(15));
-  // Obras apiladas por año.
-  const porAnio = d3.group(obras, (o) => o.anio), s = 13;
-  const base = M.t + altoObras;
-  const marcas = [];
-  for (const [anio, lista] of porAnio) lista.sort((a, b) => d3.ascending(a.genero, b.genero)).forEach((o, k) => marcas.push({ o, cx: x(anio), cy: base - 8 - k * s }));
-  svg.append("g").selectAll("path").data(marcas).join("path").attr("class", "marca-dato")
-    .attr("transform", (d) => `translate(${d.cx},${d.cy})`).attr("d", (d) => d3.symbol(simboloGenero(d.o.genero), 90)()).attr("fill", (d) => colorGenero(d.o.genero))
-    .on("mousemove", (ev, d) => tooltip(`<b lang="ko">${esc(d.o.titulo)}</b> ${esc(estado.idioma === "ko" ? "" : tituloObra(d.o))}<br>${esc(nombreAutorObra(d.o))} · ${d.o.anio} · ${esc(generoT(d.o.genero))}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => { location.hash = "leer/" + encod(d.o.id); });
-  svg.append("line").attr("x1", M.l).attr("x2", W - M.r).attr("y1", base).attr("y2", base).attr("stroke", "var(--linea)");
-  // Vidas.
-  const orden = [...autores].sort((a, b) => a.nac - b.nac);
-  orden.forEach((a, i) => {
-    const y = base + 40 + i * fila;
-    svg.append("text").attr("class", "etiqueta sec").attr("x", M.l - 8).attr("y", y + 4).attr("text-anchor", "end").text(nombreAutor(a));
-    svg.append("line").attr("class", "vida").attr("x1", x(a.nac)).attr("x2", x(a.muerte)).attr("y1", y).attr("y2", y)
-      .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b> ${a.nac}–${a.muerte}<br>${esc(campo(a, "nota"))}`, ev)).on("mouseleave", () => tooltip(null));
-    a.obras.forEach((id) => { const o = obras.find((z) => z.id === id); svg.append("circle").attr("cx", x(o.anio)).attr("cy", y).attr("r", 3.5).attr("fill", colorGenero(o.genero)); });
+  // Histograma apilado por género.
+  const anios = d3.range(D0, D1);
+  const tabla = anios.map((y) => { const f = { y }; GENEROS.forEach((g) => f[g] = 0); return f; });
+  fechadas.forEach((o) => { const f = tabla[o.y - D0]; if (f) f[o.g]++; });
+  const pila = d3.stack().keys(GENEROS)(tabla);
+  const base = M.t + altoH;
+  const y = d3.scaleLinear().domain([0, d3.max(tabla, (f) => d3.sum(GENEROS, (g) => f[g]))]).nice().range([base, M.t + 10]);
+  const bw = x(1) - x(0) - 1.5;
+  svg.append("g").selectAll("g").data(pila).join("g").attr("fill", (s) => colorGenero(s.key)).selectAll("rect").data((s) => s.map((d) => ({ ...d, g: s.key }))).join("rect")
+    .attr("x", (d) => x(d.data.y) - bw / 2).attr("width", bw).attr("y", (d) => y(d[1])).attr("height", (d) => Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? 1 : 0)))
+    .style("cursor", "pointer")
+    .on("mousemove", (ev, d) => tooltip(`<b>${d.data.y}</b><br>${GENEROS.filter((g) => d.data[g]).map((g) => `${esc(generoT(g))}: ${d.data[g]}`).join("<br>")}`, ev))
+    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleAnio(d.data.y, fechadas));
+  svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r))).call((g) => g.select(".domain").remove()).call((g) => g.selectAll("line").attr("stroke-opacity", .3));
+  svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(16));
+  // Vidas de los autores.
+  autores.forEach((a, i) => {
+    const yy = base + 30 + i * fila;
+    svg.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", M.l - 6).attr("y", yy + 3.5).attr("text-anchor", "end").text(nombreAutor(a));
+    svg.append("line").attr("class", "vida").attr("x1", x(Math.max(a.nac, D0))).attr("x2", x(Math.min(a.muerte || D1, D1))).attr("y1", yy).attr("y2", yy)
+      .style("cursor", "pointer").on("click", () => { location.hash = "leer?a=" + encod(a.ko); })
+      .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b> ${a.nac}–${a.muerte}<br>${a.obras.length} ${esc(t("obra_n"))}`, ev)).on("mouseleave", () => tooltip(null));
+    const conAnio = a.obras.map((i) => obras[i]).filter((o) => o.y);
+    svg.append("g").selectAll("circle").data(conAnio).join("circle").attr("cx", (o) => x(o.y)).attr("cy", yy).attr("r", 2.6).attr("fill", (o) => colorGenero(o.g));
   });
-  alFinal("#fig-tiempo");
+  const el = $("#fig-tiempo"); el.scrollLeft = el.scrollWidth;
 }
-function alFinal(sel) { const el = $(sel); if (el) el.scrollLeft = el.scrollWidth; }
-function leyendaGeneros() {
-  const s = (g) => `<svg width="14" height="14"><path transform="translate(7,7)" d="${d3.symbol(simboloGenero(g), 70)()}" fill="${colorGenero(g)}"/></svg>`;
-  return `<div class="leyenda">${["poesía", "narrativa", "ensayo"].map((g) => `<span>${s(g)}${esc(generoT(g))}</span>`).join("")}</div>`;
+function detalleAnio(y, fechadas) {
+  const lista = fechadas.filter((o) => o.y === y);
+  $("#det-tiempo").innerHTML = `<h3>${y}</h3><p>${lista.length} ${esc(t("obra_n"))}</p><ul class="lista-obras">${lista.map((o) =>
+    `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)} · ${esc(nombreKo(o.a))}</li>`).join("")}</ul>`;
 }
 
 // ---------- Red ----------
 async function red() {
   vista().innerHTML = `<h2>${esc(t("red_t"))}</h2><p class="intro">${esc(t("red_p"))}</p>
     <div class="lienzo"><div class="figura ancha" id="fig-red"></div><aside class="detalle" id="det-red"><p class="vacio">${esc(t("red_p"))}</p></aside></div>`;
-  const [r, autores, obras] = await Promise.all([datos("red.json"), datos("autores.json"), datos("obras.json")]);
+  const r = await datos("red.json");
   const nodos = r.nodos.map((n) => ({ ...n })), aristas = r.aristas.map((a) => ({ source: a.a, target: a.b }));
-  const W = 900, H = 620;
+  const W = 1000, H = 760;
   const svg = d3.select("#fig-red").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("red_t"));
-  const sim = d3.forceSimulation(nodos).force("link", d3.forceLink(aristas).id((d) => d.id).distance(85))
-    .force("charge", d3.forceManyBody().strength(-420)).force("center", d3.forceCenter(W / 2, H / 2))
-    .force("collide", d3.forceCollide(38)).force("x", d3.forceX(W / 2).strength(.07)).force("y", d3.forceY(H / 2).strength(.1)).stop();
-  for (let i = 0; i < 400; i++) sim.tick();
-  nodos.forEach((n) => { n.x = Math.max(90, Math.min(W - 90, n.x)); n.y = Math.max(24, Math.min(H - 34, n.y)); });
+  const sim = d3.forceSimulation(nodos).force("link", d3.forceLink(aristas).id((d) => d.id).distance(70))
+    .force("charge", d3.forceManyBody().strength(-300)).force("center", d3.forceCenter(W / 2, H / 2))
+    .force("collide", d3.forceCollide(30)).force("x", d3.forceX(W / 2).strength(.06)).force("y", d3.forceY(H / 2).strength(.09)).stop();
+  for (let i = 0; i < 500; i++) sim.tick();
+  nodos.forEach((n) => { n.x = Math.max(80, Math.min(W - 80, n.x)); n.y = Math.max(20, Math.min(H - 30, n.y)); });
   svg.append("g").selectAll("line").data(aristas).join("line").attr("class", "arista")
     .attr("x1", (d) => d.source.x).attr("y1", (d) => d.source.y).attr("x2", (d) => d.target.x).attr("y2", (d) => d.target.y);
   const color = (n) => n.tipo === "autor" ? "var(--tinta)" : n.tipo === "escuela" ? "var(--acento)" : "var(--sello)";
   const forma = (n) => n.tipo === "autor" ? d3.symbolCircle : n.tipo === "escuela" ? d3.symbolDiamond : d3.symbolSquare;
   const nodo = svg.append("g").selectAll("g").data(nodos).join("g").attr("transform", (d) => `translate(${d.x},${d.y})`).style("cursor", "pointer")
-    .on("click", (ev, d) => detalleRed(d, r, autores, obras));
-  nodo.append("path").attr("class", "marca-dato").attr("d", (d) => d3.symbol(forma(d), d.tipo === "autor" ? 260 : 200)()).attr("fill", color);
-  nodo.append("text").attr("class", "etiqueta").attr("y", 24).attr("text-anchor", "middle")
+    .on("click", (ev, d) => detalleRed(d, r));
+  nodo.append("path").attr("class", "marca-dato").attr("d", (d) => d3.symbol(forma(d), d.tipo === "autor" ? 180 : 220)()).attr("fill", color);
+  nodo.append("text").attr("class", "etiqueta").attr("y", 20).attr("text-anchor", "middle").style("font-size", (d) => d.tipo === "autor" ? "10px" : "11px")
     .text((d) => estado.idioma === "ko" ? d.ko : estado.idioma === "en" && d.tipo !== "autor" ? d.en : d.es);
   $("#fig-red").insertAdjacentHTML("beforeend", `<div class="leyenda" style="padding:0 .8rem .6rem">
     <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--tinta)"/></svg>${esc(t("autores"))}</span>
     <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="var(--sello)"/></svg>${esc(t("red_grupos"))}</span>
     <span><svg width="14" height="14"><path d="M7 0L14 7L7 14L0 7Z" fill="var(--acento)"/></svg>${esc(t("red_escuelas"))}</span></div>`);
 }
-function detalleRed(n, r, autores, obras) {
+function detalleRed(n, r) {
   const vecinos = r.aristas.filter((a) => a.a === n.id || a.b === n.id).map((a) => (a.a === n.id ? a.b : a.a));
   const nombre = (id) => { const x = r.nodos.find((z) => z.id === id); return estado.idioma === "ko" ? x.ko : estado.idioma === "en" ? x.en : x.es; };
   if (n.tipo === "autor") {
-    const a = autores.find((z) => z.ko === n.id);
+    const a = estado.cat.autor[n.id];
     $("#det-red").innerHTML = `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3><div class="meta">${a.nac}–${a.muerte}</div>
-      <p>${esc(campo(a, "nota"))}</p><p>${vecinos.map((v) => esc(nombre(v))).join(" · ")}</p>
-      <ul class="lista-obras">${a.obras.map((id) => { const o = obras.find((x) => x.id === id); return `<li><a href="#leer/${encod(id)}">${esc(o.titulo)}</a> · ${esc(tituloObra(o))}</li>`; }).join("")}</ul>`;
+      <p>${esc(campo(a, "nota") || a.desc_ko)}</p><p>${vecinos.map((v) => esc(nombre(v))).join(" · ")}</p>
+      <p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`;
   } else {
     $("#det-red").innerHTML = `<div class="nota-ed">${esc(t("nota_ed"))}</div><h3>${esc(nombre(n.id))} <small lang="ko">${esc(n.ko)}</small></h3>
       ${n.anio ? `<div class="meta">${n.anio}</div>` : ""}<p>${esc(campo(n, "nota"))}</p><p>${vecinos.map((v) => esc(nombre(v))).join(" · ")}</p>`;
@@ -266,51 +274,72 @@ function detalleRed(n, r, autores, obras) {
 }
 
 // ---------- Estilo ----------
-async function estilo() {
+async function estilo(_, params) {
+  const modo = params.get("m") || "autores", autorSel = params.get("a") || "";
+  const { obras, autores } = estado.cat;
   vista().innerHTML = `<h2>${esc(t("estilo_t"))}</h2><p class="intro">${esc(t("estilo_p"))}</p>
-    <div class="lienzo"><div><div class="figura" id="fig-estilo"></div>${leyendaGeneros()}</div><aside class="detalle" id="det-estilo"><p class="vacio">${esc(t("estilo_p"))}</p></aside></div>
+    <div class="segmento fila-filtros"><button data-m="autores" aria-pressed="${modo === "autores"}">${esc(t("modo_autores"))}</button><button data-m="obras" aria-pressed="${modo === "obras"}">${esc(t("modo_obras"))}</button>
+    ${modo === "obras" ? `<select id="f-autor"><option value="">${esc(t("todos_autores"))}</option>${autores.map((a) => `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>` : ""}</div>
+    <p class="intro">${esc(t(modo === "autores" ? "estilo_autores_p" : "estilo_obras_p"))}</p>
+    <div class="lienzo"><div><div class="figura" id="fig-estilo"></div>${modo === "obras" ? leyendaGeneros() : ""}</div><aside class="detalle" id="det-estilo"><p class="vacio">${esc(t("estilo_p"))}</p></aside></div>
     <h3>${esc(t("tabla"))}</h3><div class="tabla-env" id="tabla-estilo"></div>`;
-  const obras = await datos("obras.json");
+  document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { location.hash = `estilo?m=${b.dataset.m}`; });
+  if ($("#f-autor")) $("#f-autor").onchange = (e) => { location.hash = `estilo?m=obras&a=${encod(e.target.value)}`; };
   const W = 900, H = 600, M = 40;
-  const x = d3.scaleLinear().domain(d3.extent(obras, (o) => o.estilo[0])).nice().range([M, W - M]);
-  const y = d3.scaleLinear().domain(d3.extent(obras, (o) => o.estilo[1])).nice().range([H - M, M]);
   const svg = d3.select("#fig-estilo").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("estilo_t"));
+  const fe = escalaTexto(W, "#fig-estilo");
+  let puntos;
+  if (modo === "autores") {
+    const ea = await datos("estilo_autores.json");
+    puntos = Object.entries(ea).map(([ko, v]) => ({ ko, e: v.e, palabras: v.palabras }));
+  } else puntos = obras.filter((o) => o.e);
+  const x = d3.scaleLinear().domain(d3.extent(puntos, (p) => p.e[0])).nice().range([M, W - M]);
+  const y = d3.scaleLinear().domain(d3.extent(puntos, (p) => p.e[1])).nice().range([H - M, M]);
   svg.append("g").attr("class", "rejilla").selectAll("line").data(x.ticks(8)).join("line").attr("x1", x).attr("x2", x).attr("y1", M).attr("y2", H - M);
-  svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - M})`).call(d3.axisBottom(x).ticks(8).tickSize(0)).call((g) => g.select(".domain").remove());
   svg.append("text").attr("class", "banda-t").attr("x", W - M).attr("y", H - 8).attr("text-anchor", "end").text(t("eje_x"));
   svg.append("text").attr("class", "banda-t").attr("x", M).attr("y", M - 12).text(t("eje_y"));
-  const pts = svg.append("g").selectAll("path").data(obras).join("path").attr("class", "marca-dato")
-    .attr("transform", (o) => `translate(${x(o.estilo[0])},${y(o.estilo[1])})`).attr("d", (o) => d3.symbol(simboloGenero(o.genero), 110)()).attr("fill", (o) => colorGenero(o.genero))
-    .on("mousemove", (ev, o) => tooltip(`<b lang="ko">${esc(o.titulo)}</b> ${esc(estado.idioma === "ko" ? "" : tituloObra(o))}<br>${esc(nombreAutorObra(o))} · ${o.anio}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", function (ev, o) { pts.classed("activa", false); d3.select(this).classed("activa", true); detalleEstilo(o); });
-  const puestas = [], fe = escalaTexto(W, "#fig-estilo");
-  svg.append("g").selectAll("text").data(obras).join("text").attr("class", "etiqueta").attr("lang", "ko").text((o) => o.titulo).style("font-size", 11 * fe + "px")
-    .attr("x", (o) => x(o.estilo[0]) + 8).attr("y", (o) => y(o.estilo[1]) + 4)
-    .each(function (o) {
-      const b = this.getBBox(), caja = [b.x, b.y, b.x + b.width, b.y + b.height];
-      const choca = puestas.some((p) => !(caja[2] < p[0] || caja[0] > p[2] || caja[3] < p[1] || caja[1] > p[3]));
-      if (choca) d3.select(this).attr("display", "none"); else puestas.push(caja);
-    });
-  tablaEstilo(obras);
+  const puestas = [];
+  if (modo === "autores") {
+    const r = d3.scaleSqrt().domain([0, d3.max(puntos, (p) => p.palabras)]).range([3, 14]);
+    svg.append("g").selectAll("circle").data(puntos).join("circle").attr("class", "marca-dato").attr("fill", "var(--acento)").attr("fill-opacity", .8)
+      .attr("cx", (p) => x(p.e[0])).attr("cy", (p) => y(p.e[1])).attr("r", (p) => r(p.palabras))
+      .on("mousemove", (ev, p) => tooltip(`<b>${esc(nombreKo(p.ko))}</b><br>${nf(p.palabras)} ${esc(t("palabras"))}`, ev)).on("mouseleave", () => tooltip(null))
+      .on("click", (ev, p) => { location.hash = `estilo?m=obras&a=${encod(p.ko)}`; });
+    svg.append("g").selectAll("text").data([...puntos].sort((a, b) => b.palabras - a.palabras)).join("text").attr("class", "etiqueta").style("font-size", 11 * fe + "px")
+      .text((p) => nombreKo(p.ko)).attr("x", (p) => x(p.e[0]) + r(p.palabras) + 3).attr("y", (p) => y(p.e[1]) + 4)
+      .each(function () { const b = this.getBBox(), c = [b.x, b.y, b.x + b.width, b.y + b.height]; if (chocan(c, puestas)) d3.select(this).attr("display", "none"); else puestas.push(c); });
+    tablaEstilo(obras.filter((o) => o.s.palabras >= 400));
+  } else {
+    const sel = (o) => !autorSel || o.a === autorSel;
+    const pts = svg.append("g").selectAll("path").data([...puntos].sort((a, b) => sel(a) - sel(b))).join("path").attr("class", "marca-dato")
+      .attr("transform", (o) => `translate(${x(o.e[0])},${y(o.e[1])})`).attr("d", (o) => d3.symbol(simboloGenero(o.g), sel(o) && autorSel ? 120 : 60)())
+      .attr("fill", (o) => colorGenero(o.g)).attr("fill-opacity", (o) => sel(o) ? .9 : .12).attr("stroke-width", (o) => sel(o) ? 1.5 : 0)
+      .on("mousemove", (ev, o) => tooltip(`<b lang="ko">${esc(o.t)}</b> ${esc(tituloObra(o))}<br>${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""}`, ev))
+      .on("mouseleave", () => tooltip(null)).on("click", function (ev, o) { pts.classed("activa", false); d3.select(this).classed("activa", true); detalleEstilo(o); });
+    if (autorSel) svg.append("g").selectAll("text").data(puntos.filter(sel)).join("text").attr("class", "etiqueta").attr("lang", "ko").style("font-size", 10 * fe + "px")
+      .text((o) => o.t).attr("x", (o) => x(o.e[0]) + 7).attr("y", (o) => y(o.e[1]) + 4)
+      .each(function () { const b = this.getBBox(), c = [b.x, b.y, b.x + b.width, b.y + b.height]; if (chocan(c, puestas)) d3.select(this).attr("display", "none"); else puestas.push(c); });
+    tablaEstilo(puntos.filter(sel));
+  }
 }
 function detalleEstilo(o) {
-  const s = o.stats;
-  $("#det-estilo").innerHTML = `<h3 lang="ko">${esc(o.titulo)}</h3><div>${esc(estado.idioma === "ko" ? "" : tituloObra(o))}</div>
-    <div class="meta">${esc(nombreAutorObra(o))} · ${o.anio} · ${esc(generoT(o.genero))}</div>
-    <table><tr><td>${esc(t("col_pal"))}</td><td class="num">${nf(s.palabras)}</td></tr><tr><td>${esc(t("col_pxf"))}</td><td class="num">${s.palabras_por_frase}</td></tr>
-    <tr><td>${esc(t("col_div"))}</td><td class="num">${s.diversidad}</td></tr><tr><td>${esc(t("col_hanja"))}</td><td class="num">${s.hanja_pct}</td></tr>
-    <tr><td>${esc(t("col_dial"))}</td><td class="num">${s.dialogo_pct}</td></tr></table>
-    <h4>${esc(t("distintivas"))}</h4><p lang="ko">${o.distintivas.map((w) => `<a href="#buscar?q=${encod(w)}">${esc(w)}</a>`).join(" · ")}</p>
+  const s = o.s;
+  $("#det-estilo").innerHTML = `<h3 lang="ko">${esc(o.t)}</h3><div>${esc(tituloObra(o))}</div>
+    <div class="meta">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · ${esc(generoT(o.g))}</div>
+    <table><tr><td>${esc(t("col_pal"))}</td><td class="num">${nf(s.palabras)}</td></tr><tr><td>${esc(t("col_pxf"))}</td><td class="num">${s.ppf}</td></tr>
+    <tr><td>${esc(t("col_div"))}</td><td class="num">${s.div}</td></tr><tr><td>${esc(t("col_hanja"))}</td><td class="num">${s.hanja}</td></tr>
+    <tr><td>${esc(t("col_dial"))}</td><td class="num">${s.dial}</td></tr></table>
+    <h4>${esc(t("distintivas"))}</h4><p lang="ko">${o.d.map((w) => `<a href="#buscar?q=${encod(w)}">${esc(w)}</a>`).join(" · ")}</p>
     <a class="boton" href="#leer/${encod(o.id)}">${esc(t("nav_leer"))}</a>`;
 }
-function tablaEstilo(obras) {
-  const cols = [["titulo", "col_obra"], ["palabras", "col_pal"], ["palabras_por_frase", "col_pxf"], ["diversidad", "col_div"], ["hanja_pct", "col_hanja"], ["dialogo_pct", "col_dial"]];
+function tablaEstilo(lista) {
+  const cols = [["t", "col_obra"], ["palabras", "col_pal"], ["ppf", "col_pxf"], ["div", "col_div"], ["hanja", "col_hanja"], ["dial", "col_dial"]];
   let orden = "palabras", asc = false;
   const pintar = () => {
-    const filas = [...obras].sort((a, b) => { const va = orden === "titulo" ? a.titulo : a.stats[orden], vb = orden === "titulo" ? b.titulo : b.stats[orden]; return (asc ? 1 : -1) * d3.ascending(va, vb); });
-    $("#tabla-estilo").innerHTML = `<table><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${k === "titulo" ? "" : "num"}">${esc(t(l))}${k === orden ? (asc ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead>
-      <tbody>${filas.map((o) => `<tr><td><a href="#leer/${encod(o.id)}" lang="ko">${esc(o.titulo)}</a> <small>${esc(nombreAutorObra(o))}</small></td>${cols.slice(1).map(([k]) => `<td class="num">${k === "palabras" ? nf(o.stats[k]) : o.stats[k]}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    document.querySelectorAll("#tabla-estilo th").forEach((th) => th.onclick = () => { if (orden === th.dataset.k) asc = !asc; else { orden = th.dataset.k; asc = orden === "titulo"; } pintar(); });
+    const filas = [...lista].sort((a, b) => { const va = orden === "t" ? a.t : a.s[orden], vb = orden === "t" ? b.t : b.s[orden]; return (asc ? 1 : -1) * d3.ascending(va, vb); }).slice(0, 150);
+    $("#tabla-estilo").innerHTML = `<p class="cargando">${esc(t("mostrando"))} ${filas.length} ${esc(t("de"))} ${nf(lista.length)}</p><table><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${k === "t" ? "" : "num"}">${esc(t(l))}${k === orden ? (asc ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead>
+      <tbody>${filas.map((o) => `<tr><td>${enlaceObra(o)} <small>${esc(nombreKo(o.a))}</small></td>${cols.slice(1).map(([k]) => `<td class="num">${k === "palabras" ? nf(o.s[k]) : o.s[k]}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    document.querySelectorAll("#tabla-estilo th").forEach((th) => th.onclick = () => { if (orden === th.dataset.k) asc = !asc; else { orden = th.dataset.k; asc = orden === "t"; } pintar(); });
   };
   pintar();
 }
@@ -322,7 +351,7 @@ const PAISES = {
   "Perú": ["Perú", -12.05, -77.04], "Venezuela": ["Venezuela", 10.48, -66.9], "Uruguay": ["Uruguay", -34.9, -56.16], "Cuba": ["Cuba", 23.11, -82.37],
   "Ecuador": ["Ecuador", -0.18, -78.47], "Bolivia": ["Bolivia", -16.5, -68.15], "Paraguay": ["Paraguay", -25.26, -57.58], "Costa Rica": ["Costa Rica", 9.93, -84.08],
   "Guatemala": ["Guatemala", 14.63, -90.51], "Dominican Republic": ["Rep. Dominicana", 18.49, -69.93], "Puerto Rico": ["Puerto Rico", 18.47, -66.1],
-  "USA": ["Estados Unidos", 38.9, -77.0], "United States": ["Estados Unidos", 38.9, -77.0], "Korea": ["Corea", 37.56, 126.98], "South Korea": ["Corea", 37.56, 126.98],
+  "USA": ["Estados Unidos", 38.9, -77.0], "United States": ["Estados Unidos", 38.9, -77.0],
 };
 async function traducciones() {
   const d = await datos("traducciones_es.json");
@@ -341,6 +370,7 @@ async function traducciones() {
     <h3>${esc(t("editoriales"))}</h3><div class="figura" id="fig-edit"></div>
     <h3>${esc(t("titulos"))}</h3><div class="buscador"><input id="filtro" placeholder="${esc(t("filtrar"))}"></div><div class="tabla-env" id="tabla-trad"></div>
     <p class="pie">${esc(d.fuente || "")} · ${esc(d.licencia || "")} · ${esc(d.descargado || "")}</p>`;
+  mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
   graficoPaises(regs); graficoAnios(regs); graficoEditoriales(regs);
   const pintar = () => {
     const q = $("#filtro").value.toLowerCase();
@@ -352,6 +382,7 @@ async function traducciones() {
 }
 function graficoAnios(regs) {
   const c = d3.rollups(regs.filter((r) => +r.publishedYear > 1900), (v) => v.length, (r) => +r.publishedYear).sort((a, b) => a[0] - b[0]);
+  if (!c.length) return;
   const W = 520, H = 240, M = { l: 32, r: 10, t: 10, b: 26 };
   const x = d3.scaleBand().domain(d3.range(d3.min(c, (d) => d[0]), d3.max(c, (d) => d[0]) + 1)).range([M.l, W - M.r]).padding(.15);
   const y = d3.scaleLinear().domain([0, d3.max(c, (d) => d[1])]).nice().range([H - M.b, M.t]);
@@ -375,7 +406,7 @@ function graficoEditoriales(regs) {
 }
 function graficoPaises(regs) {
   const porPais = d3.rollups(regs, (v) => ({ titulos: v.length, editoriales: new Set(v.map((r) => r.publisher)).size }), (r) => r.country || "?");
-  const pts = porPais.map(([p, v]) => ({ p, v, info: PAISES[p] })).filter((d) => d.info && d.info[2] < 0);
+  const pts = porPais.map(([p, v]) => ({ p, v, info: PAISES[p] })).filter((d) => d.info);
   const W = 520, H = 360;
   const proy = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: "MultiPoint", coordinates: [[-118, 33], [-35, -56], [5, 45]] });
   const svg = d3.select("#fig-paises").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
@@ -385,71 +416,109 @@ function graficoPaises(regs) {
     .attr("cx", (d) => proy([d.info[2], d.info[1]])[0]).attr("cy", (d) => proy([d.info[2], d.info[1]])[1]).attr("r", (d) => r(d.v.editoriales))
     .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.info[0])}</b><br>${d.v.editoriales} ${esc(t("editoriales"))} · ${d.v.titulos} ${esc(t("titulos"))}`, ev)).on("mouseleave", () => tooltip(null));
   svg.selectAll("text").data(pts).join("text").attr("class", "etiqueta").attr("x", (d) => proy([d.info[2], d.info[1]])[0] + r(d.v.editoriales) + 3).attr("y", (d) => proy([d.info[2], d.info[1]])[1] + 4).text((d) => d.info[0]);
-  if (!mundo) fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then((x) => x.json()).then((m) => { mundo = m; });
 }
 
 // ---------- Lector ----------
 async function leer(id, params) {
-  const obras = await datos("obras.json");
-  const filtro = estado.filtroGenero || "";
-  const lista = obras.filter((o) => !filtro || o.genero === filtro);
-  const porAutor = d3.groups(lista, (o) => o.autor);
+  const { obras, autores, porId } = estado.cat;
+  const meta = id ? porId[id] : null;
+  const autorSel = params.get("a") || meta?.a || "";
+  const genero = estado.filtroGenero || "";
+  const lista = obras.filter((o) => (!autorSel || o.a === autorSel) && (!genero || o.g === genero));
+  const grupos = d3.groups(lista, (o) => o.c || "");
   vista().innerHTML = `<div class="lector"><nav class="indice" aria-label="${esc(t("elegir"))}">
-      <select id="filtro-genero" aria-label="${esc(t("genero"))}"><option value="">${esc(t("genero"))}: ${esc(t("todos"))}</option>${["poesía", "narrativa", "ensayo"].map((g) => `<option value="${g}" ${g === filtro ? "selected" : ""}>${esc(generoT(g))}</option>`).join("")}</select>
-      <details id="lista-obras" ${!id || innerWidth > 900 ? "open" : ""}><summary>${esc(t("obras"))} (${lista.length})</summary><ul>${porAutor.map(([a, os]) => `<li class="autor-g">${esc(estado.idioma === "ko" ? a : os[0].autor_es)}</li>${os.map((o) => `<li><a href="#leer/${encod(o.id)}" ${o.id === id ? 'aria-current="true"' : ""}><span lang="ko">${esc(o.titulo)}</span>${estado.idioma === "ko" ? "" : ` <small>${esc(tituloObra(o))}</small>`}</a></li>`).join("")}`).join("")}</ul></details>
-    </nav><article id="obra"><h2>${esc(t("elegir"))}</h2></article></div>`;
-  $("#filtro-genero").onchange = (e) => { estado.filtroGenero = e.target.value; leer(id, params); };
-  if (!id) { $("#obra").innerHTML = `<h2>${esc(t("elegir"))}</h2><div class="tarjetas">${obras.slice(0, 12).map(tarjeta).join("")}</div>`; return; }
-  const meta = obras.find((o) => o.id === id);
-  if (!meta) return;
-  const o = await datos("obra/" + id + ".json");
+      <select id="f-autor" aria-label="${esc(t("autor_elegir"))}"><option value="">${esc(t("autor_elegir"))}: ${esc(t("todos_autores"))}</option>${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
+        `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))} (${a.obras.length})</option>`).join("")}</select>
+      <div class="fila-filtros" style="margin-top:.5rem"><select id="f-genero" aria-label="${esc(t("genero"))}"><option value="">${esc(t("genero"))}: ${esc(t("todos"))}</option>${GENEROS.map((g) => `<option value="${g}" ${g === genero ? "selected" : ""}>${esc(generoT(g))}</option>`).join("")}</select>
+      <input id="f-titulo" placeholder="${esc(t("buscar_obra"))}" lang="ko" style="flex:1;min-width:8rem"></div>
+      <details id="lista-obras" ${!id || innerWidth > 900 ? "open" : ""}><summary>${esc(t("obras"))} (${lista.length})</summary><ul id="ul-obras"></ul></details>
+    </nav><article id="obra"></article></div>`;
+  const pintarLista = () => {
+    const q = $("#f-titulo").value.trim();
+    const html = [];
+    let n = 0;
+    for (const [col, os] of grupos) {
+      const f = os.filter((o) => !q || o.t.includes(q) || (tituloObra(o) || "").toLowerCase().includes(q.toLowerCase()));
+      if (!f.length || n > 600) continue;
+      if (col) html.push(`<li class="coleccion" lang="ko">${esc(col)}</li>`);
+      for (const o of f) { if (n++ > 600) break; html.push(`<li><a href="#leer/${encod(o.id)}" ${o.id === id ? 'aria-current="true"' : ""}><span lang="ko">${esc(o.t)}</span>${autorSel ? "" : ` <small>${esc(nombreKo(o.a))}</small>`}${tituloObra(o) ? ` <small>${esc(tituloObra(o))}</small>` : ""}</a></li>`); }
+    }
+    $("#ul-obras").innerHTML = html.join("");
+  };
+  pintarLista();
+  $("#f-titulo").oninput = pintarLista;
+  $("#f-autor").onchange = (e) => { location.hash = "leer" + (e.target.value ? "?a=" + encod(e.target.value) : ""); };
+  $("#f-genero").onchange = (e) => { estado.filtroGenero = e.target.value; leer(id, params); };
+  if (!meta) {
+    const a = autorSel && estado.cat.autor[autorSel];
+    $("#obra").innerHTML = a
+      ? `<h1>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}${a.hanja ? " " + esc(a.hanja) : ""}</small></h1><div class="sub">${a.nac}–${a.muerte}${a.nac_lugar ? " · " + esc(a.nac_lugar) : ""}</div>
+         <p>${esc(campo(a, "nota") || "")}</p><p lang="ko" class="aviso">${esc(a.desc_ko)}</p>${leyendaGeneros([...new Set(lista.map((o) => o.g))])}
+         <div class="tarjetas">${lista.slice(0, 24).map(tarjeta).join("")}</div>`
+      : `<h2>${esc(t("elegir"))}</h2><div class="tarjetas">${["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵", "김유정-봄봄", "정지용-향수"].map((i) => porId[i]).filter(Boolean).map(tarjeta).join("")}</div>`;
+    return;
+  }
+  const parte = Math.min(Math.max(0, +(params.get("p") || 0)), meta.np - 1);
+  const [p0, pieza] = await Promise.all([datos(`texto/${meta.i}-0.json`), datos(`texto/${meta.i}-${parte}.json`)]);
   if (estado.obraActual?.meta.id !== id) chat.historial = [];
-  estado.obraActual = { meta, o };
-  const tieneTrad = Object.keys(o.traduccion).length > 0;
+  estado.obraActual = { meta, p0, pieza, parte };
+  const tieneTrad = parte === 0 && p0.traduccion && Object.keys(p0.traduccion).length > 0;
   const pref = (k, def) => { const v = guardado("lector_" + k); return v === null ? def : v === "1"; };
   const op = { paralelo: tieneTrad && pref("paralelo", true), notas: pref("notas", true), original: false };
-  $("#obra").innerHTML = `<header class="ficha"><h1 lang="ko">${esc(meta.titulo)}</h1>
-      <div class="sub">${estado.idioma === "ko" ? "" : esc(tituloObra(meta)) + " · "}${esc(nombreAutorObra(meta))} · ${meta.anio}</div>
-      <div class="meta"><span>${esc(t("genero"))}: ${esc(generoT(meta.genero))}</span><span>${esc(t("col_pal"))}: ${nf(meta.stats.palabras)}</span>
-        <span>${esc(t("fuente"))}: <a href="${esc(meta.fuente)}" target="_blank" rel="noopener">Wikisource</a></span><span>${esc(t("licencia"))}: ${esc(t("dominio_publico"))}</span></div></header>
+  const autor = estado.cat.autor[meta.a];
+  const selectorPartes = meta.np > 1 ? `<div class="partes">${esc(t("parte"))}
+      <button class="boton" ${parte === 0 ? "disabled" : ""} data-p="${parte - 1}">←</button>
+      <select id="sel-parte">${(p0.partes || d3.range(meta.np).map((k) => String(k + 1))).map((nm, k) => `<option value="${k}" ${k === parte ? "selected" : ""}>${k + 1}. ${esc(nm || "")}</option>`).join("")}</select>
+      <button class="boton" ${parte >= meta.np - 1 ? "disabled" : ""} data-p="${parte + 1}">→</button> <span class="cargando">${parte + 1} / ${meta.np}</span></div>` : "";
+  $("#obra").innerHTML = `<header class="ficha"><h1 lang="ko">${esc(meta.t)}</h1>
+      <div class="sub">${tituloObra(meta) ? esc(tituloObra(meta)) + " · " : ""}<a href="#leer?a=${encod(meta.a)}">${esc(nombreAutor(autor))}</a>${meta.y ? " · " + meta.y : ""}${meta.c ? ` · <span lang="ko">${esc(meta.c)}</span>` : ""}</div>
+      <div class="meta"><span>${esc(t("genero"))}: ${esc(generoT(meta.g))}</span><span>${esc(t("col_pal"))}: ${nf(meta.s.palabras)}</span>
+        <span>${esc(t("fuente"))}: <a href="${esc(meta.src)}" target="_blank" rel="noopener">Wikisource</a></span><span>${esc(t("licencia"))}: ${esc(meta.lic)}</span></div></header>
     <div class="barra">
       ${tieneTrad ? `<label class="interruptor"><input type="checkbox" id="op-paralelo" ${op.paralelo ? "checked" : ""}>${esc(t("paralelo"))}</label>` : ""}
-      ${o.notas.length ? `<label class="interruptor"><input type="checkbox" id="op-notas" ${op.notas ? "checked" : ""}>${esc(t("notas"))}</label>` : ""}
-      ${o.original ? `<label class="interruptor"><input type="checkbox" id="op-original">${esc(t("original"))}</label>` : ""}
-      <button class="boton" id="abrir-chat">${esc(t("abrir_chat"))}</button>
-    </div>
-    ${meta.stats.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
-    ${tieneTrad ? `<p class="aviso" id="aviso-trad">${esc(t("trad_trabajo"))}</p>` : ""}
-    <div id="texto"></div>`;
-  const pintar = () => pintarTexto(o, meta, op, params.has("l") ? +params.get("l") : -1);
+      ${p0.notas?.length && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-notas" ${op.notas ? "checked" : ""}>${esc(t("notas"))}</label>` : ""}
+      ${p0.original && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-original">${esc(t("original"))}</label>` : ""}
+      <button class="boton" id="abrir-chat">${esc(t("abrir_chat"))}</button></div>
+    ${selectorPartes}
+    ${meta.s.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
+    ${tieneTrad ? `<p class="aviso">${esc(t("trad_trabajo"))}</p>` : ""}
+    <div id="texto"></div>${selectorPartes}`;
+  document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { location.hash = `leer/${encod(id)}?p=${b.dataset.p}`; });
+  document.querySelectorAll("#sel-parte").forEach((s) => s.onchange = (e) => { location.hash = `leer/${encod(id)}?p=${e.target.value}`; });
+  const notas = parte === 0 ? (p0.notas || []) : [];
+  const pintar = () => pintarTexto(pieza, p0, meta, op, notas, params.has("l") ? +params.get("l") : -1, params.get("q") || "");
   const enlazar = (sel, k) => { const el = $(sel); if (el) el.onchange = (e) => { op[k] = e.target.checked; if (k !== "original") guardado("lector_" + k, op[k] ? "1" : "0"); pintar(); }; };
   enlazar("#op-paralelo", "paralelo"); enlazar("#op-notas", "notas"); enlazar("#op-original", "original");
   $("#abrir-chat").onclick = () => abrirChat();
   pintar();
 }
-function pintarTexto(o, meta, op, lineaDestacada) {
+function pintarTexto(pieza, p0, meta, op, notas, lineaDestacada, busq) {
   const caja = $("#texto");
-  if (op.original) { caja.innerHTML = `<div class="original" lang="ko">${esc(o.original)}</div>`; return; }
-  const prosa = meta.genero !== "poesía";
-  const terminos = op.notas ? o.notas : [];
-  caja.className = "texto" + (prosa ? " prosa" : "") + (op.paralelo ? " paralelo" : "");
+  if (op.original) { caja.className = ""; caja.innerHTML = `<div class="original" lang="ko">${esc(p0.original)}</div>`; return; }
+  const terminos = op.notas ? notas : [];
+  caja.className = "texto" + (meta.g !== "poesía" ? " prosa" : "") + (op.paralelo ? " paralelo" : "");
   caja.setAttribute("lang", "ko");
-  caja.innerHTML = o.lineas.map((ln, k) => {
-    if (!ln.length) return `<div class="linea vacia"></div>`;
-    const palabras = ln.map(([w], j) => {
-      const nota = terminos.findIndex((n) => w.includes(n.t) || n.t.includes(w) && n.t.split(" ")[0] === w);
-      return `<span class="pal${nota >= 0 ? " nota" : ""}" data-k="${k}" data-j="${j}" ${nota >= 0 ? `data-n="${nota}"` : ""} tabindex="0">${esc(w)}</span>`;
+  const marcar = (w) => (busq && w.includes(busq) ? esc(w).replace(esc(busq), `<mark class="busq">${esc(busq)}</mark>`) : esc(w));
+  let primera = -1;
+  caja.innerHTML = pieza.lineas.map((ln, k) => {
+    if (!ln.trim()) return `<div class="linea vacia"></div>`;
+    if (busq && primera < 0 && ln.includes(busq)) primera = k;
+    let j = 0;
+    const palabras = ln.split(/\s+/).filter(Boolean).map((w) => {
+      const nota = terminos.findIndex((n) => w.includes(n.t) || (n.t.includes(" ") && n.t.split(" ")[0] === w));
+      return `<span class="pal${nota >= 0 ? " nota" : ""}" data-k="${k}" data-j="${j++}" ${nota >= 0 ? `data-n="${nota}"` : ""} tabindex="0">${marcar(w)}</span>`;
     }).join(" ");
-    const es = op.paralelo ? `<div class="es" lang="es">${esc(o.traduccion[k] || "")}</div>` : "";
+    const es = op.paralelo ? `<div class="es" lang="es">${esc(p0.traduccion?.[k] || "")}</div>` : "";
     return `<div class="linea${k === lineaDestacada ? " resaltada" : ""}" id="l${k}"><button class="preg" data-k="${k}" aria-label="${esc(t("preguntar"))}" title="${esc(t("preguntar"))}">?</button><div>${palabras}</div>${es}</div>`;
   }).join("");
   caja.onclick = (ev) => {
     const p = ev.target.closest(".pal"), q = ev.target.closest(".preg");
     if (q) { abrirChat(+q.dataset.k); return; }
-    if (p) mostrarGlosa(p, o, terminos);
+    if (p) mostrarGlosa(p, pieza, terminos);
   };
-  caja.onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.classList.contains("pal")) mostrarGlosa(ev.target, o, terminos); };
-  if (lineaDestacada >= 0 && $("#l" + lineaDestacada)) $("#l" + lineaDestacada).scrollIntoView({ block: "center" });
+  caja.onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.classList.contains("pal")) mostrarGlosa(ev.target, pieza, terminos); };
+  const destino = lineaDestacada >= 0 ? lineaDestacada : primera;
+  if (destino >= 0 && $("#l" + destino)) { $("#l" + destino).classList.add("resaltada"); $("#l" + destino).scrollIntoView({ block: "center" }); }
 }
 const ETIQUETAS = {
   es: { NNG: "sustantivo", NNP: "nombre propio", NNB: "sust. dependiente", NP: "pronombre", NR: "numeral", VV: "verbo", VA: "adjetivo", VX: "auxiliar", VCP: "cópula", VCN: "cópula negativa", MM: "determinante", MAG: "adverbio", MAJ: "conjunción", IC: "interjección", JKS: "partícula de sujeto", JKC: "partícula complemento", JKG: "partícula posesiva", JKO: "partícula de objeto", JKB: "partícula adverbial", JKV: "vocativo", JKQ: "partícula de cita", JX: "partícula auxiliar", JC: "partícula conjuntiva", EP: "terminación prefinal", EF: "terminación final", EC: "terminación conectiva", ETN: "nominalizador", ETM: "adnominal", XPN: "prefijo", XSN: "sufijo nominal", XSV: "sufijo verbal", XSA: "sufijo adjetival", XR: "raíz", SF: "puntuación", SP: "puntuación", SS: "signo", SE: "signo", SO: "signo", SW: "símbolo", SH: "hanja", SL: "letra latina", SN: "número" },
@@ -469,34 +538,43 @@ const GRAMATICA = {
   "는/ETM": "adnominal presente", "ᆫ/ETM": "adnominal pasado", "은/ETM": "adnominal pasado", "ᆯ/ETM": "adnominal futuro", "을/ETM": "adnominal futuro", "던/ETM": "adnominal retrospectivo",
   "기/ETN": "nominalizador", "음/ETN": "nominalizador", "ᆷ/ETN": "nominalizador", "하/XSV": "verbalizador «hacer»", "하/XSA": "adjetivador", "들/XSN": "plural",
 };
-function mostrarGlosa(el, o, terminos) {
+async function mostrarGlosa(el, pieza, terminos) {
   document.querySelectorAll(".popover").forEach((p) => p.remove());
   document.querySelectorAll(".pal.activa").forEach((p) => p.classList.remove("activa"));
   el.classList.add("activa");
-  const k = +el.dataset.k, j = +el.dataset.j, [w, morfs] = o.lineas[k][j];
-  const et = ETIQUETAS[estado.idioma] || ETIQUETAS.es;
-  const bloques = morfs.filter((m) => !/^S[FPSEOW]/.test(m[1])).map((m) => {
-    const lema = m[2] || m[0], g = o.glosario[lema], gram = GRAMATICA[m[0] + "/" + m[1]];
-    let cuerpo = "";
-    if (g) {
-      const es = g.es ? `<div><b>${esc(t("glosa_es"))}:</b> ${esc(g.es)}<span class="badge">${esc(t(g.es_fuente === "auto" ? "auto" : "wikcionario"))}</span></div>` : "";
-      const en = g.en ? `<div><b>${esc(t("glosa_en"))}:</b> ${esc(g.en)}</div>` : "";
-      cuerpo = (estado.idioma === "en" ? en + es : es + en) || `<div class="rr">${esc(t("sin_glosa"))}</div>`;
-      cuerpo += `<div class="rr">${esc(g.rr || "")}${g.hanja ? ` · <span lang="zh">${esc(g.hanja)}</span>` : ""} · ${nf(g.f)} ${esc(t("frec"))}</div>`;
-    } else if (gram && estado.idioma === "es") cuerpo = `<div>${esc(gram)}</div>`;
-    return `<div class="morf"><span class="lema" lang="ko">${esc(lema)}</span> <span class="pos">${esc(et[m[1].split("-")[0]] || m[1])}</span>${cuerpo}
-      ${g && /^(NN|VV|VA|MAG|XR)/.test(m[1]) && lema.length > 1 ? `<div class="acciones"><button data-q="${esc(lema)}">${esc(t("ver_conc"))}</button></div>` : ""}</div>`;
-  }).join("");
-  const n = el.dataset.n !== undefined ? terminos[+el.dataset.n] : null;
-  const nota = n ? `<div class="morf"><div class="nota-ed">${esc(t("nota_ed"))}</div>${esc(estado.idioma === "en" ? n.en : n.es)}</div>` : "";
+  const k = +el.dataset.k, w = el.textContent;
   const pop = document.createElement("div");
   pop.className = "popover"; pop.setAttribute("role", "dialog");
-  pop.innerHTML = `<button class="cerrar" aria-label="${esc(t("cerrar"))}">×</button><div class="w" lang="ko">${esc(w)}</div><div class="rr">${esc(t("morfemas"))}</div>${nota}${bloques}
-    <div class="acciones"><button data-chat="${k}">${esc(t("preguntar"))}</button></div>`;
+  pop.innerHTML = `<div class="w" lang="ko">${esc(w)}</div><p class="cargando">${esc(t("cargando"))}</p>`;
   document.body.appendChild(pop);
   const r = el.getBoundingClientRect();
   pop.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8)) + "px";
   pop.style.top = (r.bottom + scrollY + 6) + "px";
+  const analisis = (await datos(`morf/${clave(w)}.json`).catch(() => ({})))[w] || "";
+  const morfs = analisis ? analisis.split("+").map((s) => { const i = s.lastIndexOf("/"); return [s.slice(0, i), s.slice(i + 1)]; }) : [];
+  const lemas = morfs.filter((m) => !/^S[FPSEOW]/.test(m[1])).map(([f, tg]) => [f, tg, lemaDe(f, tg)]);
+  const glos = {};
+  await Promise.all([...new Set(lemas.map((m) => clave(m[2])))].map(async (c) => Object.assign(glos, await datos(`glosa/${c}.json`).catch(() => ({})))));
+  const et = ETIQUETAS[estado.idioma] || ETIQUETAS.es;
+  const bloques = lemas.map(([f, tg, lema]) => {
+    const g = glos[lema], gram = GRAMATICA[f + "/" + tg];
+    let cuerpo = "";
+    if (g && (g.es || g.en)) {
+      const es = g.es ? `<div><b>${esc(t("glosa_es"))}:</b> ${esc(g.es)}<span class="badge">${esc(t(g.es_fuente === "auto" ? "auto" : "wikcionario"))}</span></div>` : "";
+      const en = g.en ? `<div><b>${esc(t("glosa_en"))}:</b> ${esc(g.en)}</div>` : "";
+      cuerpo = estado.idioma === "en" ? en + es : es + en;
+      cuerpo += `<div class="rr">${esc(g.rr || "")}${g.hanja ? ` · <span lang="zh">${esc(g.hanja)}</span>` : ""} · ${nf(g.f)} ${esc(t("frec"))}</div>`;
+    } else if (gram && estado.idioma === "es") cuerpo = `<div>${esc(gram)}</div>`;
+    else if (g) cuerpo = `<div class="rr">${esc(t("sin_glosa"))} · ${nf(g.f)} ${esc(t("frec"))}</div>`;
+    return `<div class="morf"><span class="lema" lang="ko">${esc(lema)}</span> <span class="pos">${esc(et[tg.split("-")[0]] || tg)}</span>${cuerpo}
+      ${/^(NN|VV|VA|MAG|XR)/.test(tg) && lema.length > 1 ? `<div class="acciones"><button data-q="${esc(lema)}">${esc(t("ver_conc"))}</button></div>` : ""}</div>`;
+  }).join("");
+  const n = el.dataset.n !== undefined ? terminos[+el.dataset.n] : null;
+  const nota = n ? `<div class="morf"><div class="nota-ed">${esc(t("nota_ed"))}</div>${esc(estado.idioma === "en" ? n.en : n.es)}</div>` : "";
+  if (!pop.isConnected) return;
+  pop.innerHTML = `<button class="cerrar" aria-label="${esc(t("cerrar"))}">×</button><div class="w" lang="ko">${esc(w)}</div><div class="rr">${esc(t("morfemas"))}</div>${nota}${bloques || `<p class="rr">${esc(t("sin_glosa"))}</p>`}
+    <div class="acciones"><button data-chat="${k}">${esc(t("preguntar"))}</button></div>`;
+  pop.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8)) + "px";
   pop.querySelector(".cerrar").onclick = () => { pop.remove(); el.classList.remove("activa"); el.focus(); };
   pop.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => { pop.remove(); location.hash = "buscar?q=" + encod(b.dataset.q); });
   pop.querySelector("[data-chat]").onclick = () => { pop.remove(); abrirChat(k); };
@@ -505,64 +583,72 @@ document.addEventListener("click", (ev) => { if (!ev.target.closest(".popover, .
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") document.querySelectorAll(".popover").forEach((p) => p.remove()); });
 
 // ---------- Concordancias ----------
+const POR_PAGINA = 25;
 async function buscar(_, params) {
-  const q = params.get("q") || "", modo = params.get("m") || "lema";
+  const q = params.get("q") || "", modo = params.get("m") || "lema", autorSel = params.get("a") || "", pag = +(params.get("pg") || 0);
+  const { obras, autores } = estado.cat;
   vista().innerHTML = `<h2>${esc(t("buscar_t"))}</h2><p class="intro">${esc(t("buscar_p"))}</p>
-    <form class="buscador" id="f-buscar"><input id="q" lang="ko" value="${esc(q)}" list="sugerencias" autocomplete="off" aria-label="${esc(t("buscar"))}">
+    <form class="buscador" id="f-buscar" style="grid-template-columns:1fr auto auto auto"><input id="q" lang="ko" value="${esc(q)}" autocomplete="off" aria-label="${esc(t("buscar"))}">
       <select id="modo"><option value="lema" ${modo === "lema" ? "selected" : ""}>${esc(t("modo_lema"))}</option><option value="literal" ${modo === "literal" ? "selected" : ""}>${esc(t("modo_literal"))}</option></select>
-      <button class="boton principal">${esc(t("buscar"))}</button></form><datalist id="sugerencias"></datalist><div id="res"></div>`;
-  const [conc, textos, obras] = await Promise.all([datos("concordancia.json"), datos("textos.json"), datos("obras.json")]);
-  $("#q").oninput = (e) => {
-    const v = e.target.value.trim(); if (!v || $("#modo").value !== "lema") return;
-    $("#sugerencias").innerHTML = Object.keys(conc.lemas).filter((l) => l.startsWith(v)).slice(0, 12).map((l) => `<option value="${esc(l)}">`).join("");
-  };
-  $("#f-buscar").onsubmit = (e) => { e.preventDefault(); location.hash = `buscar?q=${encod($("#q").value.trim())}&m=${$("#modo").value}`; };
+      <select id="autor"><option value="">${esc(t("todos_autores"))}</option>${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>
+      <button class="boton principal">${esc(t("buscar"))}</button></form><div id="res"></div>`;
+  $("#f-buscar").onsubmit = (e) => { e.preventDefault(); location.hash = `buscar?q=${encod($("#q").value.trim())}&m=${$("#modo").value}&a=${encod($("#autor").value)}`; };
   if (!q) return;
-  const porId = Object.fromEntries(obras.map((o) => [o.id, o]));
-  let hits = [];
+  let hits = [], total = 0;
   if (modo === "lema") {
-    const raiz = /(다)$/.test(q) && q.length > 1 ? q.slice(0, -1) : q;
-    hits = (conc.lemas[q] || []).map(([i, k]) => ({ id: conc.obras[i], k, clave: raiz }));
+    const entrada = (await datos(`conc/${clave(q)}.json`).catch(() => ({})))[q];
+    if (entrada) { total = entrada[0]; hits = entrada[1].map(([i, p, l]) => ({ i, p, l })).sort((a, b) => (obras[a.i].y || 9999) - (obras[b.i].y || 9999)); }
+    if (autorSel) hits = hits.filter((h) => obras[h.i].a === autorSel);
   } else {
-    for (const [id, lineas] of Object.entries(textos)) lineas.forEach((ln, k) => { if (ln.includes(q)) hits.push({ id, k, clave: q }); });
+    if (!autorSel) { $("#res").innerHTML = `<p class="aviso">${esc(t("literal_autor"))}</p>`; return; }
+    const a = estado.cat.autor[autorSel];
+    for (const i of a.obras) {
+      for (let p = 0; p < obras[i].np; p++) {
+        $("#res").innerHTML = `<p class="cargando">${esc(t("cargando"))} ${esc(obras[i].t)}</p>`;
+        const pz = await datos(`texto/${i}-${p}.json`);
+        pz.lineas.forEach((ln, l) => { if (ln.includes(q)) hits.push({ i, p, l }); });
+      }
+    }
+    total = hits.length;
   }
-  // Una fila por aparición: una línea larga puede contener la clave varias veces.
-  const ocurrencias = [];
-  for (const h of hits) {
-    const ln = textos[h.id][h.k] || "";
-    let clave = h.clave, i = ln.indexOf(clave);
-    if (i < 0 && clave.length > 1) { clave = clave.slice(0, -1); i = ln.indexOf(clave); }
-    if (i < 0) { ocurrencias.push({ ...h, ln, i: -1, largo: 0 }); continue; }
-    for (; i >= 0; i = ln.indexOf(clave, i + clave.length)) ocurrencias.push({ ...h, ln, i, largo: clave.length });
-  }
-  hits = ocurrencias;
-  const filas = hits.slice(0, 500).map((h) => {
-    const { ln, i, largo } = h;
-    const izq = i < 0 ? ln.slice(0, 40) : ln.slice(Math.max(0, i - 40), i), der = i < 0 ? "" : ln.slice(i + largo, i + largo + 40);
-    const o = porId[h.id];
+  if (!hits.length) { $("#res").innerHTML = `<p>${esc(t("sin_resultados"))}</p>`; return; }
+  const raiz = modo === "lema" && /다$/.test(q) && q.length > 1 ? q.slice(0, -1) : q;
+  const pagina = hits.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA);
+  const piezas = await Promise.all(pagina.map((h) => datos(`texto/${h.i}-${h.p}.json`)));
+  const filas = pagina.map((h, k) => {
+    const ln = piezas[k].lineas[h.l] || "";
+    let clv = raiz, i = ln.indexOf(clv);
+    if (i < 0 && clv.length > 1) { clv = clv.slice(0, -1); i = ln.indexOf(clv); }
+    const largo = i < 0 ? 0 : clv.length;
+    const izq = i < 0 ? ln.slice(0, 50) : ln.slice(Math.max(0, i - 50), i), der = i < 0 ? "" : ln.slice(i + largo, i + largo + 50);
+    const o = obras[h.i];
     return `<div class="resultado" lang="ko"><div class="izq"><span>${esc(izq)}</span></div><div class="clave">${esc(i < 0 ? "" : ln.slice(i, i + largo))}</div><div class="der">${esc(der)}</div>
-      <div class="ref"><a href="#leer/${encod(h.id)}?l=${h.k}">${esc(o.titulo)}</a> · ${esc(nombreAutorObra(o))} · ${o.anio}</div></div>`;
+      <div class="ref"><a href="#leer/${encod(o.id)}?p=${h.p}&l=${h.l}">${esc(o.t)}</a> · ${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""}</div></div>`;
   });
-  const porObra = d3.rollups(hits, (v) => v.length, (h) => h.id).sort((a, b) => b[1] - a[1]);
-  $("#res").innerHTML = hits.length ? `<p class="resumen-res">${nf(hits.length)} ${esc(t("resultados"))} · ${porObra.slice(0, 8).map(([id, n]) => `${esc(porId[id].titulo)} ${n}`).join(" · ")}</p>${filas.join("")}` : `<p>${esc(t("sin_resultados"))}</p>`;
+  const porAutor = d3.rollups(hits, (v) => v.length, (h) => obras[h.i].a).sort((a, b) => b[1] - a[1]);
+  const paginas = Math.ceil(hits.length / POR_PAGINA);
+  const base = `buscar?q=${encod(q)}&m=${modo}&a=${encod(autorSel)}`;
+  $("#res").innerHTML = `<p class="resumen-res">${nf(total)} ${esc(t("resultados"))}${hits.length < total ? ` · ${esc(t("muestra"))}: ${nf(hits.length)}` : ""} · ${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
+    ${filas.join("")}
+    <div class="paginador">${pag > 0 ? `<a class="boton" href="#${base}&pg=${pag - 1}">${esc(t("anterior"))}</a>` : ""}<span>${pag + 1} / ${paginas}</span>${pag < paginas - 1 ? `<a class="boton" href="#${base}&pg=${pag + 1}">${esc(t("siguiente"))}</a>` : ""}</div>`;
 }
 
 // ---------- Chat (clave propia, cualquier servicio compatible con OpenAI) ----------
 const chat = { historial: [], modo: "inv", linea: null };
 function configChat() {
-  try { return JSON.parse(guardado("chat_config") || "null") || { endpoint: "http://localhost:11434/v1", modelo: "qwen2.5:7b", clave: "" }; }
-  catch (e) { return { endpoint: "http://localhost:11434/v1", modelo: "qwen2.5:7b", clave: "" }; }
+  const def = { endpoint: "http://localhost:11434/v1", modelo: "qwen2.5:7b", clave: "" };
+  try { return JSON.parse(guardado("chat_config") || "null") || def; } catch (e) { return def; }
 }
 function abrirChat(linea) {
   const panel = $("#chat"), oa = estado.obraActual;
   chat.linea = linea ?? null;
   const cfg = configChat();
-  const lineaTxt = oa && linea != null ? oa.o.texto[linea] : "";
+  const lineaTxt = oa && linea != null ? oa.pieza.lineas[linea] : "";
   panel.hidden = false;
   panel.innerHTML = `<header><h2 id="chat-titulo">${esc(t("chat_t"))}</h2><button class="icono" id="cerrar-chat" aria-label="${esc(t("cerrar"))}">×</button></header>
-    ${oa ? `<div class="contexto" lang="ko">${esc(oa.meta.titulo)} · ${esc(oa.meta.autor)}${lineaTxt ? `<br>«${esc(lineaTxt)}»` : ""}</div>` : ""}
+    ${oa ? `<div class="contexto" lang="ko">${esc(oa.meta.t)} · ${esc(oa.meta.a)}${lineaTxt ? `<br>«${esc(lineaTxt.slice(0, 200))}»` : ""}</div>` : ""}
     <div class="segmento" style="padding:.6rem 1rem 0;display:flex;gap:.4rem"><button data-m="inv" aria-pressed="${chat.modo === "inv"}">${esc(t("chat_modo_inv"))}</button><button data-m="apr" aria-pressed="${chat.modo === "apr"}">${esc(t("chat_modo_apr"))}</button></div>
-    <details ${cfg.endpoint ? "" : "open"}><summary>${esc(t("chat_config"))}</summary>
+    <details><summary>${esc(t("chat_config"))}</summary>
       <label>${esc(t("chat_endpoint"))}<input id="c-end" value="${esc(cfg.endpoint)}"></label>
       <label>${esc(t("chat_modelo"))}<input id="c-mod" value="${esc(cfg.modelo)}"></label>
       <label>${esc(t("chat_clave"))}<input id="c-key" type="password" value="${esc(cfg.clave)}" autocomplete="off"></label>
@@ -583,9 +669,12 @@ function sistemaChat() {
     : "Eres un asistente de investigación en literatura coreana. Responde con precisión, distingue lo que dice el texto de la interpretación crítica y señala cuando algo es incierto. No inventes citas ni datos bibliográficos.";
   let ctx = "";
   if (oa) {
-    const texto = oa.o.texto.join("\n");
-    ctx = `\n\nObra: «${oa.meta.titulo}» (${oa.meta.titulo_es}), de ${oa.meta.autor} (${oa.meta.autor_es}), ${oa.meta.anio}, ${oa.meta.genero}.\nTexto (dominio público):\n${texto.length > 14000 ? texto.slice(0, 14000) + "\n[…]" : texto}`;
-    if (chat.linea != null) ctx += `\n\nLa persona pregunta en particular por esta línea: «${oa.o.texto[chat.linea]}»` + (oa.o.traduccion[chat.linea] ? ` (traducción de trabajo: «${oa.o.traduccion[chat.linea]}»)` : "");
+    const texto = oa.pieza.lineas.join("\n");
+    const autor = estado.cat.autor[oa.meta.a];
+    ctx = `\n\nObra: «${oa.meta.t}»${oa.meta.es ? ` (${oa.meta.es})` : ""}, de ${oa.meta.a} (${autor.es}, ${autor.nac}–${autor.muerte})${oa.meta.y ? ", " + oa.meta.y : ""}, ${oa.meta.g}.`
+      + (oa.meta.np > 1 ? ` Parte ${oa.parte + 1} de ${oa.meta.np}.` : "")
+      + `\nTexto (dominio público):\n${texto.length > 14000 ? texto.slice(0, 14000) + "\n[…]" : texto}`;
+    if (chat.linea != null) ctx += `\n\nLa persona pregunta en particular por esta línea: «${oa.pieza.lineas[chat.linea]}»` + (oa.parte === 0 && oa.p0.traduccion?.[chat.linea] ? ` (traducción de trabajo: «${oa.p0.traduccion[chat.linea]}»)` : "");
   }
   return `${rol}\nResponde en ${idioma}.${ctx}`;
 }

@@ -457,5 +457,455 @@
   "lat": 39.04,
   "lon": 125.76,
   "wikidata": null
+ },
+ {
+  "ko": "부산",
+  "es": "Busan",
+  "en": "Busan",
+  "tipo": "ciudad",
+  "lat": 35.18,
+  "lon": 129.08,
+  "wikidata": null
+ },
+ {
+  "ko": "춘천",
+  "es": "Chuncheon",
+  "en": "Chuncheon",
+  "tipo": "ciudad",
+  "lat": 37.88,
+  "lon": 127.73,
+  "wikidata": null
+ },
+ {
+  "ko": "경주",
+  "es": "Gyeongju",
+  "en": "Gyeongju",
+  "tipo": "ciudad",
+  "lat": 35.84,
+  "lon": 129.21,
+  "wikidata": null
+ },
+ {
+  "ko": "북경",
+  "es": "Pekín",
+  "en": "Beijing",
+  "tipo": "ciudad",
+  "lat": 39.9,
+  "lon": 116.4,
+  "wikidata": null
+ },
+ {
+  "ko": "금강산",
+  "es": "Montes Kumgang",
+  "en": "Kumgang Mountains",
+  "tipo": "montaña",
+  "lat": 38.66,
+  "lon": 128.08,
+  "wikidata": null
+ },
+ {
+  "ko": "동대문",
+  "es": "Dongdaemun",
+  "en": "Dongdaemun",
+  "tipo": "puerta de la ciudad",
+  "lat": 37.571,
+  "lon": 127.009,
+  "wikidata": null
+ },
+ {
+  "ko": "서대문",
+  "es": "Seodaemun",
+  "en": "Seodaemun",
+  "tipo": "barrio y cárcel",
+  "lat": 37.566,
+  "lon": 126.966,
+  "wikidata": null
+ },
+ {
+  "ko": "압록강",
+  "es": "Río Yalu",
+  "en": "Yalu River",
+  "tipo": "río",
+  "lat": 40.1,
+  "lon": 124.4,
+  "wikidata": null
+ },
+ {
+  "ko": "원산",
+  "es": "Wonsan",
+  "en": "Wonsan",
+  "tipo": "ciudad",
+  "lat": 39.15,
+  "lon": 127.44,
+  "wikidata": null
+ },
+ {
+  "ko": "제주",
+  "es": "Jeju",
+  "en": "Jeju",
+  "tipo": "isla",
+  "lat": 33.5,
+  "lon": 126.53,
+  "wikidata": null
+ },
+ {
+  "ko": "동래",
+  "es": "Dongnae",
+  "en": "Dongnae",
+  "tipo": "ciudad",
+  "lat": 35.2,
+  "lon": 129.08,
+  "wikidata": null
+ },
+ {
+  "ko": "전라도",
+  "es": "Jeolla",
+  "en": "Jeolla",
+  "tipo": "provincia",
+  "lat": 35.4,
+  "lon": 127.0,
+  "wikidata": null
+ },
+ {
+  "ko": "평안도",
+  "es": "Pyeongan",
+  "en": "Pyongan",
+  "tipo": "provincia",
+  "lat": 39.5,
+  "lon": 125.8,
+  "wikidata": null
+ },
+ {
+  "ko": "안국동",
+  "es": "Anguk-dong",
+  "en": "Anguk-dong",
+  "tipo": "barrio",
+  "lat": 37.577,
+  "lon": 126.985,
+  "wikidata": null
+ },
+ {
+  "ko": "만주",
+  "es": "Manchuria",
+  "en": "Manchuria",
+  "tipo": "región",
+  "lat": 43.5,
+  "lon": 125.5,
+  "wikidata": null
+ },
+ {
+  "ko": "서라벌",
+  "es": "Seorabeol (Gyeongju)",
+  "en": "Seorabeol (Gyeongju)",
+  "tipo": "capital antigua",
+  "lat": 35.83,
+  "lon": 129.22,
+  "wikidata": null
+ },
+ {
+  "ko": "불국사",
+  "es": "Bulguksa",
+  "en": "Bulguksa",
+  "tipo": "templo",
+  "lat": 35.79,
+  "lon": 129.33,
+  "wikidata": null
+ },
+ {
+  "ko": "군산",
+  "es": "Gunsan",
+  "en": "Gunsan",
+  "tipo": "ciudad",
+  "lat": 35.97,
+  "lon": 126.71,
+  "wikidata": null
+ },
+ {
+  "ko": "전주",
+  "es": "Jeonju",
+  "en": "Jeonju",
+  "tipo": "ciudad",
+  "lat": 35.82,
+  "lon": 127.15,
+  "wikidata": null
+ },
+ {
+  "ko": "광주",
+  "es": "Gwangju",
+  "en": "Gwangju",
+  "tipo": "ciudad",
+  "lat": 35.16,
+  "lon": 126.85,
+  "wikidata": null
+ },
+ {
+  "ko": "함흥",
+  "es": "Hamhung",
+  "en": "Hamhung",
+  "tipo": "ciudad",
+  "lat": 39.92,
+  "lon": 127.54,
+  "wikidata": null
+ },
+ {
+  "ko": "청진",
+  "es": "Chongjin",
+  "en": "Chongjin",
+  "tipo": "ciudad",
+  "lat": 41.79,
+  "lon": 129.78,
+  "wikidata": null
+ },
+ {
+  "ko": "회령",
+  "es": "Hoeryong",
+  "en": "Hoeryong",
+  "tipo": "ciudad",
+  "lat": 42.44,
+  "lon": 129.75,
+  "wikidata": null
+ },
+ {
+  "ko": "간도",
+  "es": "Gando (Jiandao)",
+  "en": "Gando (Jiandao)",
+  "tipo": "región",
+  "lat": 42.9,
+  "lon": 129.5,
+  "wikidata": null
+ },
+ {
+  "ko": "하얼빈",
+  "es": "Harbin",
+  "en": "Harbin",
+  "tipo": "ciudad",
+  "lat": 45.75,
+  "lon": 126.65,
+  "wikidata": null
+ },
+ {
+  "ko": "청량리",
+  "es": "Cheongnyangni",
+  "en": "Cheongnyangni",
+  "tipo": "barrio",
+  "lat": 37.58,
+  "lon": 127.047,
+  "wikidata": null
+ },
+ {
+  "ko": "마포",
+  "es": "Mapo",
+  "en": "Mapo",
+  "tipo": "barrio",
+  "lat": 37.54,
+  "lon": 126.95,
+  "wikidata": null
+ },
+ {
+  "ko": "영등포",
+  "es": "Yeongdeungpo",
+  "en": "Yeongdeungpo",
+  "tipo": "barrio",
+  "lat": 37.52,
+  "lon": 126.91,
+  "wikidata": null
+ },
+ {
+  "ko": "본정",
+  "es": "Honmachi (Chungmu-ro)",
+  "en": "Honmachi (Chungmu-ro)",
+  "tipo": "calle comercial",
+  "lat": 37.561,
+  "lon": 126.985,
+  "wikidata": null
+ },
+ {
+  "ko": "진고개",
+  "es": "Jingogae",
+  "en": "Jingogae",
+  "tipo": "calle",
+  "lat": 37.562,
+  "lon": 126.988,
+  "wikidata": null
+ },
+ {
+  "ko": "백두산",
+  "es": "Monte Paektu",
+  "en": "Mount Paektu",
+  "tipo": "montaña",
+  "lat": 42.0,
+  "lon": 128.06,
+  "wikidata": null
+ },
+ {
+  "ko": "지리산",
+  "es": "Jirisan",
+  "en": "Jirisan",
+  "tipo": "montaña",
+  "lat": 35.34,
+  "lon": 127.73,
+  "wikidata": null
+ },
+ {
+  "ko": "낙동강",
+  "es": "Río Nakdong",
+  "en": "Nakdong River",
+  "tipo": "río",
+  "lat": 35.38,
+  "lon": 128.75,
+  "wikidata": null
+ },
+ {
+  "ko": "두만강",
+  "es": "Río Tumen",
+  "en": "Tumen River",
+  "tipo": "río",
+  "lat": 42.6,
+  "lon": 130.0,
+  "wikidata": null
+ },
+ {
+  "ko": "임진강",
+  "es": "Río Imjin",
+  "en": "Imjin River",
+  "tipo": "río",
+  "lat": 37.95,
+  "lon": 126.75,
+  "wikidata": null
+ },
+ {
+  "ko": "묘향산",
+  "es": "Myohyangsan",
+  "en": "Myohyangsan",
+  "tipo": "montaña",
+  "lat": 40.0,
+  "lon": 126.3,
+  "wikidata": null
+ },
+ {
+  "ko": "인왕산",
+  "es": "Inwangsan",
+  "en": "Inwangsan",
+  "tipo": "montaña",
+  "lat": 37.585,
+  "lon": 126.958,
+  "wikidata": null
+ },
+ {
+  "ko": "북악",
+  "es": "Bugaksan",
+  "en": "Bugaksan",
+  "tipo": "montaña",
+  "lat": 37.593,
+  "lon": 126.975,
+  "wikidata": null
+ },
+ {
+  "ko": "봉천",
+  "es": "Mukden (Shenyang)",
+  "en": "Mukden (Shenyang)",
+  "tipo": "ciudad",
+  "lat": 41.8,
+  "lon": 123.43,
+  "wikidata": null
+ },
+ {
+  "ko": "남경",
+  "es": "Nankín",
+  "en": "Nanjing",
+  "tipo": "ciudad",
+  "lat": 32.06,
+  "lon": 118.8,
+  "wikidata": null
+ },
+ {
+  "ko": "김천",
+  "es": "Gimcheon",
+  "en": "Gimcheon",
+  "tipo": "ciudad",
+  "lat": 36.12,
+  "lon": 128.11,
+  "wikidata": null
+ },
+ {
+  "ko": "안동",
+  "es": "Andong",
+  "en": "Andong",
+  "tipo": "ciudad",
+  "lat": 36.57,
+  "lon": 128.73,
+  "wikidata": null
+ },
+ {
+  "ko": "마산",
+  "es": "Masan",
+  "en": "Masan",
+  "tipo": "ciudad",
+  "lat": 35.21,
+  "lon": 128.58,
+  "wikidata": null
+ },
+ {
+  "ko": "진남포",
+  "es": "Nampo (Jinnampo)",
+  "en": "Nampo (Chinnampo)",
+  "tipo": "puerto",
+  "lat": 38.73,
+  "lon": 125.4,
+  "wikidata": null
+ },
+ {
+  "ko": "의주",
+  "es": "Uiju",
+  "en": "Uiju",
+  "tipo": "ciudad",
+  "lat": 40.2,
+  "lon": 124.53,
+  "wikidata": null
+ },
+ {
+  "ko": "함경도",
+  "es": "Hamgyong",
+  "en": "Hamgyong",
+  "tipo": "provincia",
+  "lat": 41.0,
+  "lon": 129.0,
+  "wikidata": null
+ },
+ {
+  "ko": "경상도",
+  "es": "Gyeongsang",
+  "en": "Gyeongsang",
+  "tipo": "provincia",
+  "lat": 35.8,
+  "lon": 128.6,
+  "wikidata": null
+ },
+ {
+  "ko": "황해도",
+  "es": "Hwanghae",
+  "en": "Hwanghae",
+  "tipo": "provincia",
+  "lat": 38.4,
+  "lon": 125.5,
+  "wikidata": null
+ },
+ {
+  "ko": "월미도",
+  "es": "Wolmido",
+  "en": "Wolmido",
+  "tipo": "isla",
+  "lat": 37.475,
+  "lon": 126.598,
+  "wikidata": null
+ },
+ {
+  "ko": "목포",
+  "es": "Mokpo",
+  "en": "Mokpo",
+  "tipo": "puerto",
+  "lat": 34.81,
+  "lon": 126.39,
+  "wikidata": null
  }
 ]
