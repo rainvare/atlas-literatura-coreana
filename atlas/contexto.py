@@ -1,0 +1,116 @@
+"""Contexto histórico-literario curado a mano: periodos, grupos y revistas, notas de autor y de obra.
+
+Es historia literaria general (manuales y enciclopedias), resumida en frases propias. Se marca en la web
+como «nota editorial» para distinguirla de lo que sale del análisis computacional.
+"""
+
+PERIODOS = [
+    {"id": "apertura", "desde": 1894, "hasta": 1910,
+     "es": "Apertura e Ilustración", "en": "Enlightenment era", "ko": "개화기",
+     "nota_es": "Reformas de Gabo, prensa en hangul y «nueva novela» (신소설) entre la tradición y la modernidad.",
+     "nota_en": "Gabo reforms, hangul press and the 'new novel' bridging tradition and modernity.",
+     "nota_ko": "갑오개혁, 한글 신문, 전통과 근대 사이의 신소설."},
+    {"id": "colonia1", "desde": 1910, "hasta": 1931,
+     "es": "Colonia: realismo y revistas literarias", "en": "Colonial period: realism and coterie magazines", "ko": "일제강점기 전기",
+     "nota_es": "Tras el Movimiento del 1 de Marzo (1919) se abre la «política cultural»: nacen revistas como Changjo y Baekjo y se asienta el cuento moderno.",
+     "nota_en": "After the March 1st Movement (1919) the 'cultural rule' opens space for magazines like Changjo and Baekjo; the modern short story takes shape.",
+     "nota_ko": "3·1운동 이후 문화통치 속에서 《창조》《백조》 등 동인지가 생기고 근대 단편소설이 자리 잡는다."},
+    {"id": "colonia2", "desde": 1931, "hasta": 1945,
+     "es": "Colonia tardía: modernismo y resistencia", "en": "Late colonial period: modernism and resistance", "ko": "일제강점기 후기",
+     "nota_es": "Guerra en Manchuria y China, censura y asimilación forzosa; el Guinhoe experimenta con la forma y poetas como Yi Yuk-sa y Yun Dong-ju escriben bajo vigilancia.",
+     "nota_en": "War in Manchuria and China, censorship and forced assimilation; the Guinhoe experiments with form while Yi Yuk-sa and Yun Dong-ju write under surveillance.",
+     "nota_ko": "만주사변과 중일전쟁, 검열과 민족말살정책 속에서 구인회의 모더니즘과 이육사·윤동주의 저항시가 나온다."},
+    {"id": "liberacion", "desde": 1945, "hasta": 1950,
+     "es": "Liberación y división", "en": "Liberation and division", "ko": "해방기",
+     "nota_es": "Fin del dominio japonés, ocupación estadounidense y soviética, y sátira del oportunismo (Chae Man-sik, «Mister Bang»).",
+     "nota_en": "End of Japanese rule, US and Soviet occupation, and satire of opportunism (Chae Man-sik, 'Mister Bang').",
+     "nota_ko": "광복, 미소 군정, 기회주의에 대한 풍자(채만식 「미스터 방」)."},
+]
+
+GRUPOS = [
+    {"id": "changjo", "ko": "창조", "es": "Changjo (Creación)", "en": "Changjo (Creation)", "anio": 1919, "tipo": "revista",
+     "miembros": ["김동인"], "nota_es": "Primera revista literaria de autor en Corea, publicada en Tokio.",
+     "nota_en": "Korea's first literary coterie magazine, published in Tokyo.", "nota_ko": "도쿄에서 창간된 최초의 문예 동인지."},
+    {"id": "baekjo", "ko": "백조", "es": "Baekjo (Cisne blanco)", "en": "Baekjo (White Swan)", "anio": 1922, "tipo": "revista",
+     "miembros": ["현진건", "나도향"], "nota_es": "Revista asociada al romanticismo decadente de los primeros años veinte.",
+     "nota_en": "Magazine associated with the decadent romanticism of the early 1920s.", "nota_ko": "1920년대 초 낭만주의 동인지."},
+    {"id": "gaebyeok", "ko": "개벽", "es": "Gaebyeok (Génesis)", "en": "Gaebyeok (Genesis)", "anio": 1920, "tipo": "revista",
+     "miembros": ["김소월", "현진건"], "nota_es": "Gran revista general de los años veinte; allí aparecieron poemas de Kim So-wol.",
+     "nota_en": "Major general-interest magazine of the 1920s; Kim So-wol published poems there.", "nota_ko": "1920년대 종합지. 김소월의 시가 실렸다."},
+    {"id": "simunhak", "ko": "시문학", "es": "Simunhak (Literatura poética)", "en": "Simunhak (Poetic Literature)", "anio": 1930, "tipo": "revista",
+     "miembros": ["정지용"], "nota_es": "Revista que defendió la poesía pura y el trabajo sobre la lengua.",
+     "nota_en": "Magazine championing 'pure poetry' and craft in language.", "nota_ko": "순수시와 언어의 조탁을 내세운 시 전문지."},
+    {"id": "guinhoe", "ko": "구인회", "es": "Guinhoe (Círculo de los Nueve)", "en": "Guinhoe (Circle of Nine)", "anio": 1933, "tipo": "grupo",
+     "miembros": ["이효석", "정지용", "이상", "김유정"], "nota_es": "Grupo modernista que se apartó de la literatura de clase (KAPF) y experimentó con la forma.",
+     "nota_en": "Modernist circle that broke with class literature (KAPF) and experimented with form.", "nota_ko": "계급문학과 거리를 두고 형식 실험을 한 모더니즘 단체."},
+    {"id": "dongbanja", "ko": "동반자 작가", "es": "Escritores «compañeros de viaje»", "en": "Fellow-traveler writers", "anio": 1930, "tipo": "corriente",
+     "miembros": ["채만식", "이효석"], "nota_es": "Escritores cercanos a la literatura proletaria (KAPF) sin pertenecer a ella; la crítica de la época incluyó a Chae Man-sik y al primer Yi Hyo-seok.",
+     "nota_en": "Writers sympathetic to proletarian literature (KAPF) without joining it; critics of the time included Chae Man-sik and the early Yi Hyo-seok.", "nota_ko": "카프에 가입하지 않았으나 경향문학에 동조한 작가. 채만식, 초기 이효석 등."},
+    {"id": "osan", "ko": "오산학교", "es": "Escuela Osan", "en": "Osan School", "anio": 1907, "tipo": "escuela",
+     "miembros": ["김소월"], "nota_es": "Escuela nacionalista de Jeongju; allí Kim So-wol aprendió poesía con Kim Eok.",
+     "nota_en": "Nationalist school in Jeongju where Kim So-wol studied poetry with Kim Eok.", "nota_ko": "정주의 민족학교. 김소월이 김억에게 시를 배웠다."},
+    {"id": "resistencia", "ko": "저항시", "es": "Poesía de resistencia", "en": "Resistance poetry", "anio": 1939, "tipo": "corriente",
+     "miembros": ["이육사", "윤동주", "한용운"], "nota_es": "Etiqueta de la historia literaria para poetas que escribieron contra el dominio colonial; Yi Yuk-sa y Yun Dong-ju murieron en prisión.",
+     "nota_en": "Literary-history label for poets writing against colonial rule; Yi Yuk-sa and Yun Dong-ju died in prison.", "nota_ko": "식민 지배에 맞선 시. 이육사와 윤동주는 옥사했다."},
+]
+
+AUTORES_NOTA = {
+    "김소월": ("Poeta de la canción popular moderna: ritmo tradicional, despedida y añoranza.", "Poet of modern folk-song lyricism: traditional rhythm, parting and longing.", "민요조 서정시로 이별과 그리움을 노래한 시인."),
+    "한용운": ("Monje budista y firmante de la Declaración de Independencia de 1919; «El silencio del amado» (1926).", "Buddhist monk and signer of the 1919 Declaration of Independence; 'The Silence of Love' (1926).", "승려이자 3·1 독립선언서 서명자. 『님의 침묵』(1926)."),
+    "윤동주": ("Poeta nacido en Manchuria; murió en una cárcel de Fukuoka en 1945. Su libro se publicó póstumamente (1948).", "Poet born in Manchuria; died in a Fukuoka prison in 1945. His book appeared posthumously (1948).", "만주 출생. 1945년 후쿠오카 형무소에서 옥사. 유고시집(1948)."),
+    "이상": ("Arquitecto y vanguardista; juegos tipográficos, espejos y yo escindido.", "Architect and avant-gardist: typographic play, mirrors and the split self.", "건축가 출신 아방가르드. 띄어쓰기 파괴와 분열된 자아."),
+    "현진건": ("Uno de los fundadores del cuento realista coreano.", "One of the founders of the Korean realist short story.", "한국 사실주의 단편의 개척자."),
+    "김유정": ("Humor rural y habla dialectal de Gangwon; murió de tuberculosis a los 29 años.", "Rural humor and Gangwon dialect; died of tuberculosis at 29.", "강원도 농촌의 해학과 토속어. 29세에 결핵으로 사망."),
+    "이효석": ("Prosa lírica; «Cuando florece el alforfón» transcurre en Bongpyeong.", "Lyrical prose; 'When the Buckwheat Blooms' is set in Bongpyeong.", "서정적 문체. 「메밀꽃 필 무렵」의 무대는 봉평."),
+    "김동인": ("Defensor del arte por el arte y del naturalismo; fundó la revista Changjo.", "Advocate of art for art's sake and naturalism; founded Changjo.", "예술지상주의와 자연주의. 《창조》 창간."),
+    "이육사": ("Activista independentista, encarcelado muchas veces; murió en una prisión de Pekín en 1944.", "Independence activist, jailed many times; died in a Beijing prison in 1944.", "독립운동가. 여러 차례 투옥, 1944년 베이징 감옥에서 사망."),
+    "정지용": ("Renovador de la lengua poética; estudió en la Universidad Doshisha de Kioto.", "Renewer of poetic language; studied at Doshisha University in Kyoto.", "시어를 혁신한 시인. 교토 도시샤 대학 유학."),
+    "나도향": ("Narrador romántico que giró al realismo; murió joven, en 1926.", "Romantic storyteller who turned to realism; died young in 1926.", "낭만에서 사실로 옮겨 간 소설가. 1926년 요절."),
+    "채만식": ("Satírico de la colonia y la posguerra; ironía sobre intelectuales y oportunistas.", "Satirist of colonial and postwar life; irony about intellectuals and opportunists.", "식민지와 해방기의 풍자 작가."),
+}
+
+# Notas al margen: términos que el lector resalta en el texto (capa «contexto»).
+NOTAS = {
+    "sowol-진달래꽃": [("약산", "Yaksan, monte de Yeongbyeon (hoy Corea del Norte) famoso por sus azaleas.", "Mount Yaksan in Yeongbyeon (now North Korea), famous for azaleas."),
+                      ("즈려밟고", "Forma dialectal y poética de «pisar suavemente»; uno de los versos más comentados.", "Dialectal, poetic 'tread softly'; one of the most discussed lines.")],
+    "sowol-초혼": [("초혼", "Rito tradicional de «llamar al alma» de un muerto reciente, gritando su nombre.", "Traditional rite of 'summoning the soul' of the newly dead by calling their name.")],
+    "dongju-별_헤는_밤": [("北間島", "Bukgando (Jiandao), región de Manchuria con gran población coreana; allí nació el poeta.", "Bukgando (Jiandao), Manchurian region with a large Korean population; the poet's birthplace."),
+                         ("릴케", "Rainer Maria Rilke, poeta que Yun leía en traducción japonesa.", "Rainer Maria Rilke, whom Yun read in Japanese translation.")],
+    "dongju-서시": [("부끄럼", "La vergüenza es un tema central de Yun: conciencia moral bajo la ocupación.", "Shame is central in Yun: moral conscience under occupation.")],
+    "yuksa-청포도": [("청포", "Túnica de color azul verdoso; suele leerse como figura del liberador esperado.", "Blue-green robe; often read as a figure of the awaited liberator.")],
+    "yuksa-광야": [("초인", "«Superhombre»: eco de Nietzsche, leído como la esperanza de la liberación.", "'Superman': a Nietzschean echo, read as hope for liberation.")],
+    "yuksa-절정": [("강철로 된 무지개", "Imagen paradójica que cierra el poema: la esperanza endurecida por el frío.", "Paradoxical closing image: hope hardened by cold.")],
+    "yongun-님의_침묵": [("임은", "임 (en el original, 님) es «el amado»: puede leerse como la persona amada, la nación perdida o el Buda.", "임 (님 in the original) is 'the beloved': readable as lover, lost nation or the Buddha.")],
+    "hyoseok-메밀꽃_필_무렵": [("봉평", "Bongpyeong, en Gangwon; hoy celebra un festival dedicado al cuento.", "Bongpyeong, in Gangwon, now hosts a festival devoted to the story."),
+                              ("장돌뱅이", "Vendedor ambulante que recorría los mercados periódicos de pueblo en pueblo.", "Itinerant peddler moving between periodic village markets.")],
+    "jingeon-운수_좋은_날": [("인력거", "Rickshaw, transporte urbano en la Seúl colonial; el protagonista es rickshawero.", "Rickshaw, urban transport in colonial Seoul; the protagonist pulls one.")],
+    "sang-날개": [("미쓰꼬시", "Grandes almacenes Mitsukoshi de Seúl, símbolo de la modernidad colonial.", "Mitsukoshi department store in Seoul, emblem of colonial modernity.")],
+    "mansik-미스터_방": [("미스터", "El título usa el inglés «Mister», marca de la ocupación estadounidense tras 1945.", "The title's English 'Mister' marks the post-1945 US occupation.")],
+    "yujeong-동백꽃": [("동백꽃", "En Gangwon el nombre designa el arbusto de flor amarilla (생강나무), no la camelia roja del sur.", "In Gangwon the name refers to the yellow spicebush (생강나무), not the southern red camellia.")],
+    "jiyong-향수": [("꿈엔들 잊힐 리야", "Estribillo: «¿cómo olvidarlo, ni en sueños?». El poema se volvió canción popular en 1989.", "Refrain: 'how could I forget it, even in dreams?' Set to music in 1989.")],
+    "sang-거울": [("거울", "Escrito sin espacios y con ortografía de época: rasgo deliberado del estilo de Yi Sang.", "Written without spacing and in period spelling: a deliberate trait of Yi Sang's style.")],
+}
+
+# Títulos en español e inglés (traducción del título; donde hay una edición conocida se sigue su uso habitual).
+TITULOS = {
+    "dohyang-물레방아": ("El molino de agua", "The Water Mill"), "dohyang-벙어리_삼룡이": ("Samryong el mudo", "Samryong the Mute"),
+    "dongin-감자": ("Patatas", "Potatoes"), "dongin-광염_소나타": ("Sonata de las llamas", "Fire Sonata"),
+    "dongin-배따라기": ("Baettaragi (canción de los barqueros)", "Baettaragi (Boat Song)"),
+    "dongju-또_다른_고향": ("Otra tierra natal", "Another Hometown"), "dongju-별_헤는_밤": ("Noche de contar estrellas", "Counting Stars at Night"),
+    "dongju-서시": ("Prólogo", "Prologue"), "dongju-십자가": ("La cruz", "The Cross"), "dongju-자화상": ("Autorretrato", "Self-Portrait"),
+    "hyoseok-낙엽을_태우면서": ("Quemando hojas secas", "Burning Fallen Leaves"),
+    "hyoseok-메밀꽃_필_무렵": ("Cuando florece el alforfón", "When the Buckwheat Blooms"),
+    "jingeon-B사감과_러브레터": ("La celadora B y las cartas de amor", "Matron B and the Love Letters"),
+    "jingeon-고향": ("Tierra natal", "Hometown"), "jingeon-빈처": ("Una esposa pobre", "A Poor Man's Wife"),
+    "jingeon-운수_좋은_날": ("Un día de suerte", "A Lucky Day"), "jiyong-향수": ("Nostalgia", "Nostalgia"),
+    "mansik-레디메이드_인생": ("Vida prefabricada", "Ready-Made Life"), "mansik-미스터_방": ("Mister Bang", "Mister Bang"),
+    "mansik-치숙": ("Mi tío tonto", "My Idiot Uncle"), "sang-거울": ("El espejo", "Mirror"), "sang-권태": ("Tedio", "Ennui"),
+    "sang-날개": ("Alas", "Wings"), "sowol-먼_후일": ("Algún día lejano", "Some Distant Day"),
+    "sowol-산유화": ("Flores de la montaña", "Mountain Flowers"), "sowol-엄마야_누나야": ("Mamá, hermana", "Mother, Sister"),
+    "sowol-진달래꽃": ("Azaleas", "Azaleas"), "sowol-초혼": ("Invocación del alma", "Calling Back the Soul"),
+    "yongun-나룻배와_행인": ("La barca y el caminante", "The Ferryboat and the Traveler"),
+    "yongun-님의_침묵": ("El silencio del amado", "The Silence of Love"), "yongun-알_수_없어요": ("No lo sé", "I Do Not Know"),
+    "yujeong-금_따는_콩밭": ("Buscando oro en el campo de soja", "Gold in the Bean Field"), "yujeong-동백꽃": ("Flores de camelia", "Camellias"),
+    "yujeong-만무방": ("El vagabundo", "The Good-for-Nothing"), "yujeong-봄봄": ("Primavera, primavera", "Spring, Spring"),
+    "yuksa-광야": ("La llanura", "The Wilderness"), "yuksa-절정": ("El límite", "The Summit"), "yuksa-청포도": ("Uvas verdes", "Green Grapes"),
+}

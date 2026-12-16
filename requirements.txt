@@ -1,0 +1,8 @@
+kiwipiepy>=0.18
+numpy>=1.26
+httpx>=0.27
+pytest>=8
+# Solo para regenerar las glosas automáticas del glosario:
+# transformers>=4.40
+# torch>=2.2
+# sentencepiece
