@@ -62,6 +62,7 @@ export default {
     const elegido = await modelo(env);
     const datos = { model: elegido, messages: mensajes, stream: true, max_tokens: MAX_TOKENS, temperature: 0.4 };
     if (elegido.includes("qwen3")) datos.reasoning_format = "hidden"; // sin el razonamiento interno en la respuesta
+    if (elegido.includes("gpt-oss")) { datos.reasoning_effort = "low"; datos.include_reasoning = false; } // respuesta más rápida
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GROQ_API_KEY}` }, body: JSON.stringify(datos),
     });
