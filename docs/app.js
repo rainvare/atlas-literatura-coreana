@@ -1000,7 +1000,7 @@ async function buscar(_, params) {
 
 // ---------- Chat: por defecto, el puente del Atlas (Cloudflare Worker con un modelo abierto en Groq); se puede cambiar ----------
 // Dirección del puente desplegado desde servidor/worker.js; vacía mientras no exista.
-const PUENTE = "";
+const PUENTE = "https://atlas-chat.rainvare.workers.dev";
 const chat = { historial: [], modo: "inv", linea: null, estado: null };
 function configChat() {
   const def = { endpoint: PUENTE ? PUENTE + "/v1" : "", modelo: "auto", clave: "" };

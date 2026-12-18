@@ -68,7 +68,7 @@ El lector y la portada tienen un chat para preguntar sobre la obra abierta, en m
 - El puente limita cada visitante a 12 preguntas por minuto, acepta solo peticiones desde el sitio del Atlas y elige automáticamente el primer modelo disponible (`qwen/qwen3-32b`, `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`).
 - Desde «Conexión» se puede usar otro servicio compatible con OpenAI o un modelo local con Ollama (`OLLAMA_ORIGINS="https://rainvare.github.io" ollama serve`).
 
-Para desplegar el puente: en dash.cloudflare.com, *Workers & Pages → Create → Create Worker* (nombre `atlas-chat`), pegar `servidor/worker.js` en *Edit code*, desplegar y añadir el secreto `GROQ_API_KEY` (gratuito en console.groq.com) en *Settings → Variables and Secrets*. Después, poner la dirección `https://atlas-chat.<subdominio>.workers.dev` en la constante `PUENTE` de `docs/app.js`. La carpeta también incluye una versión en Python (`app.py` + `Dockerfile`) para cualquier servidor con Docker.
+Para desplegar el puente: en dash.cloudflare.com, *Workers & Pages → Create → Create Worker* (nombre `atlas-chat`), pegar `servidor/worker.js` en *Edit code*, desplegar y añadir el secreto `GROQ_API_KEY` (gratuito en console.groq.com) en *Settings → Variables and Secrets*. Después, la dirección (hoy `https://atlas-chat.rainvare.workers.dev`) va en la constante `PUENTE` de `docs/app.js`. La carpeta también incluye una versión en Python (`app.py` + `Dockerfile`) para cualquier servidor con Docker.
 
 ## Limitaciones
 
