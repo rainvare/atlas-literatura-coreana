@@ -998,11 +998,12 @@ async function buscar(_, params) {
 }
 
 
-// ---------- Chat: por defecto, el puente del Atlas en Hugging Face (modelo abierto en Groq); se puede cambiar ----------
-const PUENTE = "https://rainvare-atlas-chat.hf.space";
+// ---------- Chat: por defecto, el puente del Atlas (Cloudflare Worker con un modelo abierto en Groq); se puede cambiar ----------
+// Dirección del puente desplegado desde servidor/worker.js; vacía mientras no exista.
+const PUENTE = "";
 const chat = { historial: [], modo: "inv", linea: null, estado: null };
 function configChat() {
-  const def = { endpoint: PUENTE + "/v1", modelo: "auto", clave: "" };
+  const def = { endpoint: PUENTE ? PUENTE + "/v1" : "", modelo: "auto", clave: "" };
   try { const c = JSON.parse(guardado("chat_config") || "null"); return c && c.endpoint ? c : def; } catch (e) { return def; }
 }
 async function comprobarPuente() {
@@ -1034,7 +1035,8 @@ function abrirChat(linea) {
   $("#c-guardar").onclick = () => { guardado("chat_config", JSON.stringify({ endpoint: $("#c-end").value.trim(), modelo: $("#c-mod").value.trim() || "auto", clave: $("#c-key").value.trim() })); panel.querySelector("details").open = false; };
   $("#c-defecto").onclick = () => { guardado("chat_config", ""); abrirChat(chat.linea); };
   $("#c-form").onsubmit = (e) => { e.preventDefault(); const q = $("#c-q").value.trim(); if (q) preguntar(q); };
-  if (configChat().endpoint.startsWith(PUENTE)) comprobarPuente().then((s) => { const d = $("#c-dot"); if (d) { d.classList.toggle("ok", s.estado === "listo"); d.title = s.estado === "listo" ? `${s.proveedor} · ${s.modelo}` : t("chat_despertando"); } });
+  if (!configChat().endpoint) { $("#c-intro").textContent = t("chat_pendiente"); panel.querySelector("details").open = true; }
+  else if (PUENTE && configChat().endpoint.startsWith(PUENTE)) comprobarPuente().then((s) => { const d = $("#c-dot"); if (d) { d.classList.toggle("ok", s.estado === "listo"); d.title = s.estado === "listo" ? `${s.proveedor} · ${s.modelo}` : t("chat_despertando"); } });
   if (innerWidth > 700) $("#c-q").focus();
 }
 const burbuja = (m) => `<div class="msg ${m.role === "user" ? "yo" : "ia"}">${esc(m.content)}</div>`;
@@ -1064,7 +1066,8 @@ async function preguntar(q) {
   cuerpo.querySelectorAll("#c-intro, .sugerencias").forEach((e) => e.remove());
   cuerpo.insertAdjacentHTML("beforeend", burbuja({ role: "user", content: q }) + `<div class="msg ia escribiendo" id="c-resp"></div>`);
   const resp = $("#c-resp"); resp.removeAttribute("id");
-  const esPuente = cfg.endpoint.startsWith(PUENTE);
+  if (!cfg.endpoint) { resp.className = "msg sis"; resp.textContent = t("chat_pendiente"); chat.historial.pop(); return; }
+  const esPuente = !!PUENTE && cfg.endpoint.startsWith(PUENTE);
   try {
     let r;
     for (let intento = 0; intento < (esPuente ? 3 : 1); intento++) {  // el Space gratuito puede estar dormido: se reintenta

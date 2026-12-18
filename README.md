@@ -63,12 +63,12 @@ El glosario (`datos/glosario.json`) ya está en el repositorio. Regenerarlo requ
 
 ## El chat
 
-El lector y la portada tienen un chat para preguntar sobre la obra abierta, en modo investigación o aprendizaje del coreano. Por defecto usa un **puente propio** (`servidor/`, desplegado como Space de Hugging Face) que reenvía la pregunta a un modelo abierto: Qwen o Llama en Groq, o Hugging Face Inference Providers. La clave del proveedor vive solo como secreto del Space; los visitantes no necesitan cuenta ni clave.
+El lector y la portada tienen un chat para preguntar sobre la obra abierta, en modo investigación o aprendizaje del coreano. Por defecto usa un **puente propio** (`servidor/worker.js`, un Cloudflare Worker gratuito) que reenvía la pregunta a un modelo abierto: Qwen o Llama en Groq. La clave del proveedor vive solo como secreto del Worker; los visitantes no necesitan cuenta ni clave.
 
-- El puente limita cada visitante a 12 preguntas por minuto y 150 por día, acepta solo peticiones desde el sitio del Atlas y elige automáticamente el primer modelo disponible (`qwen/qwen3-32b`, `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`).
+- El puente limita cada visitante a 12 preguntas por minuto, acepta solo peticiones desde el sitio del Atlas y elige automáticamente el primer modelo disponible (`qwen/qwen3-32b`, `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`).
 - Desde «Conexión» se puede usar otro servicio compatible con OpenAI o un modelo local con Ollama (`OLLAMA_ORIGINS="https://rainvare.github.io" ollama serve`).
 
-Para desplegar el puente: crear un Space Docker con los archivos de `servidor/` y añadir el secreto `GROQ_API_KEY` (gratuito en console.groq.com) en *Settings → Variables and secrets*.
+Para desplegar el puente: en dash.cloudflare.com, *Workers & Pages → Create → Create Worker* (nombre `atlas-chat`), pegar `servidor/worker.js` en *Edit code*, desplegar y añadir el secreto `GROQ_API_KEY` (gratuito en console.groq.com) en *Settings → Variables and Secrets*. Después, poner la dirección `https://atlas-chat.<subdominio>.workers.dev` en la constante `PUENTE` de `docs/app.js`. La carpeta también incluye una versión en Python (`app.py` + `Dockerfile`) para cualquier servidor con Docker.
 
 ## Limitaciones
 
@@ -85,7 +85,7 @@ Para desplegar el puente: crear un Space Docker con los archivos de `servidor/` 
 atlas/            pipeline en Python (corpus, análisis, glosario, contexto, construcción)
 datos/            corpus (una obra por archivo), glosario, lugares curados, traducciones de trabajo
 docs/             sitio estático (GitHub Pages): index.html, app.js, i18n.js, estilo.css
-servidor/         puente del chat (FastAPI, Docker) para un Space de Hugging Face
+servidor/         puente del chat: Cloudflare Worker (worker.js) o FastAPI con Docker (app.py)
 docs/datos/       catálogo, textos por partes y fragmentos de análisis, glosario y concordancias
 tests/            comprobaciones de datos
 ```
