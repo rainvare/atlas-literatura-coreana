@@ -708,11 +708,14 @@ const PAISES = {
   "Ecuador": ["Ecuador", -0.18, -78.47], "Bolivia": ["Bolivia", -16.5, -68.15], "Paraguay": ["Paraguay", -25.26, -57.58], "Costa Rica": ["Costa Rica", 9.93, -84.08],
   "Guatemala": ["Guatemala", 14.63, -90.51], "Dominican Republic": ["Rep. Dominicana", 18.49, -69.93], "Puerto Rico": ["Puerto Rico", 18.47, -66.1],
   "USA": ["Estados Unidos", 38.9, -77.0], "United States": ["Estados Unidos", 38.9, -77.0],
+  "스페인": ["España", 40.4, -3.7], "멕시코": ["México", 19.4, -99.1], "아르헨티나": ["Argentina", -34.6, -58.4], "칠레": ["Chile", -33.45, -70.66],
+  "콜롬비아": ["Colombia", 4.71, -74.07], "페루": ["Perú", -12.05, -77.04], "베네수엘라": ["Venezuela", 10.48, -66.9], "우루과이": ["Uruguay", -34.9, -56.16],
+  "쿠바": ["Cuba", 23.11, -82.37], "에콰도르": ["Ecuador", -0.18, -78.47], "미국": ["Estados Unidos", 38.9, -77.0], "코스타리카": ["Costa Rica", 9.93, -84.08],
 };
 async function traducciones() {
   const d = await datos("traducciones_es.json");
   if (d.pendiente || !d.registros?.length) {
-    vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}<div class="panel entra"><h3>${esc(t("trad_pend_t"))}</h3><p class="intro">${esc(t("trad_pend"))}</p><pre class="aviso" style="font-family:var(--mono)">python -m atlas.traducciones_lti\npython -m atlas.construir</pre></div>`;
+    vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}<div class="panel entra"><h3>${esc(t("trad_pend_t"))}</h3><p class="intro">${esc(t("trad_pend"))}</p><p><a class="btn principal" href="https://colab.research.google.com/github/rainvare/atlas-literatura-coreana/blob/main/notebooks/catalogo_lti.ipynb" target="_blank" rel="noopener">${esc(t("abrir_colab"))} ↗</a></p></div>`;
     return;
   }
   const regs = d.registros;
