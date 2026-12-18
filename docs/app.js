@@ -1,4 +1,4 @@
-/* Atlas de la literatura coreana: vistas, gráficos y lector. Sin dependencias salvo d3 y topojson-client. */
+/* Atlas de la literatura coreana · interfaz «chaekgeori tech». Dependencias: d3 y topojson-client. */
 "use strict";
 
 // ---------- Estado, idioma y utilidades ----------
@@ -11,40 +11,40 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const nf = (n) => new Intl.NumberFormat(estado.idioma).format(n);
 const vista = () => $("#vista");
 const encod = (id) => encodeURIComponent(id);
+const MOV = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DUR = MOV ? 650 : 0;
+const cap = (s) => String(s).replace(/^./, (c) => c.toUpperCase());
 
 async function datos(nombre) {
   if (!estado.cache[nombre]) estado.cache[nombre] = fetch("datos/" + nombre).then((r) => { if (!r.ok) throw new Error(nombre); return r.json(); });
   return estado.cache[nombre];
 }
-// Fragmento al que va una palabra o lema (igual que atlas/construir.py: sílaba inicial sin consonante final).
 function clave(s) { const c = s.codePointAt(0); return c >= 0xac00 && c <= 0xd7a3 ? String(Math.floor((c - 0xac00) / 28)) : "x"; }
 const lemaDe = (f, tag) => (/^(VV|VA|VX|VCP|VCN)/.test(tag) ? f + "다" : f);
 
 async function catalogo() {
   if (!estado.cat) {
-    const [obras, autores] = await Promise.all([datos("obras.json"), datos("autores.json")]);
-    estado.cat = { obras, autores, porId: Object.fromEntries(obras.map((o) => [o.id, o])), autor: Object.fromEntries(autores.map((a) => [a.ko, a])) };
+    const [obras, autores, periodos] = await Promise.all([datos("obras.json"), datos("autores.json"), datos("periodos.json")]);
+    estado.cat = { obras, autores, periodos, porId: Object.fromEntries(obras.map((o) => [o.id, o])), autor: Object.fromEntries(autores.map((a) => [a.ko, a])) };
   }
   return estado.cat;
 }
-
-function tituloObra(o) {
-  if (estado.idioma === "ko") return o.t;
-  return (estado.idioma === "en" ? o.en : o.es) || "";
-}
-// Restos de marcado wiki en descripciones de Wikisource: [[저자:김소월|김소월]] → 김소월
 const sinWiki = (s) => String(s || "").replace(/\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]/g, "$1").replace(/\[\[(?:[^:\]]*:)?([^\]]*)$/g, "$1").replace(/'''?|''/g, "");
 const significadoHanja = (s) => String(s || "").replace(/hanja form of \S+ \((?:“|")?([^”")]+)(?:”|")?\)/g, "$1");
 const vida = (a) => `${a.nac ?? "?"}–${a.muerte ?? "?"}`;
+function tituloObra(o) { if (estado.idioma === "ko") return o.t; return (estado.idioma === "en" ? o.en : o.es) || ""; }
 function nombreAutor(a) { return estado.idioma === "ko" ? a.ko : a.es; }
 function nombreKo(ko) { const a = estado.cat?.autor[ko]; return a ? nombreAutor(a) : ko; }
 function campo(o, base) { return o[base + "_" + estado.idioma] || o[base + "_es"] || o[base] || ""; }
+const nombreP = (p) => (p ? (estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es) : "");
 const GENEROS = ["poesía", "narrativa", "ensayo", "infantil", "teatro"];
 const claveGen = { "poesía": "poesia", "narrativa": "narrativa", "ensayo": "ensayo", "infantil": "infantil", "teatro": "teatro" };
 const generoT = (g) => t(claveGen[g] || g);
 const colorGenero = (g) => `var(--g-${claveGen[g] || "poesia"})`;
 const simboloGenero = (g) => ({ "poesía": d3.symbolCircle, "narrativa": d3.symbolSquare, "ensayo": d3.symbolTriangle, "infantil": d3.symbolDiamond, "teatro": d3.symbolStar }[g] || d3.symbolCircle);
 const escalaTexto = (anchoVista, sel) => Math.min(2.4, Math.max(1, anchoVista / ($(sel)?.clientWidth || anchoVista)));
+function chocan(caja, puestas) { return puestas.some((p) => !(caja[2] < p[0] || caja[0] > p[2] || caja[3] < p[1] || caja[1] > p[3])); }
+const enlaceObra = (o, extra = "") => `<a href="#leer/${encod(o.id)}${extra}" lang="ko">${esc(o.t)}</a>`;
 
 function tooltip(html, ev) {
   const tt = $("#tooltip");
@@ -59,13 +59,80 @@ function aplicarIdioma() {
   document.querySelectorAll("[data-idioma]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.idioma === estado.idioma));
   document.title = t("titulo");
 }
-function aplicarTema(tema) { document.documentElement.dataset.tema = tema; guardado("tema", tema); }
-function leyendaGeneros(gs = GENEROS) {
-  const s = (g) => `<svg width="14" height="14"><path transform="translate(7,7)" d="${d3.symbol(simboloGenero(g), 70)()}" fill="${colorGenero(g)}"/></svg>`;
-  return `<div class="leyenda">${gs.map((g) => `<span>${s(g)}${esc(generoT(g))}</span>`).join("")}</div>`;
+function aplicarTema(tema) {
+  document.documentElement.dataset.tema = tema; guardado("tema", tema);
+  $('meta[name="theme-color"]')?.setAttribute("content", tema === "claro" ? "#efe7d4" : "#0d2422");
 }
-function chocan(caja, puestas) { return puestas.some((p) => !(caja[2] < p[0] || caja[0] > p[2] || caja[3] < p[1] || caja[1] > p[3])); }
-const enlaceObra = (o, extra = "") => `<a href="#leer/${encod(o.id)}${extra}" lang="ko">${esc(o.t)}</a>`;
+function leyendaGeneros(gs = GENEROS, interactiva = false) {
+  const s = (g) => `<svg width="14" height="14" aria-hidden="true"><path transform="translate(7,7)" d="${d3.symbol(simboloGenero(g), 70)()}" fill="${colorGenero(g)}"/></svg>`;
+  return `<div class="leyenda">${gs.map((g) => interactiva
+    ? `<button data-gen="${g}" aria-pressed="${estado.f.gen.has(g)}">${s(g)}${esc(generoT(g))}</button>`
+    : `<span>${s(g)}${esc(generoT(g))}</span>`).join("")}</div>`;
+}
+// Números que suben al aparecer.
+function contar(raiz = document) {
+  raiz.querySelectorAll("[data-cuenta]").forEach((el) => {
+    const fin = +el.dataset.cuenta, dec = Number.isInteger(fin) ? 0 : 1;
+    const fmt = (v) => new Intl.NumberFormat(estado.idioma, { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v);
+    if (!MOV) { el.textContent = fmt(fin); return; }
+    const t0 = performance.now(), d = 900;
+    const paso = (ahora) => { const k = Math.min(1, (ahora - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(dec ? fin * e : Math.round(fin * e)); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  });
+}
+const kpi = (n, etiqueta, color) => `<div class="kpi entra" style="--k:${color || "var(--oro)"}"><b data-cuenta="${n}">0</b><span>${esc(etiqueta)}</span></div>`;
+function cabeza(etq, titulo, intro, extra = "") {
+  return `<div class="cabeza-vista entra"><div><div class="etiqueta-vista">${esc(etq)}</div><h1>${esc(titulo)}</h1>${intro ? `<p class="intro">${esc(intro)}</p>` : ""}</div>${extra}</div>`;
+}
+
+// ---------- Filtros compartidos entre vistas ----------
+estado.f = { ep: "todo", gen: new Set(GENEROS), per: "", autor: "", y0: null, y1: null };
+function filtrar(obras, f = estado.f) {
+  return obras.filter((o) => (f.ep === "todo" || o.ep === f.ep) && f.gen.has(o.g) && (!f.per || o.p === f.per) && (!f.autor || o.a === f.autor)
+    && (f.y0 == null || (o.y && o.y >= f.y0)) && (f.y1 == null || (o.y && o.y <= f.y1)));
+}
+function hayFiltros() { const f = estado.f; return f.ep !== "todo" || f.gen.size < GENEROS.length || f.per || f.autor || f.y0 != null || f.y1 != null; }
+/* Barra de filtros: se pinta una vez por vista; cada cambio llama a alCambiar() para repintar solo los paneles. */
+function barraFiltros(alCambiar, opciones = {}) {
+  const { autores, periodos, obras } = estado.cat, f = estado.f;
+  const ps = periodos.filter((p) => f.ep === "todo" || !!p.clasico === (f.ep === "clasico"));
+  const lista = [...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b)));
+  const html = `<div class="filtros entra" id="filtros">
+    <div class="grupo"><div class="segmento" role="group">${["todo", "moderno", "clasico"].map((e) => `<button data-ep="${e}" aria-pressed="${f.ep === e}">${esc(t("ep_" + e))}</button>`).join("")}</div></div>
+    <div class="grupo">${GENEROS.map((g) => `<button class="chip-f" data-g="${g}" style="--c:${colorGenero(g)}" aria-pressed="${f.gen.has(g)}"><i></i>${esc(generoT(g))}</button>`).join("")}</div>
+    <button class="btn fantasma" id="f-mas" style="display:none">${esc(t("mas_filtros"))}</button>
+    <div class="grupo secundario">
+      <select id="f-per" aria-label="${esc(t("periodo"))}"><option value="">${esc(t("periodo"))}: ${esc(t("todos"))}</option>${ps.map((p) => `<option value="${p.id}" ${p.id === f.per ? "selected" : ""}>${esc(nombreP(p))}</option>`).join("")}</select>
+      ${opciones.sinAutor ? "" : `<select id="f-autor" aria-label="${esc(t("autor_elegir"))}"><option value="">${esc(t("todos_autores"))}</option>${lista.map((a) => `<option value="${esc(a.ko)}" ${a.ko === f.autor ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>`}
+      ${opciones.sinAnios ? "" : `<span class="grupo"><label class="min" for="f-y0">${esc(t("anio"))}</label><input type="number" id="f-y0" placeholder="${esc(t("desde"))}" value="${f.y0 ?? ""}" min="500" max="1962"><input type="number" id="f-y1" placeholder="${esc(t("hasta"))}" value="${f.y1 ?? ""}" min="500" max="1962"></span>`}
+      <button class="btn fantasma" id="f-reset" ${hayFiltros() ? "" : "disabled"}>${esc(t("limpiar"))}</button>
+    </div>
+    <span class="cargando" id="f-cuenta" style="margin-left:auto"></span></div>`;
+  const montar = () => {
+    const raiz = $("#filtros");
+    const cambio = (repintarBarra = false) => {
+      if (repintarBarra) { raiz.outerHTML = barraFiltros(alCambiar, opciones).html; barraFiltros(alCambiar, opciones).montar(); }
+      $("#f-reset") && ($("#f-reset").disabled = !hayFiltros());
+      $("#f-cuenta").textContent = `${nf(filtrar(obras).length)} ${t("obra_n")}`;
+      alCambiar();
+    };
+    raiz.querySelectorAll("[data-ep]").forEach((b) => b.onclick = () => { f.ep = b.dataset.ep; f.per = ""; cambio(true); });
+    raiz.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
+      const g = b.dataset.g;
+      if (f.gen.size === GENEROS.length) { f.gen = new Set([g]); } else if (f.gen.has(g)) { f.gen.delete(g); if (!f.gen.size) f.gen = new Set(GENEROS); } else f.gen.add(g);
+      raiz.querySelectorAll("[data-g]").forEach((x) => x.setAttribute("aria-pressed", f.gen.has(x.dataset.g)));
+      cambio();
+    });
+    $("#f-per").onchange = (e) => { f.per = e.target.value; cambio(); };
+    if ($("#f-autor")) $("#f-autor").onchange = (e) => { f.autor = e.target.value; cambio(); };
+    const anio = (el, k) => { if (el) el.onchange = () => { const v = parseInt(el.value, 10); f[k] = Number.isFinite(v) ? v : null; cambio(); }; };
+    anio($("#f-y0"), "y0"); anio($("#f-y1"), "y1");
+    $("#f-reset").onclick = () => { estado.f = { ep: "todo", gen: new Set(GENEROS), per: "", autor: "", y0: null, y1: null }; Object.assign(f, estado.f); cambio(true); };
+    if (innerWidth <= 900) { const m = $("#f-mas"); m.style.display = ""; m.onclick = () => raiz.classList.toggle("abierto"); }
+    $("#f-cuenta").textContent = `${nf(filtrar(obras).length)} ${t("obra_n")}`;
+  };
+  return { html, montar };
+}
 
 // ---------- Enrutado ----------
 const VISTAS = { inicio, clasica, mapa, tiempo, red, estilo, traducciones, leer, buscar };
@@ -75,12 +142,518 @@ async function enrutar() {
   const [base] = nombre.split("?");
   const [idParte, query] = (resto.length ? crudo : nombre).split("?");
   const f = VISTAS[base] || inicio;
-  document.querySelectorAll("#pestanas a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + (VISTAS[base] ? base : "inicio") ? "page" : "false"));
+  document.querySelectorAll("#pestanas a").forEach((a) => {
+    const on = a.getAttribute("href") === "#" + (VISTAS[base] ? base : "inicio");
+    a.setAttribute("aria-current", on ? "page" : "false");
+    if (on) a.scrollIntoView({ inline: "center", block: "nearest" });
+  });
   tooltip(null);
   $("#chat").hidden = true;
+  const v = vista();
+  v.classList.add("cambiando");
   const params = new URLSearchParams(query || "");
   try { await catalogo(); await f(resto.length ? decodeURIComponent(idParte) : "", params); }
-  catch (e) { console.error(e); vista().innerHTML = `<p class="aviso">Error: ${esc(e.message)}</p>`; }
+  catch (e) { console.error(e); v.innerHTML = `<p class="aviso">Error: ${esc(e.message)}</p>`; }
+  requestAnimationFrame(() => v.classList.remove("cambiando"));
+  contar(v);
+}
+
+// ---------- Inicio ----------
+function estanteria() {
+  const celdas = [
+    { href: "#leer/" + encod("김소월-진달래꽃"), t: "nav_leer", o: "libros", c: "ancho" },
+    { href: "#clasica", t: "nav_clasica", o: "jarron", c: "alto" },
+    { href: "#mapa", t: "nav_mapa", o: "cuenco" },
+    { href: "#tiempo", t: "nav_tiempo", o: "jarra" },
+    { href: "#red", t: "nav_red", o: "pincelero" },
+    { href: "#buscar", t: "nav_buscar", o: "incensario" },
+    { href: "#estilo", t: "nav_estilo", o: "libros", c: "ancho" },
+    { href: "#traducciones", t: "nav_trad", o: "libros", c: "ancho" },
+  ];
+  return `<nav class="estanteria" aria-label="${esc(t("titulo"))}">${celdas.map((c, i) =>
+    `<a class="compartimento ${c.c || ""}" style="--i:${i}" href="${c.href}"><span class="placa">${esc(t(c.t))}</span>${OBJETOS[c.o]()}</a>`).join("")}</nav>`;
+}
+async function inicio() {
+  const res = await datos("resumen.json"), { obras, autores, porId, periodos } = estado.cat;
+  const destacadas = ["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵", "김만중-구운몽", "작자_미상-가시리"].map((id) => porId[id]).filter(Boolean);
+  const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
+  vista().innerHTML = `
+    <section class="hero">
+      <div class="entra"><div class="etiqueta-vista">책거리 · Chaekgeori · Atlas</div>
+        <h1>${esc(t("hero_t1"))} <span>${esc(t("hero_t2"))}</span></h1><p>${esc(t("hero_p"))}</p>
+        <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
+        <div class="botones"><a class="btn principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))} →</a><a class="btn" href="#clasica">${esc(t("nav_clasica"))}</a><button class="btn fantasma" id="ir-chat">✦ ${esc(t("abrir_chat"))}</button></div></div>
+      ${estanteria()}
+    </section>
+    <div class="kpis">${kpi(res.obras, t("obras"), "var(--coral)")}${kpi(res.autores, t("autores"), "var(--lapis)")}${kpi(res.palabras, t("palabras"), "var(--oro)")}${kpi(res.lugares, t("lugares"), "var(--celadon)")}${kpi(res.glosados, t("lemas"), "var(--marco-2)")}</div>
+    <div class="rejilla">
+      <section class="panel c7 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("obras_por_periodo"))}</h3><small>${esc(t("por_genero"))}</small></div><div class="figura" id="fig-per"></div>${leyendaGeneros()}</section>
+      <section class="panel c5 entra" style="--i:2"><div class="panel-cab"><h3>${esc(t("autores_mas"))}</h3><small>${esc(t("obra_n"))}</small></div><div class="ranking" id="rk-autores"></div></section>
+      <section class="panel c12 entra" style="--i:3"><div class="panel-cab"><h3>${esc(t("destacadas"))}</h3></div><div class="tarjetas">${destacadas.map(tarjeta).join("")}</div></section>
+      <section class="panel c8 entra" style="--i:4"><div class="panel-cab"><h3>${esc(t("lista_autores"))}</h3><small>${nf(autores.length)}</small></div>
+        ${["moderno", "clasico"].map((ep) => `<h4 style="margin-top:.6rem">${esc(t(ep === "moderno" ? "modernos" : "clasicos"))}</h4><div class="autores-lista">${autores.filter((a) => a.ep === ep).sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
+          `<a href="#leer?a=${encod(a.ko)}">${esc(nombreAutor(a))} <small>${estado.idioma === "ko" ? "" : esc(a.ko) + " · "}${vida(a)} · ${porAutor.get(a.ko) || 0}</small></a>`).join("")}</div>`).join("")}</section>
+      <section class="panel c4 entra" style="--i:5"><div class="panel-cab"><h3>${esc(t("metodo_t"))}</h3></div><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
+    </div>`;
+  $("#ir-chat").onclick = () => abrirChat();
+  // Obras por periodo, apiladas por género.
+  const ps = periodos.filter((p) => obras.some((o) => o.p === p.id));
+  const filas = ps.map((p) => { const f = { p }; GENEROS.forEach((g) => f[g] = obras.filter((o) => o.p === p.id && o.g === g).length); return f; });
+  barrasApiladasH("#fig-per", filas, (f) => nombreP(f.p), (f) => { estado.f.per = f.p.id; estado.f.ep = f.p.clasico ? "clasico" : "moderno"; location.hash = f.p.clasico ? "clasica" : "tiempo"; });
+  ranking("#rk-autores", d3.rollups(obras, (v) => v.length, (o) => o.a).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([a, n]) => ({ k: a, etq: nombreKo(a), n })), (d) => { location.hash = "leer?a=" + encod(d.k); });
+}
+function tarjeta(o) {
+  return `<a class="tarjeta" style="--c:${colorGenero(o.g)}" href="#leer/${encod(o.id)}"><div class="ko" lang="ko">${esc(o.t)}</div><div>${esc(tituloObra(o))}</div>
+    <div class="meta">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · ${esc(generoT(o.g))}</div></a>`;
+}
+/* Barras horizontales apiladas por género (una fila por categoría), con animación de crecimiento. */
+function barrasApiladasH(sel, filas, etq, alClic) {
+  const caja = $(sel); if (!caja) return;
+  caja.innerHTML = "";
+  const W = 680, fila = 30, M = { l: 250, r: 50 }, H = filas.length * fila + 10;
+  const total = (f) => d3.sum(GENEROS, (g) => f[g]);
+  const x = d3.scaleLinear().domain([0, d3.max(filas, total) || 1]).range([M.l, W - M.r]);
+  const svg = d3.select(caja).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img");
+  filas.forEach((f, i) => {
+    const y = 6 + i * fila;
+    const g = svg.append("g").style("cursor", alClic ? "pointer" : null).on("click", () => alClic && alClic(f));
+    g.append("text").attr("class", "etiqueta sec").attr("x", M.l - 8).attr("y", y + 15).attr("text-anchor", "end").text(etq(f));
+    let x0 = M.l;
+    GENEROS.forEach((gn) => {
+      if (!f[gn]) return;
+      const w = x(f[gn]) - M.l;
+      g.append("rect").attr("x", x0).attr("y", y + 3).attr("height", fila - 10).attr("rx", 3).attr("fill", colorGenero(gn)).attr("width", 0)
+        .on("mousemove", (ev) => tooltip(`<b>${esc(etq(f))}</b><br>${esc(generoT(gn))}: ${nf(f[gn])}`, ev)).on("mouseleave", () => tooltip(null))
+        .transition().duration(DUR).delay(i * 40).attr("width", Math.max(0, w - 1.5));
+      x0 += w;
+    });
+    g.append("text").attr("class", "etiqueta").attr("x", x(total(f)) + 6).attr("y", y + 15).text(nf(total(f)));
+  });
+}
+function ranking(sel, items, alClic) {
+  const caja = $(sel); if (!caja) return;
+  const max = d3.max(items, (d) => d.n) || 1;
+  caja.innerHTML = items.map((d, i) => `<button data-i="${i}"><i class="barra-r" style="width:0"></i><span>${esc(d.etq)}</span><span class="n">${nf(d.n)}</span></button>`).join("") || `<p class="cargando">${esc(t("sin_resultados"))}</p>`;
+  requestAnimationFrame(() => caja.querySelectorAll(".barra-r").forEach((b, i) => { b.style.width = (100 * items[i].n / max) + "%"; }));
+  caja.querySelectorAll("button").forEach((b) => b.onclick = () => alClic && alClic(items[+b.dataset.i]));
+}
+
+// ---------- Literatura clásica ----------
+async function clasica(_, params) {
+  const formas = await datos("formas_clasicas.json"), { obras, autores, periodos } = estado.cat;
+  const pc = periodos.filter((p) => p.clasico);
+  const fF = params.get("f") || "", fA = params.get("a") || "", fP = params.get("p") || (estado.f.ep === "clasico" ? estado.f.per : "");
+  const clasicas = obras.filter((o) => o.ep === "clasico");
+  const nombreF = (k) => { const f = formas[k]; return f ? (estado.idioma === "ko" ? f.ko : estado.idioma === "en" ? f.en : f.es) : k; };
+  const ir = (cambio) => { const q = new URLSearchParams({ p: fP, f: fF, a: fA, ...cambio }); [...q.keys()].forEach((k) => { if (!q.get(k)) q.delete(k); }); location.hash = "clasica" + (q.toString() ? "?" + q : ""); };
+  const lista = clasicas.filter((o) => (!fP || o.p === fP) && (!fF || o.sg === fF) && (!fA || o.a === fA));
+  const autoresCl = autores.filter((a) => a.ep === "clasico");
+  vista().innerHTML = `${cabeza("고전 · Classics", t("cl_t"), t("cl_p"))}
+    <div class="kpis">${kpi(clasicas.length, t("obras"), "var(--coral)")}${kpi(autoresCl.length - 1, t("autores"), "var(--lapis)")}${kpi(clasicas.filter((o) => o.a === "작자 미상").length, t("anonimas"), "var(--oro)")}${kpi(clasicas.filter((o) => !o.y).length, t("sin_fecha"), "var(--celadon)")}</div>
+    <div class="rejilla">
+      <section class="panel c5 entra"><div class="panel-cab"><h3>${esc(t("periodos"))}</h3><small>${esc(t("toca_filtrar"))}</small></div><div class="ranking" id="rk-per"></div></section>
+      <section class="panel c7 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("formas"))}</h3><small>${esc(t("toca_filtrar"))}</small></div><div class="ranking" id="rk-formas"></div></section>
+      <section class="panel c12 entra" style="--i:2"><div class="panel-cab"><h3>${esc(fF ? nombreF(fF) : t("formas"))}</h3><span class="nota-ed">${esc(t("nota_ed"))}</span></div>
+        <div class="tarjetas">${Object.entries(formas).filter(([k]) => !fF || k === fF).sort((a, b) => a[1].orden - b[1].orden).map(([k, f]) => `<a class="tarjeta" style="--c:var(--oro)" href="javascript:void 0" data-f="${k}"><div class="ko"><span lang="ko">${esc(f.ko)}</span>${estado.idioma === "ko" ? "" : " · " + esc(nombreF(k))}</div><div class="meta">${nf(clasicas.filter((o) => o.sg === k).length)} ${esc(t("obra_n"))}</div><div class="meta" style="margin-top:.4rem;color:var(--texto-2)">${esc(campo(f, "nota"))}</div></a>`).join("")}</div></section>
+      <section class="panel c12 entra" style="--i:3"><div class="panel-cab"><h3>${esc(cap(t("obras")))} · ${nf(lista.length)}</h3>
+        <div class="grupo" style="display:flex;gap:.4rem;flex-wrap:wrap"><select id="c-a"><option value="">${esc(t("todos_autores"))}</option>${autoresCl.sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === fA ? "selected" : ""}>${esc(nombreAutor(a))} (${a.obras.length})</option>`).join("")}</select>
+        <input id="c-q" type="search" placeholder="${esc(t("buscar_obra"))}" lang="ko">${fP || fF || fA ? `<button class="btn fantasma" id="c-x">${esc(t("limpiar"))}</button>` : ""}</div></div>
+        <div id="c-lista"></div></section>
+    </div>`;
+  ranking("#rk-per", pc.map((p) => ({ k: p.id, etq: `${nombreP(p)} · ${p.desde}–${p.hasta}`, n: clasicas.filter((o) => o.p === p.id).length })), (d) => ir({ p: d.k === fP ? "" : d.k }));
+  ranking("#rk-formas", Object.entries(formas).sort((a, b) => a[1].orden - b[1].orden).map(([k]) => ({ k, etq: nombreF(k), n: clasicas.filter((o) => o.sg === k && (!fP || o.p === fP)).length })), (d) => ir({ f: d.k === fF ? "" : d.k }));
+  document.querySelectorAll("#rk-per button").forEach((b, i) => { if (pc[i].id === fP) b.style.outline = "1px solid var(--oro)"; });
+  vista().querySelectorAll("[data-f]").forEach((el) => el.onclick = () => ir({ f: el.dataset.f === fF ? "" : el.dataset.f }));
+  $("#c-a").onchange = (e) => ir({ a: e.target.value });
+  if ($("#c-x")) $("#c-x").onclick = () => { location.hash = "clasica"; };
+  const fecha = (o) => o.y ? String(o.y) : o.pa && o.p ? `≈ ${esc(nombreP(pc.find((p) => p.id === o.p)))}` : esc(t("sin_fecha"));
+  const porAutor = d3.groups(lista, (o) => o.a).sort((a, b) => b[1].length - a[1].length);
+  const pintar = () => {
+    const q = $("#c-q").value.trim();
+    $("#c-lista").innerHTML = porAutor.map(([ko, os]) => {
+      const f = os.filter((o) => !q || o.t.includes(q)).sort((a, b) => (a.y || 9999) - (b.y || 9999) || d3.ascending(a.t, b.t));
+      if (!f.length) return "";
+      const a = estado.cat.autor[ko];
+      return `<h4 style="margin-top:1rem"><a href="#leer?a=${encod(ko)}">${esc(nombreAutor(a))}</a> <small lang="ko" style="color:var(--texto-3)">${ko === "작자 미상" ? esc(ko) : `${esc(ko)} ${a.hanja ? esc(a.hanja) : ""} · ${vida(a)}`}</small></h4>
+        <ul class="lista-obras">${f.slice(0, 200).map((o) => `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)}
+          <small style="color:var(--texto-3)">· ${esc(nombreF(o.sg))} · <span title="${o.pa ? esc(t("aprox")) : ""}">${fecha(o)}</span>${o.hm ? " · 漢文" : ""}</small></li>`).join("")}</ul>`;
+    }).join("");
+  };
+  $("#c-q").oninput = pintar; pintar();
+}
+
+// ---------- Mapa ----------
+let mundo;
+const MUNDO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
+async function mapa() {
+  const barra = barraFiltros(() => pintar());
+  vista().innerHTML = `${cabeza("지도 · Map", t("mapa_t"), t("mapa_p"))}${barra.html}
+    <div class="kpis" id="kpis-mapa"></div>
+    <div class="rejilla">
+      <section class="panel c8 entra"><div class="panel-cab"><h3>${esc(t("mapa_t"))}</h3><small>${esc(t("zoom_ayuda"))}</small></div>
+        <div class="figura mapa" id="fig-mapa"><div class="controles"><button data-z="todo">${esc(t("zoom_todo"))}</button><button data-z="seul">${esc(t("zoom_seul"))}</button><button data-z="pyong">${esc(t("zoom_pyong"))}</button></div></div>
+        <div class="leyenda"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--lugar)"/></svg>${esc(t("lugar"))}</span><span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="var(--nac)"/></svg>${esc(t("nacimiento"))}</span></div></section>
+      <section class="panel c4 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("lugares_mas"))}</h3><small>${esc(t("menciones"))}</small></div><div class="ranking" id="rk-lugares"></div></section>
+      <section class="panel c12 entra detalle" id="det-mapa" style="--i:2"><p class="vacio">${esc(t("toca_lugar"))}</p></section>
+    </div>`;
+  barra.montar();
+  mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
+  const lugares = await datos("lugares.json"), { autores } = estado.cat;
+  const W = 900, H = 700;
+  const proy = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], { type: "MultiPoint", coordinates: [[115.5, 30.5], [141.5, 46.5]] });
+  const svg = d3.select("#fig-mapa").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("mapa_t"));
+  svg.append("rect").attr("width", W).attr("height", H).attr("fill", "var(--mar)");
+  const g = svg.append("g");
+  if (mundo) g.append("path").attr("class", "tierra").attr("d", d3.geoPath(proy)(topojson.feature(mundo, mundo.objects.countries)));
+  const capaA = g.append("g"), capaL = g.append("g"), capaT = g.append("g");
+  const fe = escalaTexto(W, "#fig-mapa");
+  let k = 1, datosL = [];
+  const r = d3.scaleSqrt().range([3, 20]);
+  function dibujar() {
+    capaL.selectAll("circle").attr("r", (d) => r(d.n) / Math.sqrt(k)).attr("stroke-width", 1.5 / k);
+    capaA.selectAll("rect").each(function (d) {
+      const [x, y] = proy([d[0].coord[1], d[0].coord[0]]), s = 9 / Math.sqrt(k);
+      d3.select(this).attr("x", x - s / 2).attr("y", y - s / 2).attr("width", s).attr("height", s).attr("stroke-width", 1.5 / k);
+    });
+    const puestas = [];
+    capaT.selectAll("text").style("font-size", 11 * fe / k + "px").style("stroke-width", 3 * fe / k + "px").attr("display", null).each(function (d) {
+      const [x, y] = proy([d.lon, d.lat]), dx = r(d.n) / Math.sqrt(k) + 3 / k;
+      const caja = [x + dx, y - 6 * fe / k, x + dx + this.getComputedTextLength(), y + 6 * fe / k];
+      const ch = chocan(caja, puestas);
+      d3.select(this).attr("x", x + dx).attr("y", y + 4 / k).attr("display", ch ? "none" : null);
+      if (!ch) puestas.push(caja);
+    });
+  }
+  function pintar() {
+    const ids = new Set(filtrar(estado.cat.obras).map((o) => o.id));
+    datosL = lugares.map((l) => { const m = Object.entries(l.menciones).filter(([id]) => ids.has(id)); return { ...l, n: d3.sum(m, (x) => x[1]), obrasF: m }; }).filter((l) => l.n > 0).sort((a, b) => b.n - a.n);
+    r.domain([1, d3.max(datosL, (d) => d.n) || 1]);
+    const autF = new Set(filtrar(estado.cat.obras).map((o) => o.a));
+    const porLugar = [...d3.group(autores.filter((a) => a.coord && autF.has(a.ko)), (a) => a.coord.join()).values()];
+    capaA.selectAll("rect").data(porLugar, (d) => d[0].coord.join()).join("rect").attr("class", "marca-dato").attr("fill", "var(--nac)")
+      .on("mousemove", (ev, d) => tooltip(`<b>${esc(t("nacimiento"))}</b><br>${d.map((a) => esc(nombreAutor(a))).join(", ")}`, ev)).on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleNacimiento(d));
+    capaL.selectAll("circle").data(datosL, (d) => d.ko).join(
+      (en) => en.append("circle").attr("class", "marca-dato").attr("fill", "var(--lugar)").attr("fill-opacity", .8).attr("cx", (d) => proy([d.lon, d.lat])[0]).attr("cy", (d) => proy([d.lon, d.lat])[1]).attr("r", 0),
+      (ac) => ac, (sa) => sa.transition().duration(DUR / 2).attr("r", 0).remove())
+      .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.ko)}</b> ${esc(estado.idioma === "en" ? d.en : d.es)}<br>${nf(d.n)} ${esc(t("menciones"))} · ${d.obrasF.length} ${esc(t("obra_n"))}`, ev))
+      .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleLugar(d))
+      .transition().duration(DUR).attr("r", (d) => r(d.n) / Math.sqrt(k));
+    capaT.selectAll("text").data(datosL, (d) => d.ko).join("text").attr("class", "etiqueta").text((d) => estado.idioma === "ko" ? d.ko : (estado.idioma === "en" ? d.en : d.es));
+    setTimeout(dibujar, DUR + 20); dibujar();
+    $("#kpis-mapa").innerHTML = kpi(datosL.length, t("lugares"), "var(--coral)") + kpi(d3.sum(datosL, (d) => d.n), t("menciones"), "var(--oro)") + kpi(new Set(datosL.flatMap((l) => l.obrasF.map((x) => x[0]))).size, t("obras_con_lugar"), "var(--celadon)") + kpi(porLugar.length, t("lugares_nac"), "var(--lapis)");
+    contar($("#kpis-mapa"));
+    ranking("#rk-lugares", datosL.slice(0, 15).map((l) => ({ k: l.ko, etq: `${l.ko} · ${estado.idioma === "en" ? l.en : l.es}`, n: l.n, l })), (d) => { detalleLugar(d.l); irA(d.l.lon, d.l.lat, 10); });
+  }
+  const zoom = d3.zoom().scaleExtent([1, 60]).on("zoom", (ev) => { k = ev.transform.k; g.attr("transform", ev.transform); dibujar(); });
+  svg.call(zoom);
+  const irA = (lon, lat, kk) => { const [x, y] = proy([lon, lat]); svg.transition().duration(DUR + 100).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(kk).translate(-x, -y)); };
+  document.querySelectorAll("#fig-mapa [data-z]").forEach((b) => b.onclick = () => {
+    if (b.dataset.z === "seul") irA(126.98, 37.565, 22); else if (b.dataset.z === "pyong") irA(125.755, 39.03, 30); else svg.transition().duration(DUR).call(zoom.transform, d3.zoomIdentity);
+  });
+  pintar();
+  if (fe > 1.4) irA(127.4, 37.6, 2.6);
+}
+function detalleLugar(l) {
+  const { porId } = estado.cat;
+  const filas = (l.obrasF || Object.entries(l.menciones)).slice().sort((a, b) => b[1] - a[1]);
+  const porAutor = d3.rollups(filas, (v) => d3.sum(v, (x) => x[1]), ([id]) => porId[id].a).sort((a, b) => b[1] - a[1]);
+  $("#det-mapa").innerHTML = `<div class="panel-cab"><h3><span lang="ko">${esc(l.ko)}</span> · ${esc(estado.idioma === "en" ? l.en : l.es)}</h3><small>${esc(l.tipo)} ${l.wikidata ? `· <a href="https://www.wikidata.org/wiki/${l.wikidata}" target="_blank" rel="noopener">Wikidata</a>` : ""}</small></div>
+    <p style="color:var(--texto-2)">${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} <b>${n}</b>`).join(" · ")}</p>
+    <ul class="lista-obras" style="columns:2 280px">${filas.slice(0, 60).map(([id, n]) => { const o = porId[id]; return `<li>${enlaceObra(o, "?q=" + encod(l.ko))} <small style="color:var(--texto-3)">· ${esc(nombreKo(o.a))} · ${n}×</small></li>`; }).join("")}</ul>`;
+  $("#det-mapa").scrollIntoView({ behavior: MOV ? "smooth" : "auto", block: "nearest" });
+}
+function detalleNacimiento(grupo) {
+  $("#det-mapa").innerHTML = grupo.map((a) => `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3>
+    <div class="cargando">${esc(t("nacio_aqui"))}: ${esc(a.nac_lugar || "")} · ${vida(a)} · ${esc(a.nac_fuente || "")}</div>
+    <p>${esc(campo(a, "nota") || sinWiki(a.desc_ko))}</p><p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`).join("");
+}
+
+// ---------- Tiempo ----------
+async function tiempo() {
+  const barra = barraFiltros(() => pintar());
+  vista().innerHTML = `${cabeza("연표 · Timeline", t("tiempo_t"), t("tiempo_p"))}${barra.html}
+    <div class="kpis" id="kpis-t"></div>
+    <div class="rejilla">
+      <section class="panel c12 entra"><div class="panel-cab"><h3 id="t-hist-t"></h3><small>${esc(t("arrastra_rango"))}</small></div><div class="figura" id="fig-hist"></div>${leyendaGeneros()}</section>
+      <section class="panel c8 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("vidas"))}</h3>
+        <div class="segmento" id="t-orden"><button data-o="nac" aria-pressed="true">${esc(t("orden_nac"))}</button><button data-o="obras" aria-pressed="false">${esc(t("orden_obras"))}</button></div></div>
+        <div class="figura desplaza" id="fig-vidas"></div></section>
+      <section class="panel c4 entra detalle" style="--i:2" id="det-tiempo"><p class="vacio">${esc(t("toca_barra"))}</p></section>
+    </div>`;
+  barra.montar();
+  let orden = "nac";
+  document.querySelectorAll("#t-orden button").forEach((b) => b.onclick = () => { orden = b.dataset.o; document.querySelectorAll("#t-orden button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintarVidas(); });
+  const { obras, autores, periodos } = estado.cat;
+  let lista, clasico;
+  function pintar() {
+    clasico = estado.f.ep === "clasico";
+    const fsinA = { ...estado.f, y0: null, y1: null };
+    lista = filtrar(obras);
+    const base = filtrar(obras, fsinA);
+    $("#t-hist-t").textContent = t(clasico ? "por_decada" : "obras_anio");
+    $("#kpis-t").innerHTML = kpi(lista.length, t("obras"), "var(--coral)") + kpi(lista.filter((o) => o.y).length, t("con_anio"), "var(--oro)") + kpi(base.filter((o) => !o.y).length, t("sin_anio_col"), "var(--celadon)") + kpi(new Set(lista.map((o) => o.a)).size, t("autores"), "var(--lapis)");
+    contar($("#kpis-t"));
+    histograma(base, clasico);
+    pintarVidas();
+  }
+  function histograma(base, clasico) {
+    const caja = $("#fig-hist"); caja.innerHTML = "";
+    const D0 = clasico ? 600 : 1876, D1 = clasico ? 1900 : 1963, paso = clasico ? 10 : 1;
+    const fechadas = base.filter((o) => o.y && o.y >= D0 && o.y < D1);
+    const W = 1100, H = 270, M = { l: 40, r: 16, t: 36, b: 26 };
+    const x = d3.scaleLinear().domain([D0, D1]).range([M.l, W - M.r]);
+    const tabla = d3.range(D0, D1, paso).map((y) => { const f = { y }; GENEROS.forEach((g) => f[g] = 0); return f; });
+    fechadas.forEach((o) => { const f = tabla[Math.floor((o.y - D0) / paso)]; if (f) f[o.g]++; });
+    const pila = d3.stack().keys(GENEROS)(tabla);
+    const y = d3.scaleLinear().domain([0, d3.max(tabla, (f) => d3.sum(GENEROS, (g) => f[g])) || 1]).nice().range([H - M.b, M.t]);
+    const svg = d3.select(caja).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("obras_anio"));
+    periodos.filter((p) => !!p.clasico === clasico).forEach((p, i) => {
+      const x0 = x(Math.max(p.desde, D0)), x1 = x(Math.min(p.hasta, D1));
+      svg.append("rect").attr("class", "banda").attr("x", x0).attr("y", M.t - 16).attr("width", x1 - x0).attr("height", H - M.b - M.t + 16).attr("opacity", i % 2 ? .25 : .55);
+      svg.append("text").attr("class", "banda-t").attr("x", x0 + 4).attr("y", M.t - 5 - (i % 2) * 11).text(nombreP(p)).append("title").text(campo(p, "nota"));
+    });
+    svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r))).call((g) => g.select(".domain").remove()).call((g) => g.selectAll("line").attr("stroke-opacity", .35));
+    const bw = Math.max(1, x(D0 + paso) - x(D0) - 1.5);
+    svg.append("g").selectAll("g").data(pila).join("g").attr("fill", (s) => colorGenero(s.key)).selectAll("rect").data((s) => s.map((d) => ({ ...d, g: s.key }))).join("rect")
+      .attr("x", (d) => x(d.data.y)).attr("width", bw).attr("y", y(0)).attr("height", 0)
+      .on("mousemove", (ev, d) => tooltip(`<b>${d.data.y}${paso > 1 ? "–" + (d.data.y + paso - 1) : ""}</b><br>${GENEROS.filter((g) => d.data[g]).map((g) => `${esc(generoT(g))}: ${d.data[g]}`).join("<br>")}`, ev))
+      .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleObras(`${d.data.y}${paso > 1 ? "–" + (d.data.y + paso - 1) : ""}`, fechadas.filter((o) => o.y >= d.data.y && o.y < d.data.y + paso)))
+      .transition().duration(DUR).delay((d, i) => i * 4).attr("y", (d) => y(d[1])).attr("height", (d) => Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? .8 : 0)));
+    svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(clasico ? 13 : 18));
+    // Pincel: arrastrar sobre el histograma fija el rango de años del filtro.
+    const pincel = d3.brushX().extent([[M.l, M.t], [W - M.r, H - M.b]]).on("end", (ev) => {
+      if (!ev.sourceEvent) return;
+      if (!ev.selection) { estado.f.y0 = estado.f.y1 = null; } else { [estado.f.y0, estado.f.y1] = ev.selection.map((v) => Math.round(x.invert(v))); }
+      if ($("#f-y0")) { $("#f-y0").value = estado.f.y0 ?? ""; $("#f-y1").value = estado.f.y1 ?? ""; }
+      $("#f-reset").disabled = !hayFiltros(); $("#f-cuenta").textContent = `${nf(filtrar(obras).length)} ${t("obra_n")}`;
+      lista = filtrar(obras); pintarVidas();
+      $("#kpis-t").querySelector("b").textContent = nf(lista.length);
+    });
+    const gp = svg.append("g").call(pincel);
+    gp.selectAll(".selection").attr("fill", "var(--oro)").attr("fill-opacity", .15).attr("stroke", "var(--oro)");
+    if (estado.f.y0 != null || estado.f.y1 != null) gp.call(pincel.move, [x(Math.max(estado.f.y0 ?? D0, D0)), x(Math.min(estado.f.y1 ?? D1, D1))]);
+  }
+  function pintarVidas() {
+    const caja = $("#fig-vidas"); caja.innerHTML = "";
+    const D0 = clasico ? 600 : 1876, D1 = clasico ? 1900 : 1963;
+    const porA = d3.group(lista, (o) => o.a);
+    const sinA = d3.group(filtrar(obras, { ...estado.f, y0: null, y1: null }).filter((o) => !o.y), (o) => o.a);
+    let vivos = autores.filter((a) => (porA.has(a.ko) || sinA.has(a.ko)) && (estado.f.ep === "todo" ? a.ep === (clasico ? "clasico" : "moderno") || true : a.ep === estado.f.ep));
+    vivos = vivos.filter((a) => clasico ? a.ep === "clasico" : a.ep === "moderno");
+    vivos.sort(orden === "nac" ? (a, b) => (a.nac ?? a.muerte ?? 9999) - (b.nac ?? b.muerte ?? 9999) : (a, b) => (porA.get(b.ko)?.length || 0) + (sinA.get(b.ko)?.length || 0) - (porA.get(a.ko)?.length || 0) - (sinA.get(a.ko)?.length || 0));
+    const W = 900, M = { l: 130, r: 80, t: 22 }, fila = 16, H = M.t + vivos.length * fila + 30;
+    const x = d3.scaleLinear().domain([D0, D1]).range([M.l, W - M.r]);
+    const svg = d3.select(caja).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+    const xS = W - 40;
+    svg.append("text").attr("class", "banda-t").attr("x", xS).attr("y", 12).attr("text-anchor", "middle").text(t("sin_anio_col"));
+    svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(10));
+    const rS = d3.scaleSqrt().domain([0, d3.max(vivos, (a) => sinA.get(a.ko)?.length || 0) || 1]).range([0, 7]);
+    vivos.forEach((a, i) => {
+      const yy = M.t + i * fila;
+      const g = svg.append("g").attr("opacity", 0);
+      g.transition().duration(DUR).delay(Math.min(i * 12, 600)).attr("opacity", 1);
+      g.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", M.l - 6).attr("y", yy + 3.5).attr("text-anchor", "end").text(nombreAutor(a));
+      const sa = sinA.get(a.ko) || [];
+      if (sa.length) {
+        const gS = g.append("g").style("cursor", "pointer").on("click", () => detalleObras(`${nombreAutor(a)} · ${t("sin_anio_col")}`, sa))
+          .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b><br>${sa.length} ${esc(t("sin_anio_p"))}`, ev)).on("mouseleave", () => tooltip(null));
+        gS.append("circle").attr("cx", xS - 12).attr("cy", yy).attr("r", Math.max(2.5, rS(sa.length))).attr("fill", "var(--texto-3)");
+        gS.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", xS).attr("y", yy + 3.5).text(sa.length);
+      }
+      if (a.nac || a.muerte) {
+        const ini = a.nac ?? a.muerte - 1, fin = a.muerte ?? Math.min(a.nac + 60, D1);
+        g.append("line").attr("class", "vida").attr("x1", x(Math.max(ini, D0))).attr("x2", x(Math.min(fin, D1))).attr("y1", yy).attr("y2", yy)
+          .attr("stroke-dasharray", a.muerte == null || a.nac == null ? "3 3" : null).style("cursor", "pointer").on("click", () => { location.hash = "leer?a=" + encod(a.ko); })
+          .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b> ${vida(a)}<br>${(porA.get(a.ko) || []).length + sa.length} ${esc(t("obra_n"))}`, ev)).on("mouseleave", () => tooltip(null));
+      }
+      g.append("g").selectAll("path").data((porA.get(a.ko) || []).filter((o) => o.y >= D0 && o.y < D1)).join("path")
+        .attr("transform", (o) => `translate(${x(o.y)},${yy})`).attr("d", (o) => d3.symbol(simboloGenero(o.g), 22)()).attr("fill", (o) => colorGenero(o.g));
+    });
+  }
+  pintar();
+}
+function detalleObras(titulo, lista) {
+  $("#det-tiempo").innerHTML = `<div class="panel-cab"><h3>${esc(titulo)}</h3><small>${lista.length} ${esc(t("obra_n"))}</small></div><ul class="lista-obras">${lista.slice(0, 200).map((o) =>
+    `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)} <small style="color:var(--texto-3)">· ${esc(nombreKo(o.a))}${o.pa ? " ≈" : ""}</small></li>`).join("")}</ul>`;
+  if (innerWidth < 1100) $("#det-tiempo").scrollIntoView({ behavior: MOV ? "smooth" : "auto", block: "nearest" });
+}
+
+// ---------- Red ----------
+async function red() {
+  const r = await datos("red.json");
+  const tipos = ["revista", "grupo", "corriente", "escuela"];
+  const activos = new Set(tipos);
+  vista().innerHTML = `${cabeza("관계망 · Network", t("red_t"), t("red_p"))}
+    <div class="filtros entra"><div class="grupo">${tipos.map((tp) => `<button class="chip-f" data-tp="${tp}" style="--c:${tp === "escuela" ? "var(--lapis)" : tp === "corriente" ? "var(--oro)" : "var(--coral)"}" aria-pressed="true"><i></i>${esc(t("tipo_" + tp))}</button>`).join("")}</div>
+      <input type="search" id="r-buscar" placeholder="${esc(t("buscar_autor"))}" list="r-lista"><datalist id="r-lista">${r.nodos.filter((n) => n.tipo === "autor").map((n) => `<option value="${esc(nombreKo(n.id))}">`).join("")}</datalist>
+      <button class="btn fantasma" id="r-centrar">${esc(t("zoom_todo"))}</button></div>
+    <div class="kpis" id="kpis-red"></div>
+    <div class="rejilla">
+      <section class="panel c8 entra"><div class="panel-cab"><h3>${esc(t("red_t"))}</h3><small>${esc(t("zoom_ayuda"))}</small></div><div class="figura red" id="fig-red"></div>
+        <div class="leyenda"><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--crema)"/></svg>${esc(t("autores"))}</span>
+        <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="var(--coral)"/></svg>${esc(t("tipo_revista"))} / ${esc(t("tipo_grupo"))}</span>
+        <span><svg width="14" height="14"><path d="M7 0L14 7L7 14L0 7Z" fill="var(--oro)"/></svg>${esc(t("tipo_corriente"))}</span>
+        <span><svg width="14" height="14"><path d="M7 0L14 7L7 14L0 7Z" fill="var(--lapis)"/></svg>${esc(t("tipo_escuela"))}</span></div></section>
+      <section class="panel c4 entra detalle" style="--i:1" id="det-red"><p class="vacio">${esc(t("red_p"))}</p></section>
+    </div>`;
+  const estrecho = innerWidth < 700, W = estrecho ? 560 : 900, H = estrecho ? 980 : 640;
+  const svg = d3.select("#fig-red").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("red_t"));
+  const g = svg.append("g");
+  const zoom = d3.zoom().scaleExtent([.4, 5]).on("zoom", (ev) => g.attr("transform", ev.transform));
+  svg.call(zoom);
+  $("#r-centrar").onclick = () => svg.transition().duration(DUR).call(zoom.transform, d3.zoomIdentity);
+  const nObras = (id) => estado.cat.autor[id]?.obras.length || 0;
+  let sim;
+  function pintar() {
+    const grupos = r.nodos.filter((n) => n.tipo !== "autor" && activos.has(n.tipo));
+    const ids = new Set(grupos.map((n) => n.id));
+    const aristas = r.aristas.filter((a) => ids.has(a.b)).map((a) => ({ source: a.a, target: a.b }));
+    const autoresV = new Set(aristas.map((a) => a.source));
+    const nodos = [...r.nodos.filter((n) => n.tipo === "autor" && autoresV.has(n.id)), ...grupos].map((n) => ({ ...n }));
+    $("#kpis-red").innerHTML = kpi(autoresV.size, t("autores"), "var(--crema)") + kpi(grupos.length, t("red_grupos"), "var(--coral)") + kpi(aristas.length, t("vinculos"), "var(--oro)");
+    contar($("#kpis-red"));
+    g.selectAll("*").remove();
+    const ar = g.append("g").selectAll("line").data(aristas).join("line").attr("class", "arista");
+    const color = (n) => n.tipo === "autor" ? "var(--crema)" : n.tipo === "escuela" ? "var(--lapis)" : n.tipo === "corriente" ? "var(--oro)" : "var(--coral)";
+    const forma = (n) => n.tipo === "autor" ? d3.symbolCircle : n.tipo === "escuela" || n.tipo === "corriente" ? d3.symbolDiamond : d3.symbolSquare;
+    const tam = (n) => n.tipo === "autor" ? 60 + Math.min(300, nObras(n.id) * 3) : 240;
+    const nodo = g.append("g").selectAll("g").data(nodos).join("g").style("cursor", "pointer")
+      .call(d3.drag().on("start", (ev, d) => { if (!ev.active) sim.alphaTarget(.2).restart(); d.fx = d.x; d.fy = d.y; })
+        .on("drag", (ev, d) => { d.fx = ev.x; d.fy = ev.y; }).on("end", (ev, d) => { if (!ev.active) sim.alphaTarget(0); d.fx = d.fy = null; }))
+      .on("click", (ev, d) => { resaltar(d.id); detalleRed(d, r); })
+      .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.tipo === "autor" ? nombreKo(d.id) : (estado.idioma === "ko" ? d.ko : estado.idioma === "en" ? d.en : d.es))}</b>${d.tipo === "autor" ? `<br>${nObras(d.id)} ${esc(t("obra_n"))}` : ""}`, ev)).on("mouseleave", () => tooltip(null));
+    nodo.append("path").attr("class", "marca-dato").attr("d", (d) => d3.symbol(forma(d), tam(d))()).attr("fill", color);
+    nodo.append("text").attr("class", "etiqueta").attr("y", (d) => d.tipo === "autor" ? 18 : 22).attr("text-anchor", "middle").style("font-size", (d) => (d.tipo === "autor" ? 10 : 11.5) * (estrecho ? 1.25 : 1) + "px").style("font-weight", (d) => d.tipo === "autor" ? 400 : 600)
+      .text((d) => d.tipo === "autor" ? nombreKo(d.id) : estado.idioma === "ko" ? d.ko : estado.idioma === "en" ? d.en : d.es);
+    sim?.stop();
+    sim = d3.forceSimulation(nodos).force("link", d3.forceLink(aristas).id((d) => d.id).distance(64))
+      .force("charge", d3.forceManyBody().strength(-260)).force("center", d3.forceCenter(W / 2, H / 2))
+      .force("collide", d3.forceCollide(26)).force("x", d3.forceX(W / 2).strength(.07)).force("y", d3.forceY(H / 2).strength(.09))
+      .on("tick", () => {
+        nodos.forEach((d) => { d.x = Math.max(60, Math.min(W - 60, d.x)); d.y = Math.max(20, Math.min(H - 30, d.y)); });
+        ar.attr("x1", (d) => d.source.x).attr("y1", (d) => d.source.y).attr("x2", (d) => d.target.x).attr("y2", (d) => d.target.y);
+        nodo.attr("transform", (d) => `translate(${d.x},${d.y})`);
+      });
+    if (!MOV) { sim.stop(); for (let i = 0; i < 400; i++) sim.tick(); sim.on("tick")(); }
+    function resaltar(id) {
+      const vec = new Set([id, ...aristas.filter((a) => a.source.id === id || a.target.id === id).flatMap((a) => [a.source.id, a.target.id])]);
+      nodo.classed("atenuado", (d) => !vec.has(d.id));
+      ar.classed("on", (a) => a.source.id === id || a.target.id === id).classed("atenuado", (a) => !(a.source.id === id || a.target.id === id));
+    }
+    svg.on("click", (ev) => { if (ev.target.tagName === "svg") { nodo.classed("atenuado", false); ar.classed("on", false).classed("atenuado", false); } });
+    $("#r-buscar").onchange = (e) => {
+      const n = nodos.find((x) => x.tipo === "autor" && (nombreKo(x.id) === e.target.value || x.id === e.target.value));
+      if (n) { resaltar(n.id); detalleRed(n, r); svg.transition().duration(DUR).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(1.8).translate(-n.x, -n.y)); }
+    };
+  }
+  document.querySelectorAll("[data-tp]").forEach((b) => b.onclick = () => {
+    const tp = b.dataset.tp; if (activos.has(tp) && activos.size > 1) activos.delete(tp); else activos.add(tp);
+    document.querySelectorAll("[data-tp]").forEach((x) => x.setAttribute("aria-pressed", activos.has(x.dataset.tp))); pintar();
+  });
+  pintar();
+}
+function detalleRed(n, r) {
+  const vecinos = r.aristas.filter((a) => a.a === n.id || a.b === n.id).map((a) => (a.a === n.id ? a.b : a.a));
+  const nombre = (id) => { const x = r.nodos.find((z) => z.id === id); return x.tipo === "autor" ? nombreKo(id) : estado.idioma === "ko" ? x.ko : estado.idioma === "en" ? x.en : x.es; };
+  if (n.tipo === "autor") {
+    const a = estado.cat.autor[n.id];
+    $("#det-red").innerHTML = `<h3>${esc(nombreAutor(a))} <small lang="ko" style="color:var(--texto-3)">${esc(a.ko)}</small></h3><div class="cargando">${vida(a)}</div>
+      <p>${esc(campo(a, "nota") || sinWiki(a.desc_ko))}</p><p>${vecinos.map((v) => `<span class="chip-f" style="cursor:default">${esc(nombre(v))}</span>`).join(" ")}</p>
+      <p><a class="btn" href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`;
+  } else {
+    $("#det-red").innerHTML = `<div class="nota-ed">${esc(t("nota_ed"))}</div><h3>${esc(nombre(n.id))} <small lang="ko" style="color:var(--texto-3)">${esc(n.ko)}</small></h3>
+      ${n.anio ? `<div class="cargando">${n.anio}</div>` : ""}<p>${esc(campo(n, "nota"))}</p><p>${vecinos.map((v) => `<a class="chip-f" href="#leer?a=${encod(v)}">${esc(nombre(v))}</a>`).join(" ")}</p>`;
+  }
+  if (innerWidth < 1100) $("#det-red").scrollIntoView({ behavior: MOV ? "smooth" : "auto", block: "nearest" });
+}
+
+// ---------- Estilo ----------
+async function estilo(_, params) {
+  let modo = params.get("m") || "obras";
+  const barra = barraFiltros(() => pintar(), { sinAnios: false });
+  vista().innerHTML = `${cabeza("문체 · Stylometry", t("estilo_t"), t("estilo_p"), `<div class="segmento" id="e-modo"><button data-m="obras" aria-pressed="${modo === "obras"}">${esc(t("modo_obras"))}</button><button data-m="autores" aria-pressed="${modo === "autores"}">${esc(t("modo_autores"))}</button></div>`)}${barra.html}
+    <div class="kpis" id="kpis-e"></div>
+    <div class="rejilla">
+      <section class="panel c8 entra"><div class="panel-cab"><h3 id="e-tit"></h3><small id="e-sub"></small></div><div class="figura" id="fig-estilo"></div><div id="e-ley"></div></section>
+      <section class="panel c4 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("ppf_periodo"))}</h3><small>${esc(t("col_pxf"))}</small></div><div class="ranking" id="rk-ppf"></div>
+        <div class="detalle" id="det-estilo" style="margin-top:1rem;border-top:1px solid var(--linea);padding-top:.8rem"><p class="vacio">${esc(t("toca_punto"))}</p></div></section>
+      <section class="panel c12 entra" style="--i:2"><div class="panel-cab"><h3>${esc(t("tabla"))}</h3><small id="e-tab-n"></small></div><div class="tabla-env" id="tabla-estilo"></div></section>
+    </div>`;
+  barra.montar();
+  document.querySelectorAll("#e-modo button").forEach((b) => b.onclick = () => { modo = b.dataset.m; document.querySelectorAll("#e-modo button").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintar(); });
+  const ea = await datos("estilo_autores.json");
+  const { obras, periodos } = estado.cat;
+  function pintar() {
+    const lista = filtrar(obras).filter((o) => o.e);
+    const caja = $("#fig-estilo"); caja.innerHTML = "";
+    const W = 900, H = 560, M = 36;
+    const svg = d3.select(caja).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("estilo_t"));
+    const fe = escalaTexto(W, "#fig-estilo");
+    const todos = obras.filter((o) => o.e);
+    const x = d3.scaleLinear().domain(d3.extent(todos, (p) => p.e[0])).nice().range([M, W - M]);
+    const y = d3.scaleLinear().domain(d3.extent(todos, (p) => p.e[1])).nice().range([H - M, M]);
+    svg.append("g").attr("class", "rejilla-g").selectAll("line").data(x.ticks(10)).join("line").attr("x1", x).attr("x2", x).attr("y1", M).attr("y2", H - M);
+    svg.append("g").attr("class", "rejilla-g").selectAll("line").data(y.ticks(8)).join("line").attr("y1", y).attr("y2", y).attr("x1", M).attr("x2", W - M);
+    svg.append("text").attr("class", "banda-t").attr("x", W - M).attr("y", H - 10).attr("text-anchor", "end").text(t("eje_x"));
+    svg.append("text").attr("class", "banda-t").attr("x", M).attr("y", M - 12).text(t("eje_y"));
+    const puestas = [];
+    if (modo === "autores") {
+      const ex = d3.extent(Object.values(ea), (v) => v.e[0]), ey = d3.extent(Object.values(ea), (v) => v.e[1]);
+      x.domain(ex).nice(); y.domain(ey).nice();
+      const autF = new Set(lista.map((o) => o.a));
+      const pts = Object.entries(ea).map(([ko, v]) => ({ ko, e: v.e, palabras: v.palabras })).filter((p) => autF.has(p.ko));
+      const r = d3.scaleSqrt().domain([0, d3.max(pts, (p) => p.palabras) || 1]).range([3, 16]);
+      svg.append("g").selectAll("circle").data(pts).join("circle").attr("class", "marca-dato").attr("fill", "var(--lapis)").attr("fill-opacity", .75)
+        .attr("cx", (p) => x(p.e[0])).attr("cy", (p) => y(p.e[1])).attr("r", 0)
+        .on("mousemove", (ev, p) => tooltip(`<b>${esc(nombreKo(p.ko))}</b><br>${nf(p.palabras)} ${esc(t("palabras"))}`, ev)).on("mouseleave", () => tooltip(null))
+        .on("click", (ev, p) => { estado.f.autor = p.ko; modo = "obras"; if ($("#f-autor")) $("#f-autor").value = p.ko; document.querySelectorAll("#e-modo button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.m === "obras")); $("#f-reset").disabled = false; pintar(); })
+        .transition().duration(DUR).delay((d, i) => i * 8).attr("r", (p) => r(p.palabras));
+      svg.append("g").selectAll("text").data([...pts].sort((a, b) => b.palabras - a.palabras)).join("text").attr("class", "etiqueta").style("font-size", 11 * fe + "px")
+        .text((p) => nombreKo(p.ko)).attr("x", (p) => x(p.e[0]) + r(p.palabras) + 3).attr("y", (p) => y(p.e[1]) + 4)
+        .each(function () { const b = this.getBBox(), c = [b.x, b.y, b.x + b.width, b.y + b.height]; if (chocan(c, puestas)) d3.select(this).attr("display", "none"); else puestas.push(c); });
+      $("#e-tit").textContent = t("modo_autores"); $("#e-sub").textContent = t("estilo_autores_p"); $("#e-ley").innerHTML = "";
+    } else {
+      const ids = new Set(lista.map((o) => o.id));
+      svg.append("g").selectAll("path").data(todos).join("path").attr("class", "marca-dato")
+        .attr("transform", (o) => `translate(${x(o.e[0])},${y(o.e[1])})`).attr("d", (o) => d3.symbol(simboloGenero(o.g), ids.has(o.id) ? 70 : 30)())
+        .attr("fill", (o) => colorGenero(o.g)).attr("stroke-width", .8).attr("opacity", 0)
+        .on("mousemove", (ev, o) => tooltip(`<b lang="ko">${esc(o.t)}</b> ${esc(tituloObra(o))}<br>${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""}`, ev))
+        .on("mouseleave", () => tooltip(null)).on("click", (ev, o) => detalleEstilo(o))
+        .transition().duration(DUR).delay((d, i) => (i % 60) * 6).attr("opacity", (o) => ids.has(o.id) ? .92 : .07);
+      if (estado.f.autor) svg.append("g").selectAll("text").data(lista).join("text").attr("class", "etiqueta").attr("lang", "ko").style("font-size", 10 * fe + "px")
+        .text((o) => o.t).attr("x", (o) => x(o.e[0]) + 7).attr("y", (o) => y(o.e[1]) + 4)
+        .each(function () { const b = this.getBBox(), c = [b.x, b.y, b.x + b.width, b.y + b.height]; if (chocan(c, puestas)) d3.select(this).attr("display", "none"); else puestas.push(c); });
+      $("#e-tit").textContent = t("modo_obras"); $("#e-sub").textContent = t("estilo_obras_p"); $("#e-ley").innerHTML = leyendaGeneros();
+    }
+    const conTexto = lista.filter((o) => o.s.palabras >= 400);
+    $("#kpis-e").innerHTML = kpi(lista.length, t("obras_medidas"), "var(--coral)") + kpi(Math.round(d3.mean(conTexto, (o) => o.s.ppf) * 10 || 0) / 10, t("col_pxf"), "var(--oro)") + kpi(Math.round(d3.mean(conTexto, (o) => o.s.dial) || 0), t("col_dial"), "var(--celadon)") + kpi(Math.round(d3.mean(conTexto, (o) => o.s.hanja) * 10 || 0) / 10, t("col_hanja"), "var(--lapis)");
+    contar($("#kpis-e"));
+    ranking("#rk-ppf", periodos.map((p) => { const v = conTexto.filter((o) => o.p === p.id); return { k: p.id, etq: `${nombreP(p)} (${v.length})`, n: Math.round(d3.mean(v, (o) => o.s.ppf) * 10 || 0) / 10 }; }).filter((d) => d.n > 0), (d) => { estado.f.per = d.k; enrutar(); });
+    tablaEstilo(lista);
+  }
+  pintar();
+}
+function detalleEstilo(o) {
+  const s = o.s;
+  $("#det-estilo").innerHTML = `<h3 lang="ko">${esc(o.t)}</h3><div>${esc(tituloObra(o))}</div>
+    <div class="cargando">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · ${esc(generoT(o.g))}</div>
+    <table><tr><td>${esc(t("col_pal"))}</td><td class="num">${nf(s.palabras)}</td></tr><tr><td>${esc(t("col_pxf"))}</td><td class="num">${s.ppf}</td></tr>
+    <tr><td>${esc(t("col_div"))}</td><td class="num">${s.div}</td></tr><tr><td>${esc(t("col_hanja"))}</td><td class="num">${s.hanja}</td></tr>
+    <tr><td>${esc(t("col_dial"))}</td><td class="num">${s.dial}</td></tr></table>
+    <h4 style="margin-top:.7rem">${esc(t("distintivas"))}</h4><p lang="ko">${o.d.map((w) => `<a href="#buscar?q=${encod(w)}">${esc(w)}</a>`).join(" · ")}</p>
+    <a class="btn" href="#leer/${encod(o.id)}">${esc(t("nav_leer"))} →</a>`;
+}
+function tablaEstilo(lista) {
+  const cols = [["t", "col_obra"], ["palabras", "col_pal"], ["ppf", "col_pxf"], ["div", "col_div"], ["hanja", "col_hanja"], ["dial", "col_dial"]];
+  let orden = "palabras", asc = false;
+  const pintar = () => {
+    const filas = [...lista].sort((a, b) => { const va = orden === "t" ? a.t : a.s[orden], vb = orden === "t" ? b.t : b.s[orden]; return (asc ? 1 : -1) * d3.ascending(va, vb); }).slice(0, 150);
+    $("#e-tab-n").textContent = `${t("mostrando")} ${filas.length} ${t("de")} ${nf(lista.length)}`;
+    $("#tabla-estilo").innerHTML = `<table><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${k === "t" ? "" : "num"}">${esc(t(l))}${k === orden ? (asc ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead>
+      <tbody>${filas.map((o) => `<tr><td>${enlaceObra(o)} <small style="color:var(--texto-3)">${esc(nombreKo(o.a))}</small></td>${cols.slice(1).map(([k]) => `<td class="num">${k === "palabras" ? nf(o.s[k]) : o.s[k]}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    document.querySelectorAll("#tabla-estilo th").forEach((th) => th.onclick = () => { if (orden === th.dataset.k) asc = !asc; else { orden = th.dataset.k; asc = orden === "t"; } pintar(); });
+  };
+  pintar();
 }
 
 // ---------- Objetos de la estantería (dibujos propios en SVG, al modo del chaekgeori) ----------
@@ -126,362 +699,6 @@ const OBJETOS = {
     <path d="M26 50 h48 l-6 40 h-36 z" fill="#8a4a24"/><rect x="22" y="46" width="56" height="6" fill="#6b3518"/>
     <path d="M32 90 l-8 44 M68 90 l8 44 M50 90 v44" stroke="#6b3518" stroke-width="4"/><path d="M34 62 c6 6 12 -4 16 2 s10 -4 16 2" stroke="${COL.oro}" stroke-width="1.4" fill="none"/></svg>`,
 };
-function estanteria() {
-  const celdas = [
-    { href: "#leer/" + encod("김소월-진달래꽃"), t: "nav_leer", o: "libros", c: "ancho" },
-    { href: "#clasica", t: "nav_clasica", o: "jarron", c: "alto" },
-    { href: "#mapa", t: "nav_mapa", o: "cuenco" },
-    { href: "#tiempo", t: "nav_tiempo", o: "jarra" },
-    { href: "#red", t: "nav_red", o: "pincelero" },
-    { href: "#buscar", t: "nav_buscar", o: "incensario" },
-    { href: "#estilo", t: "nav_estilo", o: "libros", c: "ancho" },
-    { href: "#traducciones", t: "nav_trad", o: "libros", c: "ancho" },
-  ];
-  return `<nav class="estanteria" aria-label="${esc(t("titulo"))}">${celdas.map((c) =>
-    `<a class="compartimento ${c.c || ""}" href="${c.href}"><span class="placa">${esc(t(c.t))}</span>${OBJETOS[c.o]()}</a>`).join("")}</nav>`;
-}
-
-// ---------- Inicio ----------
-async function inicio() {
-  const res = await datos("resumen.json"), { obras, autores, porId } = estado.cat;
-  const destacadas = ["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵"].map((id) => porId[id]).filter(Boolean);
-  const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
-  vista().innerHTML = `
-    <section class="hero-chaek">
-      <div><h1>${esc(t("hero_t"))}</h1><p>${esc(t("hero_p"))}</p>
-        <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
-        <div class="botones"><a class="boton principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))}</a><a class="boton" href="#clasica">${esc(t("nav_clasica"))}</a></div></div>
-      ${estanteria()}
-    </section>
-    <div class="cifras">
-      <div class="cifra"><b>${nf(res.obras)}</b><span>${esc(t("obras"))}</span></div>
-      <div class="cifra"><b>${nf(res.autores)}</b><span>${esc(t("autores"))}</span></div>
-      <div class="cifra"><b>${nf(res.palabras)}</b><span>${esc(t("palabras"))}</span></div>
-      <div class="cifra"><b>${nf(res.lugares)}</b><span>${esc(t("lugares"))}</span></div>
-      <div class="cifra"><b>${nf(res.glosados)}</b><span>${esc(t("lemas"))}</span></div>
-    </div>
-    ${leyendaGeneros()}<p class="intro">${GENEROS.map((g) => `${esc(generoT(g))}: ${nf(res.generos[g] || 0)}`).join(" · ")}<br>${esc(t("modernos"))}: ${nf(obras.filter((o) => o.ep === "moderno").length)} · ${esc(t("clasicos"))}: ${nf(obras.filter((o) => o.ep === "clasico").length)}</p>
-    <div class="columnas">
-      <section><h2>${esc(t("destacadas"))}</h2><div class="tarjetas">${destacadas.map(tarjeta).join("")}</div></section>
-      <section><h2>${esc(t("metodo_t"))}</h2><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
-    </div>
-    <h2>${esc(t("lista_autores"))}</h2>
-    ${["moderno", "clasico"].map((ep) => `<h3>${esc(t(ep === "moderno" ? "modernos" : "clasicos"))}</h3>
-    <div class="autores-lista">${autores.filter((a) => a.ep === ep).sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
-      `<a href="#leer?a=${encod(a.ko)}">${esc(nombreAutor(a))} <small>${estado.idioma === "ko" ? "" : esc(a.ko) + " · "}${vida(a)} · ${porAutor.get(a.ko) || 0}</small></a>`).join("")}</div>`).join("")}`;
-}
-function tarjeta(o) {
-  return `<a class="tarjeta" href="#leer/${encod(o.id)}"><div class="ko" lang="ko">${esc(o.t)}</div><div>${esc(tituloObra(o))}</div>
-    <div class="meta">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · <span class="chip"><i style="background:${colorGenero(o.g)}"></i>${esc(generoT(o.g))}</span></div></a>`;
-}
-
-// ---------- Literatura clásica ----------
-async function clasica(_, params) {
-  const formas = await datos("formas_clasicas.json"), periodos = (await datos("periodos.json")).filter((p) => p.clasico);
-  const { obras, autores } = estado.cat;
-  const fP = params.get("p") || "", fF = params.get("f") || "", fA = params.get("a") || "";
-  const clasicas = obras.filter((o) => o.ep === "clasico");
-  const lista = clasicas.filter((o) => (!fP || o.p === fP) && (!fF || o.sg === fF) && (!fA || o.a === fA));
-  const ir = (cambio) => { const q = new URLSearchParams({ p: fP, f: fF, a: fA, ...cambio }); [...q.keys()].forEach((k) => { if (!q.get(k)) q.delete(k); }); location.hash = "clasica" + (q.toString() ? "?" + q : ""); };
-  const nombreP = (p) => estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es;
-  const nombreF = (k) => { const f = formas[k]; return f ? (estado.idioma === "ko" ? f.ko : `${estado.idioma === "en" ? f.en : f.es}`) : k; };
-  const contar = (fn) => clasicas.filter(fn).length;
-  const autoresCl = autores.filter((a) => a.ep === "clasico");
-  const porAutor = d3.groups(lista, (o) => o.a).sort((a, b) => b[1].length - a[1].length);
-  vista().innerHTML = `<h1>${esc(t("cl_t"))}</h1><p class="intro">${esc(t("cl_p"))}</p>
-    <div class="cifras"><div class="cifra"><b>${nf(clasicas.length)}</b><span>${esc(t("obras"))}</span></div>
-      <div class="cifra"><b>${nf(autoresCl.length - 1)}</b><span>${esc(t("autores"))}</span></div>
-      <div class="cifra"><b>${nf(contar((o) => o.a === "작자 미상"))}</b><span>${esc(t("anonimas"))}</span></div>
-      <div class="cifra"><b>${nf(contar((o) => !o.y))}</b><span>${esc(t("sin_fecha"))}</span></div></div>
-    <h2>${esc(t("periodos"))}</h2>
-    <div class="tarjetas">${periodos.map((p) => `<a class="tarjeta" href="javascript:void 0" data-p="${p.id}" ${p.id === fP ? 'style="border-color:var(--sello)"' : ""}>
-      <div class="ko">${esc(nombreP(p))}</div><div class="meta">${p.desde}–${p.hasta} · ${nf(contar((o) => o.p === p.id))} ${esc(t("obra_n"))}</div>
-      <div class="meta" style="margin-top:.4rem">${esc(campo(p, "nota"))}</div></a>`).join("")}</div>
-    <h2 style="margin-top:1.5rem">${esc(t("formas"))}</h2>
-    <div class="tarjetas">${Object.entries(formas).sort((a, b) => a[1].orden - b[1].orden).map(([k, f]) => `<a class="tarjeta" href="javascript:void 0" data-f="${k}" ${k === fF ? 'style="border-color:var(--sello)"' : ""}>
-      <div class="ko"><span lang="ko">${esc(f.ko)}</span>${estado.idioma === "ko" ? "" : " · " + esc(nombreF(k))}</div><div class="meta">${nf(contar((o) => o.sg === k))} ${esc(t("obra_n"))}</div>
-      <div class="meta" style="margin-top:.4rem">${esc(campo(f, "nota"))}</div></a>`).join("")}</div>
-    <p class="nota-ed" style="margin-top:.6rem">${esc(t("nota_ed"))}</p>
-    <h2 style="margin-top:1.5rem">${esc(t("obras").replace(/^./, (c) => c.toUpperCase()))} (${nf(lista.length)})</h2>
-    <div class="fila-filtros">
-      <select id="c-p"><option value="">${esc(t("periodo"))}: ${esc(t("todos"))}</option>${periodos.map((p) => `<option value="${p.id}" ${p.id === fP ? "selected" : ""}>${esc(nombreP(p))}</option>`).join("")}</select>
-      <select id="c-f"><option value="">${esc(t("forma"))}: ${esc(t("todas"))}</option>${Object.keys(formas).map((k) => `<option value="${k}" ${k === fF ? "selected" : ""}>${esc(nombreF(k))}</option>`).join("")}</select>
-      <select id="c-a"><option value="">${esc(t("autor_elegir"))}: ${esc(t("todos_autores"))}</option>${autoresCl.sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === fA ? "selected" : ""}>${esc(nombreAutor(a))} (${a.obras.length})</option>`).join("")}</select>
-      <input id="c-q" placeholder="${esc(t("buscar_obra"))}" lang="ko">
-      ${fP || fF || fA ? `<button class="boton" id="c-x">${esc(t("limpiar"))}</button>` : ""}</div>
-    <div id="c-lista"></div>`;
-  vista().querySelectorAll("[data-p]").forEach((el) => el.onclick = () => ir({ p: el.dataset.p === fP ? "" : el.dataset.p }));
-  vista().querySelectorAll("[data-f]").forEach((el) => el.onclick = () => ir({ f: el.dataset.f === fF ? "" : el.dataset.f }));
-  $("#c-p").onchange = (e) => ir({ p: e.target.value }); $("#c-f").onchange = (e) => ir({ f: e.target.value }); $("#c-a").onchange = (e) => ir({ a: e.target.value });
-  if ($("#c-x")) $("#c-x").onclick = () => { location.hash = "clasica"; };
-  const fecha = (o) => o.y ? String(o.y) : o.pa && o.p ? `≈ ${esc(nombreP(periodos.find((p) => p.id === o.p) || {}))}` : esc(t("sin_fecha"));
-  const pintar = () => {
-    const q = $("#c-q").value.trim();
-    $("#c-lista").innerHTML = porAutor.map(([ko, os]) => {
-      const f = os.filter((o) => !q || o.t.includes(q)).sort((a, b) => (a.y || 9999) - (b.y || 9999) || d3.ascending(a.t, b.t));
-      if (!f.length) return "";
-      const a = estado.cat.autor[ko];
-      return `<h3><a href="#leer?a=${encod(ko)}">${esc(nombreAutor(a))}</a> <small lang="ko">${ko === "작자 미상" ? esc(ko) : `${esc(ko)} ${a.hanja ? esc(a.hanja) : ""} · ${vida(a)}`}</small></h3>
-        <ul class="lista-obras">${f.slice(0, 200).map((o) => `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)}
-          <small>· ${esc(nombreF(o.sg))} · <span title="${o.pa ? esc(t("aprox")) : ""}">${fecha(o)}</span>${o.hm ? " · 漢文" : ""}</small></li>`).join("")}</ul>`;
-    }).join("");
-  };
-  $("#c-q").oninput = pintar; pintar();
-}
-
-// ---------- Mapa ----------
-let mundo;
-const MUNDO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
-async function mapa() {
-  vista().innerHTML = `<h2>${esc(t("mapa_t"))}</h2><p class="intro">${esc(t("mapa_p"))}</p>
-    <div class="lienzo"><div class="figura" id="fig-mapa">
-      <div class="controles"><button data-z="todo">${esc(t("zoom_todo"))}</button><button data-z="seul">${esc(t("zoom_seul"))}</button><button data-z="pyong">${esc(t("zoom_pyong"))}</button></div>
-    </div><aside class="detalle" id="det-mapa"><p class="vacio">${esc(t("mapa_p"))}</p></aside></div>
-    <div class="leyenda"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--lugar)"/></svg>${esc(t("lugar"))}</span>
-      <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="var(--nac)"/></svg>${esc(t("nacimiento"))}</span></div>`;
-  mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
-  const lugares = await datos("lugares.json"), { autores } = estado.cat;
-  const W = 900, H = 720;
-  const proy = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], { type: "MultiPoint", coordinates: [[115.5, 30.5], [141.5, 46.5]] });
-  const svg = d3.select("#fig-mapa").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("mapa_t"));
-  svg.append("rect").attr("width", W).attr("height", H).attr("fill", "var(--mar)");
-  const g = svg.append("g");
-  if (mundo) g.append("path").attr("class", "tierra").attr("d", d3.geoPath(proy)(topojson.feature(mundo, mundo.objects.countries)));
-  const total = (l) => d3.sum(Object.values(l.menciones));
-  const r = d3.scaleSqrt().domain([1, d3.max(lugares, total)]).range([3, 18]);
-  const nodosL = g.append("g").selectAll("circle").data([...lugares].sort((a, b) => total(b) - total(a))).join("circle")
-    .attr("class", "marca-dato").attr("fill", "var(--lugar)").attr("fill-opacity", .85)
-    .attr("cx", (d) => proy([d.lon, d.lat])[0]).attr("cy", (d) => proy([d.lon, d.lat])[1])
-    .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.ko)}</b> ${esc(estado.idioma === "en" ? d.en : d.es)}<br>${nf(total(d))} ${esc(t("menciones"))} · ${Object.keys(d.menciones).length} ${esc(t("obra_n"))}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleLugar(d));
-  const porLugar = d3.group(autores.filter((a) => a.coord), (a) => a.coord.join());
-  const nodosA = g.append("g").selectAll("rect").data([...porLugar.values()]).join("rect").attr("class", "marca-dato").attr("fill", "var(--nac)")
-    .on("mousemove", (ev, d) => tooltip(`<b>${esc(t("nacimiento"))}</b><br>${d.map((a) => esc(nombreAutor(a))).join(", ")}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleNacimiento(d));
-  const etiquetas = g.append("g").selectAll("text").data([...lugares].sort((a, b) => total(b) - total(a))).join("text").attr("class", "etiqueta")
-    .text((d) => estado.idioma === "ko" ? d.ko : (estado.idioma === "en" ? d.en : d.es));
-  const fe = escalaTexto(W, "#fig-mapa");
-  function dibujar(k) {
-    nodosL.attr("r", (d) => r(total(d)) / Math.sqrt(k)).attr("stroke-width", 2 / k);
-    nodosA.each(function (d) {
-      const [x, y] = proy([d[0].coord[1], d[0].coord[0]]), s = 9 / Math.sqrt(k);
-      d3.select(this).attr("x", x - s / 2).attr("y", y - s / 2).attr("width", s).attr("height", s).attr("stroke-width", 2 / k);
-    });
-    const puestas = [];
-    etiquetas.style("font-size", 11 * fe / k + "px").style("stroke-width", 3 * fe / k + "px").attr("display", null).each(function (d) {
-      const [x, y] = proy([d.lon, d.lat]), dx = (r(total(d)) / Math.sqrt(k)) + 3 / k;
-      const caja = [x + dx, y - 6 * fe / k, x + dx + this.getComputedTextLength(), y + 6 * fe / k];
-      const ch = chocan(caja, puestas);
-      d3.select(this).attr("x", x + dx).attr("y", y + 4 / k).attr("display", ch ? "none" : null);
-      if (!ch) puestas.push(caja);
-    });
-  }
-  const zoom = d3.zoom().scaleExtent([1, 60]).on("zoom", (ev) => { g.attr("transform", ev.transform); dibujar(ev.transform.k); });
-  svg.call(zoom);
-  dibujar(1);
-  if (fe > 1.4) { const [x0, y0] = proy([127.4, 37.6]); svg.call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(2.6).translate(-x0, -y0)); }
-  const ir = (lon, lat, k) => { const [x, y] = proy([lon, lat]); svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-x, -y)); };
-  document.querySelectorAll("#fig-mapa [data-z]").forEach((b) => b.onclick = () => {
-    if (b.dataset.z === "seul") ir(126.98, 37.565, 22); else if (b.dataset.z === "pyong") ir(125.755, 39.03, 30); else svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity);
-  });
-}
-function detalleLugar(l) {
-  const { porId } = estado.cat;
-  const filas = Object.entries(l.menciones).sort((a, b) => b[1] - a[1]);
-  const porAutor = d3.rollups(filas, (v) => d3.sum(v, (x) => x[1]), ([id]) => porId[id].a).sort((a, b) => b[1] - a[1]);
-  $("#det-mapa").innerHTML = `<h3><span lang="ko">${esc(l.ko)}</span> · ${esc(estado.idioma === "en" ? l.en : l.es)}</h3>
-    <div class="meta">${esc(l.tipo)} ${l.wikidata ? `· <a href="https://www.wikidata.org/wiki/${l.wikidata}" target="_blank" rel="noopener">Wikidata</a>` : ""}</div>
-    <p>${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
-    <h4>${esc(t("en_obras"))} (${filas.length})</h4><ul class="lista-obras">${filas.slice(0, 60).map(([id, n]) => {
-      const o = porId[id]; return `<li>${enlaceObra(o, "?q=" + encod(l.ko))} · ${esc(nombreKo(o.a))} · ${n}×</li>`; }).join("")}</ul>`;
-}
-function detalleNacimiento(grupo) {
-  const { obras } = estado.cat;
-  $("#det-mapa").innerHTML = grupo.map((a) => `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3>
-    <div class="meta">${esc(t("nacio_aqui"))}: ${esc(a.nac_lugar || "")} · ${vida(a)} · ${esc(a.nac_fuente || "")}</div>
-    <p>${esc(campo(a, "nota") || a.desc_ko)}</p><p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`).join("");
-}
-
-// ---------- Línea de tiempo ----------
-async function tiempo(_, params) {
-  const clasico = params.get("m") === "clasico";
-  vista().innerHTML = `<h2>${esc(t("tiempo_t"))}</h2><p class="intro">${esc(t("tiempo_p"))} ${esc(t("con_anio_nota"))}</p>
-    <div class="segmento fila-filtros"><button data-m="moderno" aria-pressed="${!clasico}">${esc(t("modernos"))}</button><button data-m="clasico" aria-pressed="${clasico}">${esc(t("clasicos"))}</button></div>
-    <div class="lienzo"><div><div class="figura ancha" id="fig-tiempo"></div>${leyendaGeneros()}</div><aside class="detalle" id="det-tiempo"><p class="vacio">${esc(t(clasico ? "por_decada" : "obras_anio"))}</p></aside></div>`;
-  document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { location.hash = "tiempo?m=" + b.dataset.m; });
-  const periodos = (await datos("periodos.json")).filter((p) => !!p.clasico === clasico), { obras, autores } = estado.cat;
-  const D0 = clasico ? 600 : 1876, D1 = clasico ? 1900 : 1963, paso = clasico ? 10 : 1;
-  const bin = (y) => D0 + Math.floor((y - D0) / paso) * paso;
-  const fechadas = obras.filter((o) => o.y && o.y >= D0 && o.y < D1);
-  // Los autores sin fechas también entran: sus obras sin año van a la columna de la derecha.
-  const vivos = autores.filter((a) => a.ep === (clasico ? "clasico" : "moderno"));
-  const W = 1000, M = { l: 130, r: 90, t: 44 }, altoH = 200, fila = 15, H = M.t + altoH + 30 + vivos.length * fila + 30;
-  const xS = W - 45;
-  const x = d3.scaleLinear().domain([D0, D1]).range([M.l, W - M.r]);
-  const svg = d3.select("#fig-tiempo").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("tiempo_t"));
-  periodos.forEach((p, i) => {
-    const x0 = x(Math.max(p.desde, D0)), x1 = x(Math.min(p.hasta, D1));
-    svg.append("rect").attr("class", "banda").attr("x", x0).attr("y", M.t - 18).attr("width", x1 - x0).attr("height", H - M.t).attr("opacity", i % 2 ? .45 : .9);
-    svg.append("text").attr("class", "banda-t").attr("x", x0 + 4).attr("y", M.t - 5 + (i % 2) * 14).text(estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es).append("title").text(campo(p, "nota"));
-  });
-  const tabla = d3.range(D0, D1, paso).map((y) => { const f = { y }; GENEROS.forEach((g) => f[g] = 0); return f; });
-  fechadas.forEach((o) => { const f = tabla[(bin(o.y) - D0) / paso]; if (f) f[o.g]++; });
-  const pila = d3.stack().keys(GENEROS)(tabla);
-  const base = M.t + altoH;
-  const y = d3.scaleLinear().domain([0, d3.max(tabla, (f) => d3.sum(GENEROS, (g) => f[g])) || 1]).nice().range([base, M.t + 10]);
-  const bw = x(D0 + paso) - x(D0) - 1.5;
-  svg.append("g").selectAll("g").data(pila).join("g").attr("fill", (s) => colorGenero(s.key)).selectAll("rect").data((s) => s.map((d) => ({ ...d, g: s.key }))).join("rect")
-    .attr("x", (d) => x(d.data.y)).attr("width", bw).attr("y", (d) => y(d[1])).attr("height", (d) => Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? 1 : 0)))
-    .style("cursor", "pointer")
-    .on("mousemove", (ev, d) => tooltip(`<b>${d.data.y}${paso > 1 ? "–" + (d.data.y + paso - 1) : ""}</b><br>${GENEROS.filter((g) => d.data[g]).map((g) => `${esc(generoT(g))}: ${d.data[g]}`).join("<br>")}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleAnio(d.data.y, paso, fechadas));
-  svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r))).call((g) => g.select(".domain").remove()).call((g) => g.selectAll("line").attr("stroke-opacity", .3));
-  svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(16));
-  const sinAnio = (a) => a.obras.map((i) => obras[i]).filter((o) => !o.y);
-  const rS = d3.scaleSqrt().domain([0, d3.max(vivos, (a) => sinAnio(a).length) || 1]).range([0, 7]);
-  svg.append("text").attr("class", "banda-t").attr("x", xS).attr("y", base + 16).attr("text-anchor", "middle").text(t("sin_anio_col"));
-  svg.append("line").attr("x1", xS - 38).attr("x2", xS - 38).attr("y1", base + 4).attr("y2", H - 30).attr("stroke", "var(--linea)");
-  vivos.forEach((a, i) => {
-    const yy = base + 30 + i * fila;
-    svg.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", M.l - 6).attr("y", yy + 3.5).attr("text-anchor", "end").text(nombreAutor(a));
-    const sa = sinAnio(a);
-    if (sa.length) {
-      const gS = svg.append("g").style("cursor", "pointer").on("click", () => detalleSinAnio(a, sa))
-        .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b><br>${sa.length} ${esc(t("sin_anio_p"))}`, ev)).on("mouseleave", () => tooltip(null));
-      gS.append("circle").attr("cx", xS - 14).attr("cy", yy).attr("r", Math.max(2.5, rS(sa.length))).attr("fill", "var(--tinta-3)");
-      gS.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", xS - 2).attr("y", yy + 3.5).text(sa.length);
-    }
-    if (!a.nac && !a.muerte) return;
-    const ini = a.nac ?? a.muerte - 1, fin = a.muerte ?? Math.min(a.nac + 60, D1);
-    svg.append("line").attr("class", "vida").attr("x1", x(Math.max(ini, D0))).attr("x2", x(Math.min(fin, D1))).attr("y1", yy).attr("y2", yy)
-      .attr("stroke-dasharray", a.muerte == null || a.nac == null ? "3 3" : null).style("cursor", "pointer").on("click", () => { location.hash = "leer?a=" + encod(a.ko); })
-      .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b> ${vida(a)}<br>${a.obras.length} ${esc(t("obra_n"))}`, ev)).on("mouseleave", () => tooltip(null));
-    const conAnio = a.obras.map((i) => obras[i]).filter((o) => o.y && o.y >= D0 && o.y < D1);
-    svg.append("g").selectAll("circle").data(conAnio).join("circle").attr("cx", (o) => x(o.y)).attr("cy", yy).attr("r", 2.6).attr("fill", (o) => colorGenero(o.g));
-  });
-  const el = $("#fig-tiempo"); el.scrollLeft = clasico ? 0 : el.scrollWidth;
-}
-function detalleSinAnio(a, lista) {
-  $("#det-tiempo").innerHTML = `<h3>${esc(nombreAutor(a))}</h3><p>${lista.length} ${esc(t("sin_anio_p"))}</p><ul class="lista-obras">${lista.map((o) =>
-    `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)}${o.pa ? ` <small>≈</small>` : ""}</li>`).join("")}</ul>`;
-}
-function detalleAnio(y, paso, fechadas) {
-  const lista = fechadas.filter((o) => o.y >= y && o.y < y + paso);
-  $("#det-tiempo").innerHTML = `<h3>${y}${paso > 1 ? "–" + (y + paso - 1) : ""}</h3><p>${lista.length} ${esc(t("obra_n"))}</p><ul class="lista-obras">${lista.map((o) =>
-    `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)} · ${esc(nombreKo(o.a))}</li>`).join("")}</ul>`;
-}
-
-// ---------- Red ----------
-async function red() {
-  vista().innerHTML = `<h2>${esc(t("red_t"))}</h2><p class="intro">${esc(t("red_p"))}</p>
-    <div class="lienzo"><div class="figura ancha" id="fig-red"></div><aside class="detalle" id="det-red"><p class="vacio">${esc(t("red_p"))}</p></aside></div>`;
-  const r = await datos("red.json");
-  const nodos = r.nodos.map((n) => ({ ...n })), aristas = r.aristas.map((a) => ({ source: a.a, target: a.b }));
-  const W = 1000, H = 760;
-  const svg = d3.select("#fig-red").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("red_t"));
-  const sim = d3.forceSimulation(nodos).force("link", d3.forceLink(aristas).id((d) => d.id).distance(70))
-    .force("charge", d3.forceManyBody().strength(-300)).force("center", d3.forceCenter(W / 2, H / 2))
-    .force("collide", d3.forceCollide(30)).force("x", d3.forceX(W / 2).strength(.06)).force("y", d3.forceY(H / 2).strength(.09)).stop();
-  for (let i = 0; i < 500; i++) sim.tick();
-  nodos.forEach((n) => { n.x = Math.max(80, Math.min(W - 80, n.x)); n.y = Math.max(20, Math.min(H - 30, n.y)); });
-  svg.append("g").selectAll("line").data(aristas).join("line").attr("class", "arista")
-    .attr("x1", (d) => d.source.x).attr("y1", (d) => d.source.y).attr("x2", (d) => d.target.x).attr("y2", (d) => d.target.y);
-  const color = (n) => n.tipo === "autor" ? "var(--tinta)" : n.tipo === "escuela" ? "var(--acento)" : "var(--sello)";
-  const forma = (n) => n.tipo === "autor" ? d3.symbolCircle : n.tipo === "escuela" ? d3.symbolDiamond : d3.symbolSquare;
-  const nodo = svg.append("g").selectAll("g").data(nodos).join("g").attr("transform", (d) => `translate(${d.x},${d.y})`).style("cursor", "pointer")
-    .on("click", (ev, d) => detalleRed(d, r));
-  nodo.append("path").attr("class", "marca-dato").attr("d", (d) => d3.symbol(forma(d), d.tipo === "autor" ? 180 : 220)()).attr("fill", color);
-  nodo.append("text").attr("class", "etiqueta").attr("y", 20).attr("text-anchor", "middle").style("font-size", (d) => d.tipo === "autor" ? "10px" : "11px")
-    .text((d) => estado.idioma === "ko" ? d.ko : estado.idioma === "en" && d.tipo !== "autor" ? d.en : d.es);
-  $("#fig-red").insertAdjacentHTML("beforeend", `<div class="leyenda" style="padding:0 .8rem .6rem">
-    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--tinta)"/></svg>${esc(t("autores"))}</span>
-    <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" fill="var(--sello)"/></svg>${esc(t("red_grupos"))}</span>
-    <span><svg width="14" height="14"><path d="M7 0L14 7L7 14L0 7Z" fill="var(--acento)"/></svg>${esc(t("red_escuelas"))}</span></div>`);
-}
-function detalleRed(n, r) {
-  const vecinos = r.aristas.filter((a) => a.a === n.id || a.b === n.id).map((a) => (a.a === n.id ? a.b : a.a));
-  const nombre = (id) => { const x = r.nodos.find((z) => z.id === id); return estado.idioma === "ko" ? x.ko : estado.idioma === "en" ? x.en : x.es; };
-  if (n.tipo === "autor") {
-    const a = estado.cat.autor[n.id];
-    $("#det-red").innerHTML = `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3><div class="meta">${vida(a)}</div>
-      <p>${esc(campo(a, "nota") || a.desc_ko)}</p><p>${vecinos.map((v) => esc(nombre(v))).join(" · ")}</p>
-      <p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`;
-  } else {
-    $("#det-red").innerHTML = `<div class="nota-ed">${esc(t("nota_ed"))}</div><h3>${esc(nombre(n.id))} <small lang="ko">${esc(n.ko)}</small></h3>
-      ${n.anio ? `<div class="meta">${n.anio}</div>` : ""}<p>${esc(campo(n, "nota"))}</p><p>${vecinos.map((v) => esc(nombre(v))).join(" · ")}</p>`;
-  }
-}
-
-// ---------- Estilo ----------
-async function estilo(_, params) {
-  const modo = params.get("m") || "autores", autorSel = params.get("a") || "";
-  const { obras, autores } = estado.cat;
-  vista().innerHTML = `<h2>${esc(t("estilo_t"))}</h2><p class="intro">${esc(t("estilo_p"))}</p>
-    <div class="segmento fila-filtros"><button data-m="autores" aria-pressed="${modo === "autores"}">${esc(t("modo_autores"))}</button><button data-m="obras" aria-pressed="${modo === "obras"}">${esc(t("modo_obras"))}</button>
-    ${modo === "obras" ? `<select id="f-autor"><option value="">${esc(t("todos_autores"))}</option>${autores.map((a) => `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>` : ""}</div>
-    <p class="intro">${esc(t(modo === "autores" ? "estilo_autores_p" : "estilo_obras_p"))}</p>
-    <div class="lienzo"><div><div class="figura" id="fig-estilo"></div>${modo === "obras" ? leyendaGeneros() : ""}</div><aside class="detalle" id="det-estilo"><p class="vacio">${esc(t("estilo_p"))}</p></aside></div>
-    <h3>${esc(t("tabla"))}</h3><div class="tabla-env" id="tabla-estilo"></div>`;
-  document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { location.hash = `estilo?m=${b.dataset.m}`; });
-  if ($("#f-autor")) $("#f-autor").onchange = (e) => { location.hash = `estilo?m=obras&a=${encod(e.target.value)}`; };
-  const W = 900, H = 600, M = 40;
-  const svg = d3.select("#fig-estilo").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("estilo_t"));
-  const fe = escalaTexto(W, "#fig-estilo");
-  let puntos;
-  if (modo === "autores") {
-    const ea = await datos("estilo_autores.json");
-    puntos = Object.entries(ea).map(([ko, v]) => ({ ko, e: v.e, palabras: v.palabras }));
-  } else puntos = obras.filter((o) => o.e);
-  const x = d3.scaleLinear().domain(d3.extent(puntos, (p) => p.e[0])).nice().range([M, W - M]);
-  const y = d3.scaleLinear().domain(d3.extent(puntos, (p) => p.e[1])).nice().range([H - M, M]);
-  svg.append("g").attr("class", "rejilla").selectAll("line").data(x.ticks(8)).join("line").attr("x1", x).attr("x2", x).attr("y1", M).attr("y2", H - M);
-  svg.append("text").attr("class", "banda-t").attr("x", W - M).attr("y", H - 8).attr("text-anchor", "end").text(t("eje_x"));
-  svg.append("text").attr("class", "banda-t").attr("x", M).attr("y", M - 12).text(t("eje_y"));
-  const puestas = [];
-  if (modo === "autores") {
-    const r = d3.scaleSqrt().domain([0, d3.max(puntos, (p) => p.palabras)]).range([3, 14]);
-    svg.append("g").selectAll("circle").data(puntos).join("circle").attr("class", "marca-dato").attr("fill", "var(--acento)").attr("fill-opacity", .8)
-      .attr("cx", (p) => x(p.e[0])).attr("cy", (p) => y(p.e[1])).attr("r", (p) => r(p.palabras))
-      .on("mousemove", (ev, p) => tooltip(`<b>${esc(nombreKo(p.ko))}</b><br>${nf(p.palabras)} ${esc(t("palabras"))}`, ev)).on("mouseleave", () => tooltip(null))
-      .on("click", (ev, p) => { location.hash = `estilo?m=obras&a=${encod(p.ko)}`; });
-    svg.append("g").selectAll("text").data([...puntos].sort((a, b) => b.palabras - a.palabras)).join("text").attr("class", "etiqueta").style("font-size", 11 * fe + "px")
-      .text((p) => nombreKo(p.ko)).attr("x", (p) => x(p.e[0]) + r(p.palabras) + 3).attr("y", (p) => y(p.e[1]) + 4)
-      .each(function () { const b = this.getBBox(), c = [b.x, b.y, b.x + b.width, b.y + b.height]; if (chocan(c, puestas)) d3.select(this).attr("display", "none"); else puestas.push(c); });
-    tablaEstilo(obras.filter((o) => o.s.palabras >= 400));
-  } else {
-    const sel = (o) => !autorSel || o.a === autorSel;
-    const pts = svg.append("g").selectAll("path").data([...puntos].sort((a, b) => sel(a) - sel(b))).join("path").attr("class", "marca-dato")
-      .attr("transform", (o) => `translate(${x(o.e[0])},${y(o.e[1])})`).attr("d", (o) => d3.symbol(simboloGenero(o.g), sel(o) && autorSel ? 120 : 60)())
-      .attr("fill", (o) => colorGenero(o.g)).attr("fill-opacity", (o) => sel(o) ? .9 : .12).attr("stroke-width", (o) => sel(o) ? 1.5 : 0)
-      .on("mousemove", (ev, o) => tooltip(`<b lang="ko">${esc(o.t)}</b> ${esc(tituloObra(o))}<br>${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""}`, ev))
-      .on("mouseleave", () => tooltip(null)).on("click", function (ev, o) { pts.classed("activa", false); d3.select(this).classed("activa", true); detalleEstilo(o); });
-    if (autorSel) svg.append("g").selectAll("text").data(puntos.filter(sel)).join("text").attr("class", "etiqueta").attr("lang", "ko").style("font-size", 10 * fe + "px")
-      .text((o) => o.t).attr("x", (o) => x(o.e[0]) + 7).attr("y", (o) => y(o.e[1]) + 4)
-      .each(function () { const b = this.getBBox(), c = [b.x, b.y, b.x + b.width, b.y + b.height]; if (chocan(c, puestas)) d3.select(this).attr("display", "none"); else puestas.push(c); });
-    tablaEstilo(puntos.filter(sel));
-  }
-}
-function detalleEstilo(o) {
-  const s = o.s;
-  $("#det-estilo").innerHTML = `<h3 lang="ko">${esc(o.t)}</h3><div>${esc(tituloObra(o))}</div>
-    <div class="meta">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · ${esc(generoT(o.g))}</div>
-    <table><tr><td>${esc(t("col_pal"))}</td><td class="num">${nf(s.palabras)}</td></tr><tr><td>${esc(t("col_pxf"))}</td><td class="num">${s.ppf}</td></tr>
-    <tr><td>${esc(t("col_div"))}</td><td class="num">${s.div}</td></tr><tr><td>${esc(t("col_hanja"))}</td><td class="num">${s.hanja}</td></tr>
-    <tr><td>${esc(t("col_dial"))}</td><td class="num">${s.dial}</td></tr></table>
-    <h4>${esc(t("distintivas"))}</h4><p lang="ko">${o.d.map((w) => `<a href="#buscar?q=${encod(w)}">${esc(w)}</a>`).join(" · ")}</p>
-    <a class="boton" href="#leer/${encod(o.id)}">${esc(t("nav_leer"))}</a>`;
-}
-function tablaEstilo(lista) {
-  const cols = [["t", "col_obra"], ["palabras", "col_pal"], ["ppf", "col_pxf"], ["div", "col_div"], ["hanja", "col_hanja"], ["dial", "col_dial"]];
-  let orden = "palabras", asc = false;
-  const pintar = () => {
-    const filas = [...lista].sort((a, b) => { const va = orden === "t" ? a.t : a.s[orden], vb = orden === "t" ? b.t : b.s[orden]; return (asc ? 1 : -1) * d3.ascending(va, vb); }).slice(0, 150);
-    $("#tabla-estilo").innerHTML = `<p class="cargando">${esc(t("mostrando"))} ${filas.length} ${esc(t("de"))} ${nf(lista.length)}</p><table><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${k === "t" ? "" : "num"}">${esc(t(l))}${k === orden ? (asc ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead>
-      <tbody>${filas.map((o) => `<tr><td>${enlaceObra(o)} <small>${esc(nombreKo(o.a))}</small></td>${cols.slice(1).map(([k]) => `<td class="num">${k === "palabras" ? nf(o.s[k]) : o.s[k]}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    document.querySelectorAll("#tabla-estilo th").forEach((th) => th.onclick = () => { if (orden === th.dataset.k) asc = !asc; else { orden = th.dataset.k; asc = orden === "t"; } pintar(); });
-  };
-  pintar();
-}
 
 // ---------- Traducciones al español ----------
 const PAISES = {
@@ -495,20 +712,17 @@ const PAISES = {
 async function traducciones() {
   const d = await datos("traducciones_es.json");
   if (d.pendiente || !d.registros?.length) {
-    vista().innerHTML = `<h2>${esc(t("trad_t"))}</h2><p class="intro">${esc(t("trad_p"))}</p>
-      <p class="aviso">${esc(t("trad_pend"))}</p><pre class="aviso">python -m atlas.traducciones_lti\npython -m atlas.construir</pre>`;
+    vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}<div class="panel entra"><h3>${esc(t("trad_pend_t"))}</h3><p class="intro">${esc(t("trad_pend"))}</p><pre class="aviso" style="font-family:var(--mono)">python -m atlas.traducciones_lti\npython -m atlas.construir</pre></div>`;
     return;
   }
   const regs = d.registros;
-  vista().innerHTML = `<h2>${esc(t("trad_t"))}</h2><p class="intro">${esc(t("trad_p"))}</p>
-    <div class="cifras"><div class="cifra"><b>${nf(regs.length)}</b><span>${esc(t("titulos"))}</span></div>
-      <div class="cifra"><b>${nf(new Set(regs.map((r) => r.publisher).filter(Boolean)).size)}</b><span>${esc(t("editoriales"))}</span></div>
-      <div class="cifra"><b>${nf(new Set(regs.flatMap((r) => String(r.translator || "").split(/[,;\/]| y | and /).map((s) => s.trim())).filter(Boolean)).size)}</b><span>${esc(t("traductores"))}</span></div></div>
-    <div class="columnas"><section><h3>${esc(t("por_pais"))}</h3><div class="figura" id="fig-paises"></div></section>
-      <section><h3>${esc(t("por_anio"))}</h3><div class="figura" id="fig-anios"></div></section></div>
-    <h3>${esc(t("editoriales"))}</h3><div class="figura" id="fig-edit"></div>
-    <h3>${esc(t("titulos"))}</h3><div class="buscador"><input id="filtro" placeholder="${esc(t("filtrar"))}"></div><div class="tabla-env" id="tabla-trad"></div>
-    <p class="pie">${esc(d.fuente || "")} · ${esc(d.licencia || "")} · ${esc(d.descargado || "")}</p>`;
+  vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}
+    <div class="kpis">${kpi(regs.length, t("titulos"), "var(--coral)")}${kpi(new Set(regs.map((r) => r.publisher).filter(Boolean)).size, t("editoriales"), "var(--oro)")}${kpi(new Set(regs.flatMap((r) => String(r.translator || "").split(/[,;\/]| y | and /).map((s) => s.trim())).filter(Boolean)).size, t("traductores"), "var(--lapis)")}</div>
+    <div class="rejilla"><section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("por_pais"))}</h3></div><div class="figura" id="fig-paises"></div></section>
+      <section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("por_anio"))}</h3></div><div class="figura" id="fig-anios"></div></section>
+      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("editoriales"))}</h3></div><div class="figura" id="fig-edit"></div></section>
+      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("titulos"))}</h3><input id="filtro" type="search" placeholder="${esc(t("filtrar"))}"></div><div class="tabla-env" id="tabla-trad"></div>
+      <p class="cargando">${esc(d.fuente || "")} · ${esc(d.licencia || "")} · ${esc(d.descargado || "")}</p></section></div>`;
   mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
   graficoPaises(regs); graficoAnios(regs); graficoEditoriales(regs);
   const pintar = () => {
@@ -557,6 +771,7 @@ function graficoPaises(regs) {
   svg.selectAll("text").data(pts).join("text").attr("class", "etiqueta").attr("x", (d) => proy([d.info[2], d.info[1]])[0] + r(d.v.editoriales) + 3).attr("y", (d) => proy([d.info[2], d.info[1]])[1] + 4).text((d) => d.info[0]);
 }
 
+
 // ---------- Lector ----------
 async function leer(id, params) {
   const { obras, autores, porId } = estado.cat;
@@ -565,7 +780,7 @@ async function leer(id, params) {
   const genero = estado.filtroGenero || "";
   const lista = obras.filter((o) => (!autorSel || o.a === autorSel) && (!genero || o.g === genero));
   const grupos = d3.groups(lista, (o) => o.c || "");
-  vista().innerHTML = `<div class="lector"><nav class="indice" aria-label="${esc(t("elegir"))}">
+  vista().innerHTML = `<div class="lector"><nav class="indice panel" aria-label="${esc(t("elegir"))}">
       <select id="f-autor" aria-label="${esc(t("autor_elegir"))}"><option value="">${esc(t("autor_elegir"))}: ${esc(t("todos_autores"))}</option>${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
         `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))} (${a.obras.length})</option>`).join("")}</select>
       <div class="fila-filtros" style="margin-top:.5rem"><select id="f-genero" aria-label="${esc(t("genero"))}"><option value="">${esc(t("genero"))}: ${esc(t("todos"))}</option>${GENEROS.map((g) => `<option value="${g}" ${g === genero ? "selected" : ""}>${esc(generoT(g))}</option>`).join("")}</select>
@@ -591,8 +806,9 @@ async function leer(id, params) {
   if (!meta) {
     const a = autorSel && estado.cat.autor[autorSel];
     $("#obra").innerHTML = a
-      ? `<h1>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}${a.hanja ? " " + esc(a.hanja) : ""}</small></h1><div class="sub">${vida(a)}${a.nac_lugar ? " · " + esc(a.nac_lugar) : ""}</div>
+      ? `<div class="etiqueta-vista">${esc(t("autor_elegir"))}</div><h1>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}${a.hanja ? " " + esc(a.hanja) : ""}</small></h1><div class="sub">${vida(a)}${a.nac_lugar ? " · " + esc(a.nac_lugar) : ""}</div>
          <p>${esc(campo(a, "nota") || "")}</p><p lang="ko" class="aviso">${esc(sinWiki(a.desc_ko))}</p>${leyendaGeneros([...new Set(lista.map((o) => o.g))])}
+         <div class="kpis">${kpi(lista.length, t("obras"), "var(--coral)")}${kpi(lista.filter((o) => o.y).length, t("con_anio"), "var(--oro)")}${kpi(d3.sum(lista, (o) => o.s.palabras), t("palabras"), "var(--lapis)")}</div>
          <div class="tarjetas">${lista.slice(0, 24).map(tarjeta).join("")}</div>`
       : `<h2>${esc(t("elegir"))}</h2><div class="tarjetas">${["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵", "김유정-봄봄", "정지용-향수"].map((i) => porId[i]).filter(Boolean).map(tarjeta).join("")}</div>`;
     return;
@@ -606,10 +822,10 @@ async function leer(id, params) {
   const op = { paralelo: tieneTrad && pref("paralelo", true), notas: pref("notas", true), original: false };
   const autor = estado.cat.autor[meta.a];
   const selectorPartes = meta.np > 1 ? `<div class="partes">${esc(t("parte"))}
-      <button class="boton" ${parte === 0 ? "disabled" : ""} data-p="${parte - 1}">←</button>
+      <button class="btn" ${parte === 0 ? "disabled" : ""} data-p="${parte - 1}">←</button>
       <select id="sel-parte">${(p0.partes || d3.range(meta.np).map((k) => String(k + 1))).map((nm, k) => `<option value="${k}" ${k === parte ? "selected" : ""}>${k + 1}. ${esc(nm || "")}</option>`).join("")}</select>
-      <button class="boton" ${parte >= meta.np - 1 ? "disabled" : ""} data-p="${parte + 1}">→</button> <span class="cargando">${parte + 1} / ${meta.np}</span></div>` : "";
-  $("#obra").innerHTML = `<header class="ficha"><h1 lang="ko">${esc(meta.t)}</h1>
+      <button class="btn" ${parte >= meta.np - 1 ? "disabled" : ""} data-p="${parte + 1}">→</button> <span class="cargando">${parte + 1} / ${meta.np}</span></div>` : "";
+  $("#obra").innerHTML = `<header class="ficha entra"><div class="etiqueta-vista">${esc(generoT(meta.g))}${meta.ep === "clasico" ? " · " + esc(t("ep_clasico")) : ""}</div><h1 lang="ko">${esc(meta.t)}</h1>
       <div class="sub">${tituloObra(meta) ? esc(tituloObra(meta)) + " · " : ""}<a href="#leer?a=${encod(meta.a)}">${esc(nombreAutor(autor))}</a>${meta.y ? " · " + meta.y : ""}${meta.c ? ` · <span lang="ko">${esc(meta.c)}</span>` : ""}</div>
       <div class="meta"><span>${esc(t("genero"))}: ${esc(generoT(meta.g))}</span><span>${esc(t("col_pal"))}: ${nf(meta.s.palabras)}</span>
         <span>${esc(t("fuente"))}: <a href="${esc(meta.src)}" target="_blank" rel="noopener">Wikisource</a></span><span>${esc(t("licencia"))}: ${esc(meta.lic)}</span></div></header>
@@ -617,11 +833,11 @@ async function leer(id, params) {
       ${tieneTrad ? `<label class="interruptor"><input type="checkbox" id="op-paralelo" ${op.paralelo ? "checked" : ""}>${esc(t("paralelo"))}</label>` : ""}
       ${p0.notas?.length && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-notas" ${op.notas ? "checked" : ""}>${esc(t("notas"))}</label>` : ""}
       ${p0.original && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-original">${esc(t(meta.ep === "clasico" ? "original_trad" : "original"))}</label>` : ""}
-      <button class="boton" id="abrir-chat">${esc(t("abrir_chat"))}</button></div>
+      <button class="btn" id="abrir-chat">${esc(t("abrir_chat"))}</button></div>
     ${selectorPartes}
     ${meta.hm ? `<p class="aviso">${esc(t("hanmun_aviso"))}</p>` : meta.s.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
     ${tieneTrad ? `<p class="aviso">${esc(t("trad_trabajo"))}</p>` : ""}
-    <div id="texto"></div>${selectorPartes}`;
+    <div class="hoja entra"><div id="texto"></div></div>${selectorPartes}`;
   document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { location.hash = `leer/${encod(id)}?p=${b.dataset.p}`; });
   document.querySelectorAll("#sel-parte").forEach((s) => s.onchange = (e) => { location.hash = `leer/${encod(id)}?p=${e.target.value}`; });
   const notas = parte === 0 ? (p0.notas || []) : [];
@@ -660,6 +876,7 @@ function pintarTexto(pieza, p0, meta, op, notas, lineaDestacada, busq) {
   const destino = lineaDestacada >= 0 ? lineaDestacada : primera;
   if (destino >= 0 && $("#l" + destino)) { $("#l" + destino).classList.add("resaltada"); $("#l" + destino).scrollIntoView({ block: "center" }); }
 }
+
 const ETIQUETAS = {
   es: { NNG: "sustantivo", NNP: "nombre propio", NNB: "sust. dependiente", NP: "pronombre", NR: "numeral", VV: "verbo", VA: "adjetivo", VX: "auxiliar", VCP: "cópula", VCN: "cópula negativa", MM: "determinante", MAG: "adverbio", MAJ: "conjunción", IC: "interjección", JKS: "partícula de sujeto", JKC: "partícula complemento", JKG: "partícula posesiva", JKO: "partícula de objeto", JKB: "partícula adverbial", JKV: "vocativo", JKQ: "partícula de cita", JX: "partícula auxiliar", JC: "partícula conjuntiva", EP: "terminación prefinal", EF: "terminación final", EC: "terminación conectiva", ETN: "nominalizador", ETM: "adnominal", XPN: "prefijo", XSN: "sufijo nominal", XSV: "sufijo verbal", XSA: "sufijo adjetival", XR: "raíz", SF: "puntuación", SP: "puntuación", SS: "signo", SE: "signo", SO: "signo", SW: "símbolo", SH: "hanja", SL: "letra latina", SN: "número" },
   en: { NNG: "noun", NNP: "proper noun", NNB: "bound noun", NP: "pronoun", NR: "numeral", VV: "verb", VA: "adjective", VX: "auxiliary", VCP: "copula", VCN: "negative copula", MM: "determiner", MAG: "adverb", MAJ: "conjunction", IC: "interjection", JKS: "subject particle", JKC: "complement particle", JKG: "possessive particle", JKO: "object particle", JKB: "adverbial particle", JKV: "vocative", JKQ: "quotative", JX: "auxiliary particle", JC: "conjunctive particle", EP: "pre-final ending", EF: "final ending", EC: "connective ending", ETN: "nominalizer", ETM: "adnominal ending", XPN: "prefix", XSN: "noun suffix", XSV: "verb suffix", XSA: "adjective suffix", XR: "root", SF: "punctuation", SP: "punctuation", SS: "sign", SE: "sign", SO: "sign", SW: "symbol", SH: "hanja", SL: "Latin letters", SN: "number" },
@@ -728,16 +945,17 @@ async function mostrarGlosa(el, pieza, terminos) {
 document.addEventListener("click", (ev) => { if (!ev.target.closest(".popover, .pal")) document.querySelectorAll(".popover").forEach((p) => p.remove()); });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") document.querySelectorAll(".popover").forEach((p) => p.remove()); });
 
+
 // ---------- Concordancias ----------
 const POR_PAGINA = 25;
 async function buscar(_, params) {
   const q = params.get("q") || "", modo = params.get("m") || "lema", autorSel = params.get("a") || "", pag = +(params.get("pg") || 0);
   const { obras, autores } = estado.cat;
-  vista().innerHTML = `<h2>${esc(t("buscar_t"))}</h2><p class="intro">${esc(t("buscar_p"))}</p>
+  vista().innerHTML = `${cabeza("용례 · Concordance", t("buscar_t"), t("buscar_p"))}<div class="panel entra">
     <form class="buscador" id="f-buscar" style="grid-template-columns:1fr auto auto auto"><input id="q" lang="ko" value="${esc(q)}" autocomplete="off" aria-label="${esc(t("buscar"))}">
       <select id="modo"><option value="lema" ${modo === "lema" ? "selected" : ""}>${esc(t("modo_lema"))}</option><option value="literal" ${modo === "literal" ? "selected" : ""}>${esc(t("modo_literal"))}</option></select>
       <select id="autor"><option value="">${esc(t("todos_autores"))}</option>${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>
-      <button class="boton principal">${esc(t("buscar"))}</button></form><div id="res"></div>`;
+      <button class="btn principal">${esc(t("buscar"))}</button></form><div id="res"></div></div>`;
   $("#f-buscar").onsubmit = (e) => { e.preventDefault(); location.hash = `buscar?q=${encod($("#q").value.trim())}&m=${$("#modo").value}&a=${encod($("#autor").value)}`; };
   if (!q) return;
   let hits = [], total = 0;
@@ -768,7 +986,7 @@ async function buscar(_, params) {
     const largo = i < 0 ? 0 : clv.length;
     const izq = i < 0 ? ln.slice(0, 50) : ln.slice(Math.max(0, i - 50), i), der = i < 0 ? "" : ln.slice(i + largo, i + largo + 50);
     const o = obras[h.i];
-    return `<div class="resultado" lang="ko"><div class="izq"><span>${esc(izq)}</span></div><div class="clave">${esc(i < 0 ? "" : ln.slice(i, i + largo))}</div><div class="der">${esc(der)}</div>
+    return `<div class="resultado" lang="ko" style="--i:${k}"><div class="izq"><span>${esc(izq)}</span></div><div class="clave">${esc(i < 0 ? "" : ln.slice(i, i + largo))}</div><div class="der">${esc(der)}</div>
       <div class="ref"><a href="#leer/${encod(o.id)}?p=${h.p}&l=${h.l}">${esc(o.t)}</a> · ${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""}</div></div>`;
   });
   const porAutor = d3.rollups(hits, (v) => v.length, (h) => obras[h.i].a).sort((a, b) => b[1] - a[1]);
@@ -776,51 +994,66 @@ async function buscar(_, params) {
   const base = `buscar?q=${encod(q)}&m=${modo}&a=${encod(autorSel)}`;
   $("#res").innerHTML = `<p class="resumen-res">${nf(total)} ${esc(t("resultados"))}${hits.length < total ? ` · ${esc(t("muestra"))}: ${nf(hits.length)}` : ""} · ${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
     ${filas.join("")}
-    <div class="paginador">${pag > 0 ? `<a class="boton" href="#${base}&pg=${pag - 1}">${esc(t("anterior"))}</a>` : ""}<span>${pag + 1} / ${paginas}</span>${pag < paginas - 1 ? `<a class="boton" href="#${base}&pg=${pag + 1}">${esc(t("siguiente"))}</a>` : ""}</div>`;
+    <div class="paginador">${pag > 0 ? `<a class="btn" href="#${base}&pg=${pag - 1}">${esc(t("anterior"))}</a>` : ""}<span>${pag + 1} / ${paginas}</span>${pag < paginas - 1 ? `<a class="btn" href="#${base}&pg=${pag + 1}">${esc(t("siguiente"))}</a>` : ""}</div>`;
 }
 
-// ---------- Chat (clave propia, cualquier servicio compatible con OpenAI) ----------
-const chat = { historial: [], modo: "inv", linea: null };
+
+// ---------- Chat: por defecto, el puente del Atlas en Hugging Face (modelo abierto en Groq); se puede cambiar ----------
+const PUENTE = "https://rainvare-atlas-chat.hf.space";
+const chat = { historial: [], modo: "inv", linea: null, estado: null };
 function configChat() {
-  const def = { endpoint: "http://localhost:11434/v1", modelo: "qwen2.5:7b", clave: "" };
-  try { return JSON.parse(guardado("chat_config") || "null") || def; } catch (e) { return def; }
+  const def = { endpoint: PUENTE + "/v1", modelo: "auto", clave: "" };
+  try { const c = JSON.parse(guardado("chat_config") || "null"); return c && c.endpoint ? c : def; } catch (e) { return def; }
+}
+async function comprobarPuente() {
+  if (chat.estado) return chat.estado;
+  chat.estado = fetch(PUENTE + "/", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ estado: "dormido" }));
+  return chat.estado;
 }
 function abrirChat(linea) {
   const panel = $("#chat"), oa = estado.obraActual;
   chat.linea = linea ?? null;
   const cfg = configChat();
   const lineaTxt = oa && linea != null ? oa.pieza.lineas[linea] : "";
+  const sugerencias = oa ? (chat.modo === "apr" ? ["sug_apr1", "sug_apr2", "sug_apr3"] : ["sug_inv1", "sug_inv2", "sug_inv3"]) : ["sug_gen1", "sug_gen2", "sug_gen3"];
   panel.hidden = false;
-  panel.innerHTML = `<header><h2 id="chat-titulo">${esc(t("chat_t"))}</h2><button class="icono" id="cerrar-chat" aria-label="${esc(t("cerrar"))}">×</button></header>
+  panel.innerHTML = `<header><h2 id="chat-titulo"><i class="estado-ia" id="c-dot"></i>${esc(t("chat_t"))}</h2><button class="icono" id="cerrar-chat" aria-label="${esc(t("cerrar"))}">×</button></header>
     ${oa ? `<div class="contexto" lang="ko">${esc(oa.meta.t)} · ${esc(oa.meta.a)}${lineaTxt ? `<br>«${esc(lineaTxt.slice(0, 200))}»` : ""}</div>` : ""}
-    <div class="segmento" style="padding:.6rem 1rem 0;display:flex;gap:.4rem"><button data-m="inv" aria-pressed="${chat.modo === "inv"}">${esc(t("chat_modo_inv"))}</button><button data-m="apr" aria-pressed="${chat.modo === "apr"}">${esc(t("chat_modo_apr"))}</button></div>
+    <div style="padding:.7rem 1rem 0"><div class="segmento"><button data-m="inv" aria-pressed="${chat.modo === "inv"}">${esc(t("chat_modo_inv"))}</button><button data-m="apr" aria-pressed="${chat.modo === "apr"}">${esc(t("chat_modo_apr"))}</button></div></div>
+    <div class="cuerpo" id="c-cuerpo">${chat.historial.map(burbuja).join("") || `<div class="msg sis" id="c-intro">${esc(t("chat_intro"))}</div><div class="sugerencias">${sugerencias.map((k) => `<button data-s="${esc(t(k))}">${esc(t(k))}</button>`).join("")}</div>`}</div>
     <details><summary>${esc(t("chat_config"))}</summary>
+      <p class="cargando">${esc(t("chat_aviso"))}</p>
       <label>${esc(t("chat_endpoint"))}<input id="c-end" value="${esc(cfg.endpoint)}"></label>
       <label>${esc(t("chat_modelo"))}<input id="c-mod" value="${esc(cfg.modelo)}"></label>
       <label>${esc(t("chat_clave"))}<input id="c-key" type="password" value="${esc(cfg.clave)}" autocomplete="off"></label>
-      <p class="rr" style="color:var(--tinta-3)">${esc(t("chat_aviso"))}</p><button class="boton" id="c-guardar">${esc(t("guardar"))}</button></details>
-    <div class="cuerpo" id="c-cuerpo">${chat.historial.map(burbuja).join("") || `<div class="msg sis">${esc(t("chat_vacio"))}</div>`}</div>
-    <form class="enviar" id="c-form"><input id="c-q" placeholder="${esc(t("chat_ph"))}" autocomplete="off"><button class="boton principal">${esc(t("chat_enviar"))}</button></form>`;
+      <div style="display:flex;gap:.4rem;margin-top:.6rem"><button class="btn" id="c-guardar">${esc(t("guardar"))}</button><button class="btn fantasma" id="c-defecto">${esc(t("chat_defecto"))}</button></div></details>
+    <form class="enviar" id="c-form"><input id="c-q" placeholder="${esc(t("chat_ph"))}" autocomplete="off"><button class="btn principal">${esc(t("chat_enviar"))}</button></form>`;
   $("#cerrar-chat").onclick = () => { panel.hidden = true; };
   panel.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { chat.modo = b.dataset.m; abrirChat(chat.linea); });
-  $("#c-guardar").onclick = () => { guardado("chat_config", JSON.stringify({ endpoint: $("#c-end").value.trim(), modelo: $("#c-mod").value.trim(), clave: $("#c-key").value.trim() })); panel.querySelector("details").open = false; };
+  panel.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => preguntar(b.dataset.s));
+  $("#c-guardar").onclick = () => { guardado("chat_config", JSON.stringify({ endpoint: $("#c-end").value.trim(), modelo: $("#c-mod").value.trim() || "auto", clave: $("#c-key").value.trim() })); panel.querySelector("details").open = false; };
+  $("#c-defecto").onclick = () => { guardado("chat_config", ""); abrirChat(chat.linea); };
   $("#c-form").onsubmit = (e) => { e.preventDefault(); const q = $("#c-q").value.trim(); if (q) preguntar(q); };
-  $("#c-q").focus();
+  if (configChat().endpoint.startsWith(PUENTE)) comprobarPuente().then((s) => { const d = $("#c-dot"); if (d) { d.classList.toggle("ok", s.estado === "listo"); d.title = s.estado === "listo" ? `${s.proveedor} · ${s.modelo}` : t("chat_despertando"); } });
+  if (innerWidth > 700) $("#c-q").focus();
 }
 const burbuja = (m) => `<div class="msg ${m.role === "user" ? "yo" : "ia"}">${esc(m.content)}</div>`;
 function sistemaChat() {
   const oa = estado.obraActual, idioma = { es: "español", ko: "한국어", en: "English" }[estado.idioma];
   const rol = chat.modo === "apr"
-    ? "Eres un profesor de coreano. Explica vocabulario, gramática (partículas, terminaciones, conjugaciones), registro y ortografía de época con ejemplos del texto. Da la romanización cuando ayude."
-    : "Eres un asistente de investigación en literatura coreana. Responde con precisión, distingue lo que dice el texto de la interpretación crítica y señala cuando algo es incierto. No inventes citas ni datos bibliográficos.";
+    ? "Eres un profesor de coreano. Explica vocabulario, gramática (partículas, terminaciones, conjugaciones), registro y ortografía de época con ejemplos del texto. Da la romanización cuando ayude. Sé claro y breve."
+    : "Eres un asistente de investigación en literatura coreana dentro de un atlas digital. Responde con precisión, distingue lo que dice el texto de la interpretación crítica y di cuando algo es incierto. No inventes citas ni datos bibliográficos.";
   let ctx = "";
   if (oa) {
     const texto = oa.pieza.lineas.join("\n");
     const autor = estado.cat.autor[oa.meta.a];
-    ctx = `\n\nObra: «${oa.meta.t}»${oa.meta.es ? ` (${oa.meta.es})` : ""}, de ${oa.meta.a} (${autor.es}, ${autor.nac}–${autor.muerte})${oa.meta.y ? ", " + oa.meta.y : ""}, ${oa.meta.g}.`
+    ctx = `\n\nObra: «${oa.meta.t}»${oa.meta.es ? ` (${oa.meta.es})` : ""}, de ${oa.meta.a} (${autor.es}, ${vida(autor)})${oa.meta.y ? ", " + oa.meta.y : ""}, ${oa.meta.g}.`
       + (oa.meta.np > 1 ? ` Parte ${oa.parte + 1} de ${oa.meta.np}.` : "")
-      + `\nTexto (dominio público):\n${texto.length > 14000 ? texto.slice(0, 14000) + "\n[…]" : texto}`;
+      + `\nTexto (dominio público):\n${texto.length > 12000 ? texto.slice(0, 12000) + "\n[…]" : texto}`;
     if (chat.linea != null) ctx += `\n\nLa persona pregunta en particular por esta línea: «${oa.pieza.lineas[chat.linea]}»` + (oa.parte === 0 && oa.p0.traduccion?.[chat.linea] ? ` (traducción de trabajo: «${oa.p0.traduccion[chat.linea]}»)` : "");
+  } else {
+    const r = estado.cat;
+    ctx = `\n\nEl atlas reúne ${r.obras.length} obras de dominio público de ${r.autores.length} autores coreanos, desde los hyangga de Silla hasta 1962.`;
   }
   return `${rol}\nResponde en ${idioma}.${ctx}`;
 }
@@ -828,17 +1061,26 @@ async function preguntar(q) {
   const cfg = configChat(), cuerpo = $("#c-cuerpo");
   chat.historial.push({ role: "user", content: q });
   $("#c-q").value = "";
-  cuerpo.querySelector(".sis")?.remove();
-  cuerpo.insertAdjacentHTML("beforeend", burbuja({ role: "user", content: q }) + `<div class="msg ia" id="c-resp">…</div>`);
+  cuerpo.querySelectorAll("#c-intro, .sugerencias").forEach((e) => e.remove());
+  cuerpo.insertAdjacentHTML("beforeend", burbuja({ role: "user", content: q }) + `<div class="msg ia escribiendo" id="c-resp"></div>`);
   const resp = $("#c-resp"); resp.removeAttribute("id");
+  const esPuente = cfg.endpoint.startsWith(PUENTE);
   try {
-    const r = await fetch(cfg.endpoint.replace(/\/$/, "") + "/chat/completions", {
-      method: "POST", headers: { "Content-Type": "application/json", ...(cfg.clave ? { Authorization: "Bearer " + cfg.clave } : {}) },
-      body: JSON.stringify({ model: cfg.modelo, stream: true, messages: [{ role: "system", content: sistemaChat() }, ...chat.historial.slice(-12)] }),
-    });
-    if (!r.ok || !r.body) throw new Error(r.status + " " + (await r.text()).slice(0, 200));
+    let r;
+    for (let intento = 0; intento < (esPuente ? 3 : 1); intento++) {  // el Space gratuito puede estar dormido: se reintenta
+      r = await fetch(cfg.endpoint.replace(/\/$/, "") + "/chat/completions", {
+        method: "POST", headers: { "Content-Type": "application/json", ...(cfg.clave ? { Authorization: "Bearer " + cfg.clave } : {}) },
+        body: JSON.stringify({ model: cfg.modelo || "auto", stream: true, messages: [{ role: "system", content: sistemaChat() }, ...chat.historial.slice(-10)] }),
+      }).catch(() => null);
+      if (r && r.status !== 502 && r.status !== 503) break;
+      resp.textContent = t("chat_despertando");
+      await new Promise((ok) => setTimeout(ok, 8000));
+    }
+    if (!r) throw new Error(t("chat_sin_red"));
+    if (!r.ok || !r.body) { let d = ""; try { d = (await r.json()).detail; } catch (e) { d = r.statusText; } throw new Error(`${r.status} ${d || ""}`); }
     const lector = r.body.getReader(), dec = new TextDecoder();
     let buf = "", texto = "";
+    resp.textContent = "";
     for (;;) {
       const { value, done } = await lector.read(); if (done) break;
       buf += dec.decode(value, { stream: true });
@@ -846,21 +1088,23 @@ async function preguntar(q) {
       for (const p of partes) {
         const s = p.replace(/^data:\s*/, "").trim();
         if (!s || s === "[DONE]") continue;
-        try { texto += JSON.parse(s).choices?.[0]?.delta?.content || ""; } catch (e) { /* fragmento incompleto */ }
+        try { const j = JSON.parse(s); if (j.error) throw new Error(typeof j.error === "string" ? j.error : j.error.message); texto += j.choices?.[0]?.delta?.content || ""; }
+        catch (e) { if (e.message && !e.message.startsWith("Unexpected")) throw e; }
       }
-      resp.textContent = texto; cuerpo.scrollTop = cuerpo.scrollHeight;
+      resp.textContent = texto.replace(/<think>[\s\S]*?<\/think>\s*/g, ""); cuerpo.scrollTop = cuerpo.scrollHeight;
     }
-    chat.historial.push({ role: "assistant", content: texto });
+    resp.classList.remove("escribiendo");
+    chat.historial.push({ role: "assistant", content: resp.textContent });
   } catch (e) {
-    resp.className = "msg sis"; resp.textContent = t("chat_error") + ": " + e.message;
+    resp.className = "msg sis"; resp.textContent = `${t("chat_error")}: ${e.message}`;
     chat.historial.pop();
   }
 }
 
 // ---------- Arranque ----------
 document.querySelectorAll("[data-idioma]").forEach((b) => b.onclick = () => { estado.idioma = b.dataset.idioma; guardado("idioma", estado.idioma); aplicarIdioma(); enrutar(); });
-$("#tema").onclick = () => aplicarTema(document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro");
-aplicarTema(guardado("tema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro"));
+$("#tema").onclick = () => aplicarTema(document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro");
+aplicarTema(guardado("tema") || "oscuro");
 aplicarIdioma();
-addEventListener("hashchange", () => { enrutar(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { enrutar(); scrollTo({ top: 0, behavior: "instant" }); });
 enrutar();

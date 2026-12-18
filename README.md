@@ -63,14 +63,12 @@ El glosario (`datos/glosario.json`) ya está en el repositorio. Regenerarlo requ
 
 ## El chat
 
-El lector incluye un chat para preguntar sobre la obra abierta, con dos modos: investigación y aprendizaje del coreano. Funciona con cualquier servicio compatible con la API de OpenAI (`/v1/chat/completions`), con la clave de quien lo usa. La clave se guarda solo en el navegador y la petición va directamente al servicio elegido, sin pasar por ningún servidor del proyecto. Para usarlo sin clave, con un modelo local:
+El lector y la portada tienen un chat para preguntar sobre la obra abierta, en modo investigación o aprendizaje del coreano. Por defecto usa un **puente propio** (`servidor/`, desplegado como Space de Hugging Face) que reenvía la pregunta a un modelo abierto: Qwen o Llama en Groq, o Hugging Face Inference Providers. La clave del proveedor vive solo como secreto del Space; los visitantes no necesitan cuenta ni clave.
 
-```bash
-OLLAMA_ORIGINS="https://rainvare.github.io" ollama serve
-ollama pull qwen2.5:7b
-```
+- El puente limita cada visitante a 12 preguntas por minuto y 150 por día, acepta solo peticiones desde el sitio del Atlas y elige automáticamente el primer modelo disponible (`qwen/qwen3-32b`, `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`).
+- Desde «Conexión» se puede usar otro servicio compatible con OpenAI o un modelo local con Ollama (`OLLAMA_ORIGINS="https://rainvare.github.io" ollama serve`).
 
-El chat recibe el texto completo de la obra (o sus primeros 14.000 caracteres) y la línea elegida.
+Para desplegar el puente: crear un Space Docker con los archivos de `servidor/` y añadir el secreto `GROQ_API_KEY` (gratuito en console.groq.com) en *Settings → Variables and secrets*.
 
 ## Limitaciones
 
@@ -87,6 +85,7 @@ El chat recibe el texto completo de la obra (o sus primeros 14.000 caracteres) y
 atlas/            pipeline en Python (corpus, análisis, glosario, contexto, construcción)
 datos/            corpus (una obra por archivo), glosario, lugares curados, traducciones de trabajo
 docs/             sitio estático (GitHub Pages): index.html, app.js, i18n.js, estilo.css
+servidor/         puente del chat (FastAPI, Docker) para un Space de Hugging Face
 docs/datos/       catálogo, textos por partes y fragmentos de análisis, glosario y concordancias
 tests/            comprobaciones de datos
 ```

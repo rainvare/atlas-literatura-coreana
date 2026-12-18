@@ -7,7 +7,9 @@
 <meta name="description" content="Mapa, línea de tiempo, red, estilometría, traducciones al español y un lector anotado de la literatura coreana moderna de dominio público.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<meta name="theme-color" content="#0d2422">
 <link rel="stylesheet" href="estilo.css">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -18,24 +20,24 @@
     <span class="sello" aria-hidden="true">文</span>
     <span><b data-t="titulo"></b><small data-t="subtitulo"></small></span>
   </a>
+  <nav class="pestanas" id="pestanas">
+    <a href="#inicio" data-t="nav_inicio"></a>
+    <a href="#clasica" data-t="nav_clasica"></a>
+    <a href="#mapa" data-t="nav_mapa"></a>
+    <a href="#tiempo" data-t="nav_tiempo"></a>
+    <a href="#red" data-t="nav_red"></a>
+    <a href="#estilo" data-t="nav_estilo"></a>
+    <a href="#leer" data-t="nav_leer"></a>
+    <a href="#buscar" data-t="nav_buscar"></a>
+    <a href="#traducciones" data-t="nav_trad"></a>
+  </nav>
   <div class="ajustes">
     <div class="idiomas" role="group" aria-label="Idioma / 언어 / Language">
       <button data-idioma="es">ES</button><button data-idioma="ko">한</button><button data-idioma="en">EN</button>
     </div>
-    <button id="tema" class="icono" aria-label="Modo oscuro">◐</button>
+    <button id="tema" class="icono" aria-label="Tema claro u oscuro">◐</button>
   </div>
 </header>
-<nav class="pestanas" id="pestanas">
-  <a href="#inicio" data-t="nav_inicio"></a>
-  <a href="#clasica" data-t="nav_clasica"></a>
-  <a href="#mapa" data-t="nav_mapa"></a>
-  <a href="#tiempo" data-t="nav_tiempo"></a>
-  <a href="#red" data-t="nav_red"></a>
-  <a href="#estilo" data-t="nav_estilo"></a>
-  <a href="#traducciones" data-t="nav_trad"></a>
-  <a href="#leer" data-t="nav_leer"></a>
-  <a href="#buscar" data-t="nav_buscar"></a>
-</nav>
 <main id="vista" tabindex="-1"></main>
 <div id="tooltip" class="tooltip" role="status" hidden></div>
 <aside id="chat" class="chat" hidden aria-labelledby="chat-titulo"></aside>
