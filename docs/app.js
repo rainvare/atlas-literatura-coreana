@@ -1039,17 +1039,34 @@ function abrirChat(linea) {
   else if (PUENTE && configChat().endpoint.startsWith(PUENTE)) comprobarPuente().then((s) => { const d = $("#c-dot"); if (d) { d.classList.toggle("ok", s.estado === "listo"); d.title = s.estado === "listo" ? `${s.proveedor} · ${s.modelo}` : t("chat_despertando"); } });
   if (innerWidth > 700) $("#c-q").focus();
 }
-const burbuja = (m) => `<div class="msg ${m.role === "user" ? "yo" : "ia"}">${esc(m.content)}</div>`;
+// Formato básico de las respuestas (negritas, títulos, listas), siempre sobre texto ya escapado.
+function md(texto) {
+  return esc(texto).split(/\n{2,}/).map((bloque) => {
+    const lineas = bloque.split("\n");
+    if (lineas.every((l) => /^\s*([-*•]|\d+[.)])\s+/.test(l))) {
+      const ord = /^\s*\d/.test(lineas[0]);
+      return `<${ord ? "ol" : "ul"}>${lineas.map((l) => `<li>${l.replace(/^\s*([-*•]|\d+[.)])\s+/, "")}</li>`).join("")}</${ord ? "ol" : "ul"}>`;
+    }
+    if (/^#{1,4}\s/.test(bloque)) return `<h4>${bloque.replace(/^#{1,4}\s/, "")}</h4>`;
+    if (/^-{3,}$/.test(bloque.trim())) return "<hr>";
+    return `<p>${bloque.replace(/\n/g, "<br>")}</p>`;
+  }).join("").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+}
+const burbuja = (m) => `<div class="msg ${m.role === "user" ? "yo" : "ia"}">${m.role === "user" ? esc(m.content) : md(m.content)}</div>`;
 function sistemaChat() {
   const oa = estado.obraActual, idioma = { es: "español", ko: "한국어", en: "English" }[estado.idioma];
   const rol = chat.modo === "apr"
     ? "Eres un profesor de coreano. Explica vocabulario, gramática (partículas, terminaciones, conjugaciones), registro y ortografía de época con ejemplos del texto. Da la romanización cuando ayude. Sé claro y breve."
-    : "Eres un asistente de investigación en literatura coreana dentro de un atlas digital. Responde con precisión, distingue lo que dice el texto de la interpretación crítica y di cuando algo es incierto. No inventes citas ni datos bibliográficos.";
+    : "Eres un asistente de investigación en literatura coreana dentro de un atlas digital. Responde con precisión, distingue lo que dice el texto de la interpretación crítica y di cuando algo es incierto.";
+  const reglas = "\nReglas: apóyate en el texto y en los datos del Atlas que siguen. No inventes títulos de revistas, colecciones, fechas, lugares ni citas: si un dato no está aquí y no estás seguro, dilo. Sé conciso (unas 150–250 palabras) salvo que te pidan más; usa listas cortas si ayudan.";
   let ctx = "";
   if (oa) {
     const texto = oa.pieza.lineas.join("\n");
     const autor = estado.cat.autor[oa.meta.a];
-    ctx = `\n\nObra: «${oa.meta.t}»${oa.meta.es ? ` (${oa.meta.es})` : ""}, de ${oa.meta.a} (${autor.es}, ${vida(autor)})${oa.meta.y ? ", " + oa.meta.y : ""}, ${oa.meta.g}.`
+    const notas = (oa.p0.notas || []).map((n) => `- ${n.t}: ${n.es}`).join("\n");
+    ctx = `\n\nDatos del Atlas: obra «${oa.meta.t}»${oa.meta.es ? ` (${oa.meta.es})` : ""}, de ${oa.meta.a} (${autor.es}, ${vida(autor)})${oa.meta.y ? `, año según Wikisource ${oa.meta.y}` : ", sin año conocido"}, género ${oa.meta.g}${oa.meta.c ? `, del libro «${oa.meta.c}»` : ""}.`
+      + (autor.nota_es ? `\nSobre el autor: ${autor.nota_es}` : "") + (autor.nac_lugar ? ` Nació en ${autor.nac_lugar}.` : "")
+      + (notas ? `\nNotas editoriales del Atlas:\n${notas}` : "")
       + (oa.meta.np > 1 ? ` Parte ${oa.parte + 1} de ${oa.meta.np}.` : "")
       + `\nTexto (dominio público):\n${texto.length > 12000 ? texto.slice(0, 12000) + "\n[…]" : texto}`;
     if (chat.linea != null) ctx += `\n\nLa persona pregunta en particular por esta línea: «${oa.pieza.lineas[chat.linea]}»` + (oa.parte === 0 && oa.p0.traduccion?.[chat.linea] ? ` (traducción de trabajo: «${oa.p0.traduccion[chat.linea]}»)` : "");
@@ -1057,7 +1074,7 @@ function sistemaChat() {
     const r = estado.cat;
     ctx = `\n\nEl atlas reúne ${r.obras.length} obras de dominio público de ${r.autores.length} autores coreanos, desde los hyangga de Silla hasta 1962.`;
   }
-  return `${rol}\nResponde en ${idioma}.${ctx}`;
+  return `${rol}${reglas}\nResponde en ${idioma}.${ctx}`;
 }
 async function preguntar(q) {
   const cfg = configChat(), cuerpo = $("#c-cuerpo");
@@ -1094,10 +1111,10 @@ async function preguntar(q) {
         try { const j = JSON.parse(s); if (j.error) throw new Error(typeof j.error === "string" ? j.error : j.error.message); texto += j.choices?.[0]?.delta?.content || ""; }
         catch (e) { if (e.message && !e.message.startsWith("Unexpected")) throw e; }
       }
-      resp.textContent = texto.replace(/<think>[\s\S]*?<\/think>\s*/g, ""); cuerpo.scrollTop = cuerpo.scrollHeight;
+      resp.innerHTML = md(texto.replace(/<think>[\s\S]*?<\/think>\s*/g, "")); cuerpo.scrollTop = cuerpo.scrollHeight;
     }
     resp.classList.remove("escribiendo");
-    chat.historial.push({ role: "assistant", content: resp.textContent });
+    chat.historial.push({ role: "assistant", content: texto.replace(/<think>[\s\S]*?<\/think>\s*/g, "") });
   } catch (e) {
     resp.className = "msg sis"; resp.textContent = `${t("chat_error")}: ${e.message}`;
     chat.historial.pop();

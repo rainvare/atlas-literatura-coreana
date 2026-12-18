@@ -323,3 +323,9 @@ mark.busq { background: rgba(232,96,63,.25); color: inherit; border-radius: 2px;
 @media (forced-colors: active) { .marca-dato { forced-color-adjust: none; } }
 
 @media (max-width: 900px) { .compartimento { min-height: 105px; } .compartimento svg { max-height: 80px; } }
+
+.chat .msg.ia { white-space: normal; line-height: 1.55; }
+.chat .msg.ia p { margin: 0 0 .55rem; } .chat .msg.ia p:last-child { margin-bottom: 0; }
+.chat .msg.ia ul, .chat .msg.ia ol { margin: 0 0 .55rem; padding-left: 1.2rem; }
+.chat .msg.ia h4 { margin: .6rem 0 .3rem; color: var(--oro); font-size: .86rem; }
+.chat .msg.ia hr { border: 0; border-top: 1px solid var(--linea); margin: .6rem 0; }
