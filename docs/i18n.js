@@ -190,3 +190,6 @@ Object.assign(TEXTOS.en, {"hero_t1": "Public-domain Korean literature,", "hero_t
 Object.assign(TEXTOS.es, {"abrir_colab": "Abrir el cuaderno de Colab que descarga el catálogo"});
 Object.assign(TEXTOS.ko, {"abrir_colab": "목록을 내려받는 Colab 노트북 열기"});
 Object.assign(TEXTOS.en, {"abrir_colab": "Open the Colab notebook that downloads the catalog"});
+Object.assign(TEXTOS.es, {"lomo_equivale": "cada lomo ≈ 10 obras · toca un periodo", "anios": "años"});
+Object.assign(TEXTOS.ko, {"lomo_equivale": "책등 하나 ≈ 10편 · 시기를 눌러 보기", "anios": "년"});
+Object.assign(TEXTOS.en, {"lomo_equivale": "each spine ≈ 10 works · tap a period", "anios": "years"});

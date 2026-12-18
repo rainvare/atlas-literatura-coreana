@@ -159,19 +159,42 @@ async function enrutar() {
 }
 
 // ---------- Inicio ----------
+/* Estantería de datos: un compartimento por periodo; cada lomo equivale a ~10 obras, coloreado por género. */
 function estanteria() {
-  const celdas = [
-    { href: "#leer/" + encod("김소월-진달래꽃"), t: "nav_leer", o: "libros", c: "ancho" },
-    { href: "#clasica", t: "nav_clasica", o: "jarron", c: "alto" },
-    { href: "#mapa", t: "nav_mapa", o: "cuenco" },
-    { href: "#tiempo", t: "nav_tiempo", o: "jarra" },
-    { href: "#red", t: "nav_red", o: "pincelero" },
-    { href: "#buscar", t: "nav_buscar", o: "incensario" },
-    { href: "#estilo", t: "nav_estilo", o: "libros", c: "ancho" },
-    { href: "#traducciones", t: "nav_trad", o: "libros", c: "ancho" },
-  ];
-  return `<nav class="estanteria" aria-label="${esc(t("titulo"))}">${celdas.map((c, i) =>
-    `<a class="compartimento ${c.c || ""}" style="--i:${i}" href="${c.href}"><span class="placa">${esc(t(c.t))}</span>${OBJETOS[c.o]()}</a>`).join("")}</nav>`;
+  const { obras, periodos } = estado.cat;
+  const ps = periodos.filter((p) => obras.some((o) => o.p === p.id));
+  const aleat = d3.randomLcg(7);
+  const celdas = ps.map((p, i) => {
+    const os = obras.filter((o) => o.p === p.id);
+    const lomos = [];
+    GENEROS.forEach((g) => { const n = os.filter((o) => o.g === g).length; for (let k = 0; k < Math.ceil(n / 10); k++) lomos.push(g); });
+    const max = 30, vis = lomos.slice(0, max);
+    const W = 200, H = 120, base = H - 8;
+    let x = 8;
+    const svg = vis.map((g, k) => {
+      const w = 4 + Math.round(aleat() * 5), h = 44 + Math.round(aleat() * 60), y = base - h;
+      const tumbado = k > 0 && aleat() < .06;
+      const r = tumbado ? "" : `<rect class="lomo" style="--d:${(i * 60 + k * 18)}ms" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${colorGenero(g)}"/>
+        <rect x="${x}" y="${y + 6}" width="${w}" height="1.4" fill="rgba(255,255,255,.35)"/><rect x="${x}" y="${base - 10}" width="${w}" height="1.4" fill="rgba(0,0,0,.25)"/>`;
+      x += w + 1.5;
+      return x < W - 6 ? r : "";
+    }).join("");
+    const resto = lomos.length > max ? `<text x="${W - 8}" y="18" text-anchor="end" class="mas-lomos">+${(lomos.length - max) * 10}</text>` : "";
+    return `<a class="compartimento" style="--i:${i}" href="#tiempo" data-per="${p.id}" data-cl="${p.clasico ? 1 : 0}" title="${esc(campo(p, "nota"))}">
+      <span class="placa"><b>${esc(nombreP(p))}</b><small>${p.desde}–${p.hasta} · ${nf(os.length)} ${esc(t("obra_n"))}</small></span>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${svg}${resto}<rect x="0" y="${base}" width="${W}" height="8" class="repisa-r"/></svg></a>`;
+  });
+  return `<nav class="estanteria" id="estanteria" aria-label="${esc(t("obras_por_periodo"))}">${celdas.join("")}<div class="est-pie">${leyendaGeneros().replace('class="leyenda"', 'class="leyenda mini"')}<span>${esc(t("lomo_equivale"))}</span></div></nav>`;
+}
+function animarEstanteria() {
+  const e = $("#estanteria"); if (!e) return;
+  e.querySelectorAll("[data-per]").forEach((a) => a.onclick = (ev) => { ev.preventDefault(); estado.f.per = a.dataset.per; estado.f.ep = a.dataset.cl === "1" ? "clasico" : "moderno"; location.hash = "tiempo"; });
+  if (!MOV || matchMedia("(pointer: coarse)").matches) return;
+  e.parentElement.onpointermove = (ev) => {
+    const r = e.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+    e.style.transform = `perspective(1400px) rotateY(${x * 10}deg) rotateX(${-y * 6}deg)`;
+  };
+  e.parentElement.onpointerleave = () => { e.style.transform = ""; };
 }
 async function inicio() {
   const res = await datos("resumen.json"), { obras, autores, porId, periodos } = estado.cat;
@@ -179,7 +202,7 @@ async function inicio() {
   const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
   vista().innerHTML = `
     <section class="hero">
-      <div class="entra"><div class="etiqueta-vista">책거리 · Chaekgeori · Atlas</div>
+      <div class="entra"><div class="insignia"><i></i>${nf(res.obras)} ${esc(t("obras"))} · ${nf(res.autores)} ${esc(t("autores"))} · 1.300 ${esc(t("anios"))}</div>
         <h1>${esc(t("hero_t1"))} <span>${esc(t("hero_t2"))}</span></h1><p>${esc(t("hero_p"))}</p>
         <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
         <div class="botones"><a class="btn principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))} →</a><a class="btn" href="#clasica">${esc(t("nav_clasica"))}</a><button class="btn fantasma" id="ir-chat">✦ ${esc(t("abrir_chat"))}</button></div></div>
@@ -196,6 +219,7 @@ async function inicio() {
       <section class="panel c4 entra" style="--i:5"><div class="panel-cab"><h3>${esc(t("metodo_t"))}</h3></div><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
     </div>`;
   $("#ir-chat").onclick = () => abrirChat();
+  animarEstanteria();
   // Obras por periodo, apiladas por género.
   const ps = periodos.filter((p) => obras.some((o) => o.p === p.id));
   const filas = ps.map((p) => { const f = { p }; GENEROS.forEach((g) => f[g] = obras.filter((o) => o.p === p.id && o.g === g).length); return f; });
