@@ -32,6 +32,10 @@ function tituloObra(o) {
   if (estado.idioma === "ko") return o.t;
   return (estado.idioma === "en" ? o.en : o.es) || "";
 }
+// Restos de marcado wiki en descripciones de Wikisource: [[저자:김소월|김소월]] → 김소월
+const sinWiki = (s) => String(s || "").replace(/\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]/g, "$1").replace(/\[\[(?:[^:\]]*:)?([^\]]*)$/g, "$1").replace(/'''?|''/g, "");
+const significadoHanja = (s) => String(s || "").replace(/hanja form of \S+ \((?:“|")?([^”")]+)(?:”|")?\)/g, "$1");
+const vida = (a) => `${a.nac ?? "?"}–${a.muerte ?? "?"}`;
 function nombreAutor(a) { return estado.idioma === "ko" ? a.ko : a.es; }
 function nombreKo(ko) { const a = estado.cat?.autor[ko]; return a ? nombreAutor(a) : ko; }
 function campo(o, base) { return o[base + "_" + estado.idioma] || o[base + "_es"] || o[base] || ""; }
@@ -97,14 +101,15 @@ async function inicio() {
       <div class="cifra"><b>${nf(res.lugares)}</b><span>${esc(t("lugares"))}</span></div>
       <div class="cifra"><b>${nf(res.glosados)}</b><span>${esc(t("lemas"))}</span></div>
     </div>
-    ${leyendaGeneros()}<p class="intro">${GENEROS.map((g) => `${esc(generoT(g))}: ${nf(res.generos[g] || 0)}`).join(" · ")}</p>
+    ${leyendaGeneros()}<p class="intro">${GENEROS.map((g) => `${esc(generoT(g))}: ${nf(res.generos[g] || 0)}`).join(" · ")}<br>${esc(t("modernos"))}: ${nf(obras.filter((o) => o.ep === "moderno").length)} · ${esc(t("clasicos"))}: ${nf(obras.filter((o) => o.ep === "clasico").length)}</p>
     <div class="columnas">
       <section><h2>${esc(t("destacadas"))}</h2><div class="tarjetas">${destacadas.map(tarjeta).join("")}</div></section>
       <section><h2>${esc(t("metodo_t"))}</h2><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
     </div>
     <h2>${esc(t("lista_autores"))}</h2>
-    <div class="autores-lista">${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
-      `<a href="#leer?a=${encod(a.ko)}">${esc(nombreAutor(a))} <small>${estado.idioma === "ko" ? "" : esc(a.ko) + " · "}${a.nac}–${a.muerte} · ${porAutor.get(a.ko) || 0}</small></a>`).join("")}</div>`;
+    ${["moderno", "clasico"].map((ep) => `<h3>${esc(t(ep === "moderno" ? "modernos" : "clasicos"))}</h3>
+    <div class="autores-lista">${autores.filter((a) => a.ep === ep).sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) =>
+      `<a href="#leer?a=${encod(a.ko)}">${esc(nombreAutor(a))} <small>${estado.idioma === "ko" ? "" : esc(a.ko) + " · "}${vida(a)} · ${porAutor.get(a.ko) || 0}</small></a>`).join("")}</div>`).join("")}`;
 }
 function tarjeta(o) {
   return `<a class="tarjeta" href="#leer/${encod(o.id)}"><div class="ko" lang="ko">${esc(o.t)}</div><div>${esc(tituloObra(o))}</div>
@@ -180,18 +185,23 @@ function detalleLugar(l) {
 function detalleNacimiento(grupo) {
   const { obras } = estado.cat;
   $("#det-mapa").innerHTML = grupo.map((a) => `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3>
-    <div class="meta">${esc(t("nacio_aqui"))}: ${esc(a.nac_lugar || "")} · ${a.nac}–${a.muerte} · ${esc(a.nac_fuente || "")}</div>
+    <div class="meta">${esc(t("nacio_aqui"))}: ${esc(a.nac_lugar || "")} · ${vida(a)} · ${esc(a.nac_fuente || "")}</div>
     <p>${esc(campo(a, "nota") || a.desc_ko)}</p><p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`).join("");
 }
 
 // ---------- Línea de tiempo ----------
-async function tiempo() {
+async function tiempo(_, params) {
+  const clasico = params.get("m") === "clasico";
   vista().innerHTML = `<h2>${esc(t("tiempo_t"))}</h2><p class="intro">${esc(t("tiempo_p"))} ${esc(t("con_anio_nota"))}</p>
-    <div class="lienzo"><div><div class="figura ancha" id="fig-tiempo"></div>${leyendaGeneros()}</div><aside class="detalle" id="det-tiempo"><p class="vacio">${esc(t("obras_anio"))}</p></aside></div>`;
-  const periodos = await datos("periodos.json"), { obras, autores } = estado.cat;
-  const fechadas = obras.filter((o) => o.y);
-  const D0 = 1876, D1 = 1963;
-  const W = 1000, M = { l: 130, r: 20, t: 44 }, altoH = 200, fila = 15, H = M.t + altoH + 30 + autores.length * fila + 30;
+    <div class="segmento fila-filtros"><button data-m="moderno" aria-pressed="${!clasico}">${esc(t("modernos"))}</button><button data-m="clasico" aria-pressed="${clasico}">${esc(t("clasicos"))}</button></div>
+    <div class="lienzo"><div><div class="figura ancha" id="fig-tiempo"></div>${leyendaGeneros()}</div><aside class="detalle" id="det-tiempo"><p class="vacio">${esc(t(clasico ? "por_decada" : "obras_anio"))}</p></aside></div>`;
+  document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { location.hash = "tiempo?m=" + b.dataset.m; });
+  const periodos = (await datos("periodos.json")).filter((p) => !!p.clasico === clasico), { obras, autores } = estado.cat;
+  const D0 = clasico ? 600 : 1876, D1 = clasico ? 1900 : 1963, paso = clasico ? 10 : 1;
+  const bin = (y) => D0 + Math.floor((y - D0) / paso) * paso;
+  const fechadas = obras.filter((o) => o.y && o.y >= D0 && o.y < D1);
+  const vivos = autores.filter((a) => a.ep === (clasico ? "clasico" : "moderno") && (a.nac || a.muerte));
+  const W = 1000, M = { l: 130, r: 20, t: 44 }, altoH = 200, fila = 15, H = M.t + altoH + 30 + vivos.length * fila + 30;
   const x = d3.scaleLinear().domain([D0, D1]).range([M.l, W - M.r]);
   const svg = d3.select("#fig-tiempo").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("tiempo_t"));
   periodos.forEach((p, i) => {
@@ -199,36 +209,34 @@ async function tiempo() {
     svg.append("rect").attr("class", "banda").attr("x", x0).attr("y", M.t - 18).attr("width", x1 - x0).attr("height", H - M.t).attr("opacity", i % 2 ? .45 : .9);
     svg.append("text").attr("class", "banda-t").attr("x", x0 + 4).attr("y", M.t - 5 + (i % 2) * 14).text(estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es).append("title").text(campo(p, "nota"));
   });
-  // Histograma apilado por género.
-  const anios = d3.range(D0, D1);
-  const tabla = anios.map((y) => { const f = { y }; GENEROS.forEach((g) => f[g] = 0); return f; });
-  fechadas.forEach((o) => { const f = tabla[o.y - D0]; if (f) f[o.g]++; });
+  const tabla = d3.range(D0, D1, paso).map((y) => { const f = { y }; GENEROS.forEach((g) => f[g] = 0); return f; });
+  fechadas.forEach((o) => { const f = tabla[(bin(o.y) - D0) / paso]; if (f) f[o.g]++; });
   const pila = d3.stack().keys(GENEROS)(tabla);
   const base = M.t + altoH;
-  const y = d3.scaleLinear().domain([0, d3.max(tabla, (f) => d3.sum(GENEROS, (g) => f[g]))]).nice().range([base, M.t + 10]);
-  const bw = x(1) - x(0) - 1.5;
+  const y = d3.scaleLinear().domain([0, d3.max(tabla, (f) => d3.sum(GENEROS, (g) => f[g])) || 1]).nice().range([base, M.t + 10]);
+  const bw = x(D0 + paso) - x(D0) - 1.5;
   svg.append("g").selectAll("g").data(pila).join("g").attr("fill", (s) => colorGenero(s.key)).selectAll("rect").data((s) => s.map((d) => ({ ...d, g: s.key }))).join("rect")
-    .attr("x", (d) => x(d.data.y) - bw / 2).attr("width", bw).attr("y", (d) => y(d[1])).attr("height", (d) => Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? 1 : 0)))
+    .attr("x", (d) => x(d.data.y)).attr("width", bw).attr("y", (d) => y(d[1])).attr("height", (d) => Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? 1 : 0)))
     .style("cursor", "pointer")
-    .on("mousemove", (ev, d) => tooltip(`<b>${d.data.y}</b><br>${GENEROS.filter((g) => d.data[g]).map((g) => `${esc(generoT(g))}: ${d.data[g]}`).join("<br>")}`, ev))
-    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleAnio(d.data.y, fechadas));
+    .on("mousemove", (ev, d) => tooltip(`<b>${d.data.y}${paso > 1 ? "–" + (d.data.y + paso - 1) : ""}</b><br>${GENEROS.filter((g) => d.data[g]).map((g) => `${esc(generoT(g))}: ${d.data[g]}`).join("<br>")}`, ev))
+    .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleAnio(d.data.y, paso, fechadas));
   svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r))).call((g) => g.select(".domain").remove()).call((g) => g.selectAll("line").attr("stroke-opacity", .3));
   svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(16));
-  // Vidas de los autores.
-  autores.forEach((a, i) => {
+  vivos.forEach((a, i) => {
     const yy = base + 30 + i * fila;
     svg.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", M.l - 6).attr("y", yy + 3.5).attr("text-anchor", "end").text(nombreAutor(a));
-    svg.append("line").attr("class", "vida").attr("x1", x(Math.max(a.nac, D0))).attr("x2", x(Math.min(a.muerte || D1, D1))).attr("y1", yy).attr("y2", yy)
-      .style("cursor", "pointer").on("click", () => { location.hash = "leer?a=" + encod(a.ko); })
-      .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b> ${a.nac}–${a.muerte}<br>${a.obras.length} ${esc(t("obra_n"))}`, ev)).on("mouseleave", () => tooltip(null));
-    const conAnio = a.obras.map((i) => obras[i]).filter((o) => o.y);
+    const ini = a.nac ?? a.muerte - 1, fin = a.muerte ?? Math.min(a.nac + 60, D1);
+    svg.append("line").attr("class", "vida").attr("x1", x(Math.max(ini, D0))).attr("x2", x(Math.min(fin, D1))).attr("y1", yy).attr("y2", yy)
+      .attr("stroke-dasharray", a.muerte == null || a.nac == null ? "3 3" : null).style("cursor", "pointer").on("click", () => { location.hash = "leer?a=" + encod(a.ko); })
+      .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b> ${vida(a)}<br>${a.obras.length} ${esc(t("obra_n"))}`, ev)).on("mouseleave", () => tooltip(null));
+    const conAnio = a.obras.map((i) => obras[i]).filter((o) => o.y && o.y >= D0 && o.y < D1);
     svg.append("g").selectAll("circle").data(conAnio).join("circle").attr("cx", (o) => x(o.y)).attr("cy", yy).attr("r", 2.6).attr("fill", (o) => colorGenero(o.g));
   });
-  const el = $("#fig-tiempo"); el.scrollLeft = el.scrollWidth;
+  const el = $("#fig-tiempo"); el.scrollLeft = clasico ? 0 : el.scrollWidth;
 }
-function detalleAnio(y, fechadas) {
-  const lista = fechadas.filter((o) => o.y === y);
-  $("#det-tiempo").innerHTML = `<h3>${y}</h3><p>${lista.length} ${esc(t("obra_n"))}</p><ul class="lista-obras">${lista.map((o) =>
+function detalleAnio(y, paso, fechadas) {
+  const lista = fechadas.filter((o) => o.y >= y && o.y < y + paso);
+  $("#det-tiempo").innerHTML = `<h3>${y}${paso > 1 ? "–" + (y + paso - 1) : ""}</h3><p>${lista.length} ${esc(t("obra_n"))}</p><ul class="lista-obras">${lista.map((o) =>
     `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)} · ${esc(nombreKo(o.a))}</li>`).join("")}</ul>`;
 }
 
@@ -264,7 +272,7 @@ function detalleRed(n, r) {
   const nombre = (id) => { const x = r.nodos.find((z) => z.id === id); return estado.idioma === "ko" ? x.ko : estado.idioma === "en" ? x.en : x.es; };
   if (n.tipo === "autor") {
     const a = estado.cat.autor[n.id];
-    $("#det-red").innerHTML = `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3><div class="meta">${a.nac}–${a.muerte}</div>
+    $("#det-red").innerHTML = `<h3>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}</small></h3><div class="meta">${vida(a)}</div>
       <p>${esc(campo(a, "nota") || a.desc_ko)}</p><p>${vecinos.map((v) => esc(nombre(v))).join(" · ")}</p>
       <p><a href="#leer?a=${encod(a.ko)}">${a.obras.length} ${esc(t("obra_n"))} →</a></p>`;
   } else {
@@ -452,8 +460,8 @@ async function leer(id, params) {
   if (!meta) {
     const a = autorSel && estado.cat.autor[autorSel];
     $("#obra").innerHTML = a
-      ? `<h1>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}${a.hanja ? " " + esc(a.hanja) : ""}</small></h1><div class="sub">${a.nac}–${a.muerte}${a.nac_lugar ? " · " + esc(a.nac_lugar) : ""}</div>
-         <p>${esc(campo(a, "nota") || "")}</p><p lang="ko" class="aviso">${esc(a.desc_ko)}</p>${leyendaGeneros([...new Set(lista.map((o) => o.g))])}
+      ? `<h1>${esc(nombreAutor(a))} <small lang="ko">${esc(a.ko)}${a.hanja ? " " + esc(a.hanja) : ""}</small></h1><div class="sub">${vida(a)}${a.nac_lugar ? " · " + esc(a.nac_lugar) : ""}</div>
+         <p>${esc(campo(a, "nota") || "")}</p><p lang="ko" class="aviso">${esc(sinWiki(a.desc_ko))}</p>${leyendaGeneros([...new Set(lista.map((o) => o.g))])}
          <div class="tarjetas">${lista.slice(0, 24).map(tarjeta).join("")}</div>`
       : `<h2>${esc(t("elegir"))}</h2><div class="tarjetas">${["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵", "김유정-봄봄", "정지용-향수"].map((i) => porId[i]).filter(Boolean).map(tarjeta).join("")}</div>`;
     return;
@@ -477,10 +485,10 @@ async function leer(id, params) {
     <div class="barra">
       ${tieneTrad ? `<label class="interruptor"><input type="checkbox" id="op-paralelo" ${op.paralelo ? "checked" : ""}>${esc(t("paralelo"))}</label>` : ""}
       ${p0.notas?.length && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-notas" ${op.notas ? "checked" : ""}>${esc(t("notas"))}</label>` : ""}
-      ${p0.original && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-original">${esc(t("original"))}</label>` : ""}
+      ${p0.original && parte === 0 ? `<label class="interruptor"><input type="checkbox" id="op-original">${esc(t(meta.ep === "clasico" ? "original_trad" : "original"))}</label>` : ""}
       <button class="boton" id="abrir-chat">${esc(t("abrir_chat"))}</button></div>
     ${selectorPartes}
-    ${meta.s.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
+    ${meta.hm ? `<p class="aviso">${esc(t("hanmun_aviso"))}</p>` : meta.s.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
     ${tieneTrad ? `<p class="aviso">${esc(t("trad_trabajo"))}</p>` : ""}
     <div id="texto"></div>${selectorPartes}`;
   document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { location.hash = `leer/${encod(id)}?p=${b.dataset.p}`; });
@@ -504,10 +512,11 @@ function pintarTexto(pieza, p0, meta, op, notas, lineaDestacada, busq) {
     if (!ln.trim()) return `<div class="linea vacia"></div>`;
     if (busq && primera < 0 && ln.includes(busq)) primera = k;
     let j = 0;
-    const palabras = ln.split(/\s+/).filter(Boolean).map((w) => {
+    const unidades = meta.hm ? ln.split(/\s+/).filter(Boolean).flatMap((w) => w.match(/[\u3400-\u9fff\uf900-\ufaff]|[^\u3400-\u9fff\uf900-\ufaff]+/g) || [w]) : ln.split(/\s+/).filter(Boolean);
+    const palabras = unidades.map((w) => {
       const nota = terminos.findIndex((n) => w.includes(n.t) || (n.t.includes(" ") && n.t.split(" ")[0] === w));
       return `<span class="pal${nota >= 0 ? " nota" : ""}" data-k="${k}" data-j="${j++}" ${nota >= 0 ? `data-n="${nota}"` : ""} tabindex="0">${marcar(w)}</span>`;
-    }).join(" ");
+    }).join(meta.hm ? "" : " ");
     const es = op.paralelo ? `<div class="es" lang="es">${esc(p0.traduccion?.[k] || "")}</div>` : "";
     return `<div class="linea${k === lineaDestacada ? " resaltada" : ""}" id="l${k}"><button class="preg" data-k="${k}" aria-label="${esc(t("preguntar"))}" title="${esc(t("preguntar"))}">?</button><div>${palabras}</div>${es}</div>`;
   }).join("");
@@ -552,7 +561,7 @@ async function mostrarGlosa(el, pieza, terminos) {
   pop.style.top = (r.bottom + scrollY + 6) + "px";
   const analisis = (await datos(`morf/${clave(w)}.json`).catch(() => ({})))[w] || "";
   const morfs = analisis ? analisis.split("+").map((s) => { const i = s.lastIndexOf("/"); return [s.slice(0, i), s.slice(i + 1)]; }) : [];
-  const lemas = morfs.filter((m) => !/^S[FPSEOW]/.test(m[1])).map(([f, tg]) => [f, tg, lemaDe(f, tg)]);
+  const lemas = morfs.filter((m) => !/^S[FPSEOWH]/.test(m[1])).map(([f, tg]) => [f, tg, lemaDe(f, tg)]);
   const glos = {};
   await Promise.all([...new Set(lemas.map((m) => clave(m[2])))].map(async (c) => Object.assign(glos, await datos(`glosa/${c}.json`).catch(() => ({})))));
   const et = ETIQUETAS[estado.idioma] || ETIQUETAS.es;
@@ -569,10 +578,16 @@ async function mostrarGlosa(el, pieza, terminos) {
     return `<div class="morf"><span class="lema" lang="ko">${esc(lema)}</span> <span class="pos">${esc(et[tg.split("-")[0]] || tg)}</span>${cuerpo}
       ${/^(NN|VV|VA|MAG|XR)/.test(tg) && lema.length > 1 ? `<div class="acciones"><button data-q="${esc(lema)}">${esc(t("ver_conc"))}</button></div>` : ""}</div>`;
   }).join("");
+  const chars = [...new Set(w.match(/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/g) || [])];
+  let hanjaHtml = "";
+  if (chars.length) {
+    const hj = await datos("hanja.json").catch(() => ({}));
+    hanjaHtml = `<div class="morf"><div class="rr">${esc(t("caracteres"))}</div>${chars.map((c) => `<div><span class="lema" lang="zh">${esc(c)}</span> <b lang="ko">${esc(hj[c]?.[0] || "")}</b> ${esc(significadoHanja(hj[c]?.[1]))}</div>`).join("")}</div>`;
+  }
   const n = el.dataset.n !== undefined ? terminos[+el.dataset.n] : null;
   const nota = n ? `<div class="morf"><div class="nota-ed">${esc(t("nota_ed"))}</div>${esc(estado.idioma === "en" ? n.en : n.es)}</div>` : "";
   if (!pop.isConnected) return;
-  pop.innerHTML = `<button class="cerrar" aria-label="${esc(t("cerrar"))}">×</button><div class="w" lang="ko">${esc(w)}</div><div class="rr">${esc(t("morfemas"))}</div>${nota}${bloques || `<p class="rr">${esc(t("sin_glosa"))}</p>`}
+  pop.innerHTML = `<button class="cerrar" aria-label="${esc(t("cerrar"))}">×</button><div class="w" lang="ko">${esc(w)}</div><div class="rr">${esc(t("morfemas"))}</div>${nota}${hanjaHtml}${bloques || (hanjaHtml ? "" : `<p class="rr">${esc(t("sin_glosa"))}</p>`)}
     <div class="acciones"><button data-chat="${k}">${esc(t("preguntar"))}</button></div>`;
   pop.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8)) + "px";
   pop.querySelector(".cerrar").onclick = () => { pop.remove(); el.classList.remove("activa"); el.focus(); };

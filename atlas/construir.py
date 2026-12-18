@@ -89,6 +89,27 @@ def _analizar_lineas(lineas: list[str]):
         yield palabras
 
 
+def _lecturas_hanja(caracteres: Counter) -> dict:
+    """Lectura coreana (paquete hanja) y significado en inglés (Wikcionario) de cada carácter chino del corpus."""
+    import hanja
+    significado = {}
+    dic = Path(os.environ.get("ATLAS_KAIKKI", RAIZ / "diccionario" / "kaikki-ko.jsonl"))
+    if dic.exists():
+        for linea in open(dic, encoding="utf-8"):
+            if '"pos": "character"' not in linea:
+                continue
+            e = json.loads(linea)
+            if e.get("word") in caracteres and e["word"] not in significado:
+                gl = [g for s in e.get("senses", []) for g in s.get("glosses", [])][:2]
+                if gl:
+                    significado[e["word"]] = "; ".join(gl)[:80]
+    out = {}
+    for c in caracteres:
+        lect = hanja.translate(c, "substitution")
+        out[c] = [lect if lect != c else "", significado.get(c, "")]
+    return out
+
+
 def construir() -> None:
     obras_raw = [json.loads(p.read_text()) for p in sorted((DATOS / "obras").glob("*.json"))]
     trad = json.loads((DATOS / "traducciones_trabajo.json").read_text())
@@ -101,7 +122,7 @@ def construir() -> None:
     morf: dict[str, str] = {}
     frec_lema, frec_tag = Counter(), defaultdict(Counter)
     conc: dict[str, list] = defaultdict(list)
-    conc_total, nnp = Counter(), Counter()
+    conc_total, nnp, hanzi = Counter(), Counter(), Counter()
     rasgos, catalogo = {}, []
 
     for i, o in enumerate(obras_raw):
@@ -161,23 +182,28 @@ def construir() -> None:
                  "hanja": round(100 * hanja / max(1, hanja + hangul), 1),
                  "dial": round(100 * dialogo / max(1, len(texto_total)), 1),
                  "arcaico": bool(RX_ARCAICO.search(texto_total))}
-        rasgos[o["id"]] = {"funcion": funcion, "lemas": lemas_obra.most_common(300), "palabras": n_pal, "autor": o["autor"]}
+        rasgos[o["id"]] = {"funcion": funcion, "lemas": lemas_obra.most_common(300), "palabras": n_pal, "autor": o["autor"],
+                           "moderno": o.get("epoca", "moderno") == "moderno" and not o.get("hanmun")}
+        hanzi.update(RX_HANJA.findall(texto_total))
         t_es, t_en = contexto.TITULOS.get(o["id"], ("", ""))
         catalogo.append({"id": o["id"], "i": i, "t": o["titulo"], "es": t_es, "en": t_en, "a": o["autor"],
                          "g": o["genero"], "y": o["anio"], "c": o.get("coleccion"), "np": len(trozos),
                          "s": stats, "tr": o["id"] in trad, "og": bool(o.get("texto_original")),
-                         "src": o["fuente"], "lic": o["licencia"]})
+                         "src": o["fuente"], "lic": o["licencia"], "ep": o.get("epoca", "moderno"), "hm": bool(o.get("hanmun"))})
         if i % 200 == 0:
             print(f"  {i}/{len(obras_raw)} obras analizadas", flush=True)
 
     # Estilo: obras con texto suficiente (los poemas breves dan proporciones inestables) y autores agregados.
-    estilo = mapa_estilo({k: v for k, v in rasgos.items() if v["palabras"] >= 400})
+    # (solo obras modernas: la ortografía de época y el chino clásico no tienen las mismas partículas)
+    estilo = mapa_estilo({k: v for k, v in rasgos.items() if v["palabras"] >= 400 and v["moderno"]})
     df = Counter()
     for v in rasgos.values():
         df.update(l for l, _ in v["lemas"])
     n = len(rasgos)
     por_autor = defaultdict(lambda: {"funcion": Counter(), "palabras": 0})
     for v in rasgos.values():
+        if not v["moderno"]:
+            continue
         por_autor[v["autor"]]["funcion"].update(v["funcion"])
         por_autor[v["autor"]]["palabras"] += v["palabras"]
     estilo_aut = mapa_estilo({a: v for a, v in por_autor.items() if v["palabras"] >= 1500})
@@ -230,6 +256,7 @@ def construir() -> None:
         frag[clave(le)][le] = [conc_total[le], occ]
     for k, d in frag.items():
         _guardar(f"conc/{k}.json", d)
+    _guardar("hanja.json", _lecturas_hanja(hanzi))
     (DATOS / "lemas_corpus.json").write_text(json.dumps({le: [f, frec_tag[le].most_common(1)[0][0]] for le, f in frec_lema.items()}, ensure_ascii=False))
 
     # Autores, red y contexto.
@@ -237,7 +264,7 @@ def construir() -> None:
     p_wd = DATOS / "autores_wikidata.json"
     aut_wd = json.loads(p_wd.read_text()) if p_wd.exists() else {}
     autores = []
-    for ko, a in sorted(aut_ws.items(), key=lambda x: x[1]["nac"]):
+    for ko, a in sorted(aut_ws.items(), key=lambda x: (x[1]["nac"] or 9999, x[0])):
         wd, man = aut_wd.get(ko, {}), NACIMIENTO.get(ko)
         coord = [man[2], man[3]] if man else wd.get("coord")
         nota = contexto.AUTORES_NOTA.get(ko)
@@ -247,6 +274,7 @@ def construir() -> None:
                         "wikidata": wd.get("wikidata"), "desc_ko": a["descripcion"],
                         "nota_es": nota[0] if nota else "", "nota_en": nota[1] if nota else "",
                         "nota_ko": nota[2] if nota else a["descripcion"],
+                        "ep": a.get("epoca", "moderno"), "dp": a.get("dominio_publico", "si"),
                         "obras": [c["i"] for c in catalogo if c["a"] == ko]})
     _guardar("autores.json", autores)
     en_corpus = set(aut_ws)

@@ -77,8 +77,13 @@ def test_catalogo_y_archivos_de_texto(obras):
 
 
 def test_solo_autores_de_dominio_publico():
+    from atlas.volcado_completo import MUERTES_POSTERIORES
     for a in cargar("autores.json"):
-        assert a["muerte"] is not None and a["muerte"] <= 1962, a["ko"]
+        assert a["ko"] not in MUERTES_POSTERIORES
+        if a["ep"] == "moderno" and a["dp"] == "si":
+            assert a["muerte"] <= 1962, a["ko"]
+        elif a["ep"] == "clasico":
+            assert (a["muerte"] or 0) < 1900, a["ko"]
 
 
 def test_traducciones_de_trabajo_alineadas(obras):
@@ -120,6 +125,11 @@ def test_cada_palabra_tiene_analisis():
     for w in set(palabras):
         morf.update(cargar(f"morf/{clave(w)}.json"))
     assert all(w in morf for w in palabras)
+
+
+def test_lecturas_hanja():
+    hj = cargar("hanja.json")
+    assert hj["天"][0] == "천"
 
 
 def test_sin_restos_de_marcado():

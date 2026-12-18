@@ -56,7 +56,9 @@ NOMBRES = {
     "심훈": "Sim Hun", "김영랑": "Kim Yeong-rang", "박용철": "Pak Yong-cheol", "노천명": "No Cheon-myeong", "강경애": "Kang Kyeong-ae",
     "이상화": "Yi Sang-hwa", "임화": "Im Hwa", "최서해": "Choe Seo-hae", "나혜석": "Na Hye-seok", "김명순": "Kim Myeong-sun",
     "신채호": "Sin Chae-ho", "이인직": "Yi In-jik", "백신애": "Baek Sin-ae", "오장환": "O Jang-hwan", "김내성": "Kim Nae-seong",
-    "윤곤강": "Yun Gon-gang", "오일도": "O Il-do", "변영로": "Byeon Yeong-ro", "계용묵": "Kye Yong-muk", "김사량": "Kim Sa-ryang",
+    "윤곤강": "Yun Gon-gang", "김억": "Kim Eok", "김기림": "Kim Gi-rim", "이태준": "Yi Tae-jun", "정철": "Jeong Cheol",
+    "황진이": "Hwang Jini", "허균": "Heo Gyun", "김만중": "Kim Man-jung", "허난설헌": "Heo Nanseolheon", "이규보": "Yi Gyu-bo",
+    "박인로": "Pak In-ro", "윤선도": "Yun Seon-do", "이황": "Yi Hwang", "정약용": "Jeong Yak-yong", "김시습": "Kim Si-seup", "오일도": "O Il-do", "변영로": "Byeon Yeong-ro", "계용묵": "Kye Yong-muk", "김사량": "Kim Sa-ryang",
 }
 APELLIDOS = {"김": "Kim", "이": "Yi", "박": "Pak", "최": "Choe", "정": "Jeong", "윤": "Yun", "한": "Han", "노": "No", "권": "Kwon",
              "오": "O", "임": "Im", "나": "Na", "현": "Hyeon", "강": "Kang", "변": "Byeon", "홍": "Hong", "채": "Chae", "계": "Kye",
@@ -65,8 +67,14 @@ APELLIDOS = {"김": "Kim", "이": "Yi", "박": "Pak", "최": "Choe", "정": "Jeo
 
 
 def nombre_es(ko: str) -> str:
+    import re
+    if ko == "작자 미상":
+        return "Anónimo"
     if ko in NOMBRES:
         return NOMBRES[ko]
+    ko = re.sub(r"\s*\(.*?\)", "", ko)
+    if " " in ko:  # p. ej. «조선 효종»: reino y nombre de templo
+        return " ".join(romanizar(p).capitalize() for p in ko.split())
     if ko.startswith("남궁"):
         ap, resto = "Namgung", ko[2:]
     else:

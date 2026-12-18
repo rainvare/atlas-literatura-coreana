@@ -1,15 +1,15 @@
 # Atlas computacional de la literatura coreana
 
-Web interactiva y motor de lectura para la literatura coreana moderna de dominio público: 2.369 obras de 71 autores (1876–1962), unos 6,3 millones de palabras. Incluye mapa de lugares, línea de tiempo, red de revistas y escuelas, estilometría, catálogo de traducciones al español y un lector anotado palabra por palabra. La interfaz está en español, coreano e inglés.
+Web interactiva y motor de lectura para la literatura coreana de dominio público: 3.009 obras de 211 autores, de los hyangga de Silla a 1962, unos 6,9 millones de palabras. Incluye mapa de lugares, línea de tiempo, red de revistas y escuelas, estilometría, catálogo de traducciones al español y un lector anotado palabra por palabra. La interfaz está en español, coreano e inglés.
 
 **Sitio:** https://rainvare.github.io/atlas-literatura-coreana/
 
 | Género | Obras |
 |---|---|
-| poesía | 1495 |
-| narrativa | 471 |
-| ensayo | 251 |
-| infantil | 137 |
+| poesía | 2060 |
+| narrativa | 529 |
+| ensayo | 264 |
+| infantil | 141 |
 | teatro | 15 |
 
 ## Qué hay en el sitio
@@ -27,7 +27,9 @@ Web interactiva y motor de lectura para la literatura coreana moderna de dominio
 ## Fuentes y licencias
 
 - **Textos:** volcado completo de Wikisource coreano (`kowikisource-pages-articles`), siguiendo la lista de obras de cada página de autor. Entran los autores coreanos nacidos entre 1840 y 1935 y muertos en 1962 o antes: en Corea sus obras son de dominio público, porque el plazo de 30 o 50 años venció antes de la ampliación a 70 años de 2013. Se excluyen las traducciones, los textos en chino clásico y las secciones no literarias.
-- **Quedan fuera por ahora:** autores con fecha de muerte desconocida, sobre todo escritores que pasaron al Norte (Yi Tae-jun, Kim Gi-rim, Kim Eok, Hyeon Deok, An Hoe-nam…), hasta verificar su situación uno por uno; y los clásicos de Joseon, que necesitan otro analizador.
+- **Autores con fecha de muerte desconocida** (sobre todo escritores que pasaron al Norte o fueron llevados allí, como Kim Eok, Kim Gi-rim o Yi Tae-jun): entran porque Wikisource los publica como dominio público, y cada obra lo indica en su licencia («dominio público según Wikisource»). Si se confirma que alguno murió después de 1962, se añade a `MUERTES_POSTERIORES` en `atlas/volcado_completo.py` y sale del corpus. Ya están excluidos los que Wikisource lista sin fecha pero murieron después de 1962.
+- **Clásicos:** autores de Silla, Goryeo y Joseon y obras anónimas de las categorías literarias de Wikisource (novela clásica, pansori, sijo, gasa, hyangga, canciones de Goryeo y populares). Cuando la página trae el original en chino clásico y una traducción coreana, se lee la traducción y el original queda en la opción «ortografía de época». Los textos que solo existen en chino clásico se muestran con la lectura coreana y el significado de cada carácter (paquete `hanja` y Wikcionario).
+- **Años:** los de la lista de obras del autor y, si faltan, los de la cabecera o la categoría de la página de la obra.
 - **Autores y lugares:** Wikidata (CC0), con revisión manual de coordenadas y nombres.
 - **Glosario:** Wikcionario en inglés y en español, vía los volcados de kaikki.org (CC BY-SA 4.0). Donde no hay glosa española, se traduce la inglesa con Opus-MT (Helsinki-NLP, CC BY 4.0), y el lector la marca como «automática». `datos/glosario.json` hereda la licencia CC BY-SA.
 - **Traducciones de trabajo** (`datos/traducciones_trabajo.json`): versiones al español de 18 poemas, alineadas verso a verso y hechas con asistencia de IA para estudio. No son traducciones publicadas; el lector lo advierte.

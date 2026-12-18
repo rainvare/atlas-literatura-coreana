@@ -6,7 +6,31 @@
   "muerte": 1944,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 여성 소설가이자, 언론인이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 55
+ },
+ {
+  "ko": "강백년",
+  "hanja": "姜栢年",
+  "nac": 1603,
+  "muerte": 1681,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문인. 자는 숙구(叔久). 호는 설봉(雪峯), 한계(閑溪), 청월헌(聽月軒). [https://encykorea.aks.ac.kr/Article/E0001157 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "강희맹",
+  "hanja": "姜希孟",
+  "nac": 1424,
+  "muerte": 1483,
+  "nacion": "조선",
+  "descripcion": "강희맹은 조선 초기 문신이다. 자는 경순, 호는 사숙재(私淑齋), 국오(菊塢), 운송거사(雲松居士), 시호는 문량, 본관은 진주이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "계용묵",
@@ -15,7 +39,42 @@
   "muerte": 1961,
   "nacion": "일제 강점기",
   "descripcion": "평북 선천에서 출생.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 14
+ },
+ {
+  "ko": "곽여",
+  "hanja": "郭輿",
+  "nac": 1058,
+  "muerte": 1130,
+  "nacion": "고려",
+  "descripcion": "고려 전기의 문신이다. 자는 몽득(夢得). 郭璵라고 쓰기도 한다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "구용",
+  "hanja": "具容",
+  "nac": 1569,
+  "muerte": 1601,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 본관은 능성(綾城). 자는 대수(大受), 호는 죽창(竹窓) .",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "구지정",
+  "hanja": "具志禎",
+  "nac": 1647,
+  "muerte": 1713,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "권구현",
@@ -24,7 +83,20 @@
   "muerte": 1938,
   "nacion": "일제 강점기",
   "descripcion": "시인, 평론가, 서예가, 화가, 아호 흑성(黑星). 충북 영동 출생. 카프조직에 가담했다가 탈퇴하고 아나키스트가 되었다. 1938년 자살",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 94
+ },
+ {
+  "ko": "권필",
+  "hanja": "權韠",
+  "nac": 1569,
+  "muerte": 1612,
+  "nacion": "조선",
+  "descripcion": "조선 선조 때 시인, 작가이다. 호는 석주(石洲). 광해군 비 문성군부인의 아우 유희분(柳希奮)의 부패와 권력남용이 자행되자, 유희분을 풍자한 궁류시(宮柳詩)를 지었고, 필화를 입어 객사하였다. 작품에 한문소설 《주생전》 등이 있다. [[:zh:Author:%E6%AC%8A%E9%9F%A0",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 3
  },
  {
   "ko": "권환",
@@ -33,7 +105,53 @@
   "muerte": 1954,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 시인이자 비평가로, 본명은 권경완(權景完)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 6
+ },
+ {
+  "ko": "기대승",
+  "hanja": "",
+  "nac": 1527,
+  "muerte": 1572,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 명언(明彦), 호는 고봉(高峯) 또는 존재(存齋). 조선 유학사에 깊은 영향을 준 '사칠논변'을 지었다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "길재",
+  "hanja": "吉再",
+  "nac": 1353,
+  "muerte": 1419,
+  "nacion": "고려",
+  "descripcion": "고려의 문신이자 성리학자, 문인. 본관은 해평, 자는 재보(再父), 호는 야은(冶隱) 또는 금오산인(金烏山人)이다. 목은 이색과 포은 [[저자:정몽주",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "김계",
+  "hanja": "金啓",
+  "nac": 1575,
+  "muerte": 1657,
+  "nacion": "조선",
+  "descripcion": "조선 중반의 유학자이자 시인으로 말년에 일기 《용담록》을 지은 것이 전한다. 시풍은 소박하고 꾸밈없으며, 즉흥적이고 소박하다. 아들로 옥(鈺), 경(鏡), 현(鉉)이 있었는데 옥과 경은 아버지보다 일찍 죽었다. 장지는 경상북도 의성군 비안면 서부리에 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 32
+ },
+ {
+  "ko": "김광욱",
+  "hanja": "金光煜",
+  "nac": 1580,
+  "muerte": 1656,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 회이(晦而), 호는 죽소(竹所). [https://encykorea.aks.ac.kr/Article/E0008712 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "김교신",
@@ -42,7 +160,20 @@
   "muerte": 1945,
   "nacion": "일제 강점기",
   "descripcion": "민족적 기독교를 주장한 무교회주의 기독교 사상가이자 교육자. 1927년 7월 월간 동인지 《[[w:성서조선",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 10
+ },
+ {
+  "ko": "김기림",
+  "hanja": "金起林",
+  "nac": 1907,
+  "muerte": null,
+  "nacion": "조선민주주의인민공화국",
+  "descripcion": "한국의 시인이자 평론가. 본명은 김인손(金仁孫)이며, 편석촌(片石村)이라는 필명을 사용하였다. 조선일보에 〈가거라 새로운 생활로〉를 발표하며 등단하였다. [[저자:토머스 스턴스 엘리엇",
+  "epoca": "moderno",
+  "dominio_publico": "desconocida",
+  "obras": 53
  },
  {
   "ko": "김남천",
@@ -51,6 +182,8 @@
   "muerte": 1953,
   "nacion": "일제 강점기",
   "descripcion": "소설가이며 문학평론가이다. 본명은 김효식(金孝植)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 13
  },
  {
@@ -60,6 +193,8 @@
   "muerte": 1957,
   "nacion": "대한민국",
   "descripcion": "대한민국의 소설가이다. 호는 아인(雅人). 본격적으로 탐정소설과 추리소설을 개척하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 69
  },
  {
@@ -69,7 +204,31 @@
   "muerte": 1951,
   "nacion": "대한민국",
   "descripcion": "한국의 소설가이다. 아호는 금동(琴童). 금동인(琴童仁), 춘사(春士), 만덕(萬德), 김시어딤 등의 필명을 썼다. 친일반민족행위자이며, 창씨개명한 이름은 히가시 후미히토(東 文仁)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 94
+ },
+ {
+  "ko": "김류",
+  "hanja": "",
+  "nac": 1571,
+  "muerte": 1648,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신. 자는 관옥(冠玉) 호는 북저(北渚).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "김만중",
+  "hanja": "",
+  "nac": 1637,
+  "muerte": 1692,
+  "nacion": "조선",
+  "descripcion": "조선 문신이자, 소설가이다. 본관은 광산, 호는 서포이며, 시호는 문효(文孝)이다. 저서로는 《구운몽》과 《사씨남정기》 등이 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "김명순",
@@ -78,7 +237,20 @@
   "muerte": 1951,
   "nacion": "대한민국",
   "descripcion": "일제 강점기와 대한민국의 작가, 소설가, 시인이며, 언론인, 영화배우, 연극배우였다. 호는 탄실(彈實). [[저자:이광수",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 25
+ },
+ {
+  "ko": "김민순",
+  "hanja": "金敏淳",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 후기 때의 문신. 호는 매월송풍(梅月松風)·매옹(梅翁). 자는 신여(愼汝).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 3
  },
  {
   "ko": "김사량",
@@ -87,7 +259,31 @@
   "muerte": 1950,
   "nacion": "조선민주주의인민공화국",
   "descripcion": "평양 출생의 소설가, 희곡 작가로 재일 한인 문학의 효시로 여겨지는 작가이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 4
+ },
+ {
+  "ko": "김삼현",
+  "hanja": "金三賢",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 여항시인. 역시 여항시인이었던 [[저자:주의식",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 5
+ },
+ {
+  "ko": "김상옥",
+  "hanja": "金尙玉",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "시조 몇 수가 남아 있지만, 저자에 대해 알려진 정보가 거의 없다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "김상용",
@@ -96,7 +292,53 @@
   "muerte": 1951,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기와 대한민국에서 활동한 시인. 호는 월파(月波)이다. 1930년 《동아일보》에 〈무상〉을 발표하여 등단하였고, 꾸준히 시를 발표하고 번역하였다. 김상용의 시에는 동양적이고 관조적인 허무의 정서가 깔려 있으나 낙관적인 방식으로 어둡지 않게 표현된 것이 특징이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 8
+ },
+ {
+  "ko": "김상용 (1561년)",
+  "hanja": "金尙容",
+  "nac": 1561,
+  "muerte": 1637,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신. 자는 경택(景擇), 호는 선원(仙源) · 풍계(楓溪) · 계옹(溪翁).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "김상헌",
+  "hanja": "金尙憲",
+  "nac": 1570,
+  "muerte": 1652,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신이다. 본관은 안동, 자는 숙도(叔度), 호는 청음(淸陰)·석실산인(石室山人)·서간노인(西磵老人)이며 시호는 문정(文正)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "김성기 (1649)",
+  "hanja": "金聖器, 金聲起",
+  "nac": 1649,
+  "muerte": 1724,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 여항시인. 일명 성기(聲起). 자는 자호(子湖, 子豪)·대재(大哉), 호는 낭옹(浪翁)·어옹(漁翁)·어은(漁隱)·조은(釣隱)·강호객(江湖客).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "김성최",
+  "hanja": "金盛最",
+  "nac": 1645,
+  "muerte": 1713,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 최량(最良), 호는 행곡(杏谷) 또는 일로당(佚老堂, 逸老堂).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "김소월",
@@ -105,7 +347,42 @@
   "muerte": 1934,
   "nacion": "일제 강점기",
   "descripcion": "한국의 시인이다. 본명은 김정식(金廷湜)이지만, 호인 소월로 더 널리 알려져 있다. 김소월이 어렸을 때 살았던 집 뒷산이 소(素)산이고 그 산에 밤마다 뜨는 달이 좋아, 소월이라 지었다고 한다. 서구 문학이 소개되던 시대에 민족 고유의 정서에 기반을 둔 시를 쓴 민족 시인으로 잘 알려져 있다. 시집 '진달래꽃'은 민족 고유의 한과 소월 개인적 체험인 설움의 정서를 바탕으로, 음수율을 살려 23세 때 완성한 것이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 168
+ },
+ {
+  "ko": "김수장",
+  "hanja": "金壽長",
+  "nac": 1690,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 숙종, 영조 시대의 가인(歌人). 자는 자평(字平), 호는 노가재(老歌齋). 평민 출신으로 벼슬이 겨우 병조의 서리(書吏)에 이르렀다. [[저자:김천택",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 6
+ },
+ {
+  "ko": "김시습",
+  "hanja": "金時習",
+  "nac": 1435,
+  "muerte": 1493,
+  "nacion": "조선",
+  "descripcion": "조선 초기의 문인으로 생육신의 한 사람. 본관은 강릉, 자는 열경, 호는 매월당, 법호는 설잠이다. 어린시절 세종대왕이 문학에 재능이 있는 그에게 비단을 선물하자, 비단들을 묶어서 가져갔다는 이야기가 있다. 세조의 왕위찬탈에 불만을 품고 승려로 생활하며 미친체 하여 벼슬길에 오르지 않았다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "김억",
+  "hanja": "金億",
+  "nac": 1896,
+  "muerte": null,
+  "nacion": "조선민주주의인민공화국",
+  "descripcion": "한국의 시인이다. 본명은 김희권(金熙權)이며, 호를 따라 김안서(金岸曙)로도 종종 불린다. 시의 창작 뿐만 아니라, 번역도 많이 하였다. [[저자:김소월",
+  "epoca": "moderno",
+  "dominio_publico": "desconocida",
+  "obras": 102
  },
  {
   "ko": "김영랑",
@@ -114,7 +391,20 @@
   "muerte": 1950,
   "nacion": "대한민국",
   "descripcion": "일제 강점기와 대한민국에서 활동한 시인이다. 본명은 김윤식(金允植)이다. 1930년에 [[글쓴이:정지용",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 86
+ },
+ {
+  "ko": "김유기",
+  "hanja": "金裕器",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 여항시인. 자는 대재(大哉).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 22
  },
  {
   "ko": "김유정",
@@ -123,7 +413,64 @@
   "muerte": 1937,
   "nacion": "일제 강점기",
   "descripcion": "한국 일제 강점기의 소설가이다. 본관은 청풍이며, 아명은 멱설이이다. 주로 자신의 생활이나 주변 인물을 소재로 한 소설을 썼다. 순우리말과 토속어를 많이 쓰는 문체가 특징이다.<ref>[http://100.empas.com/dicsearch/pentry.html?s=&i=119518 브리태니커백과], 2006년 6월 9일 읽어봄</ref>",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 44
+ },
+ {
+  "ko": "김육",
+  "hanja": "金堉",
+  "nac": 1580,
+  "muerte": 1658,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신, 유학자, 정치인이다. 자(字)는 백후(伯厚), 호는 잠곡(潛谷), 시호는 문정(文貞)이며, 본관은 청풍(淸風)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "김종서",
+  "hanja": "金宗瑞",
+  "nac": 1360,
+  "muerte": 1438,
+  "nacion": "조선",
+  "descripcion": "고려말 조선초의 무신이다. 자는 국경(國卿), 호는 절재(節齋)이다. 세종때 좌의정까지 지냈다. 북방개척에 공이 많았으나, 세조의 계유정난 때 사망하였다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "김창업",
+  "hanja": "金昌業",
+  "nac": 1658,
+  "muerte": 1722,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문인이다. 자는 대유(大有), 호는 노가재(老稼齋), 가재(稼齋), 석교(石郊). 김창업이 쓴 노가재연행일기를 선교사 [[저자:제임스 게일",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 3
+ },
+ {
+  "ko": "김창흡",
+  "hanja": "金昌翕",
+  "nac": 1653,
+  "muerte": 1722,
+  "nacion": "조선",
+  "descripcion": "김창흡은 조선 후기의 문신으로 학자이며 시인이다. 본관은 안동(安東). 자는 자익(子益), 호는 삼연(三淵). 시호는 문강(文康).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "김천택",
+  "hanja": "金天澤",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 영조 때의 가인(歌人). 호는 남파(南派).  조선 숙종 때 포교(捕校)를 지냈으며 시조도 잘 지어서 《청구영언(靑丘永言)》을 편찬하였다. [[저자:김수장",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 11
  },
  {
   "ko": "김춘광",
@@ -132,6 +479,8 @@
   "muerte": 1949,
   "nacion": "",
   "descripcion": "본명은 김조성(金肇聲). 일제강점기 무성영화 변사 및 극작가.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 1
  },
  {
@@ -141,6 +490,19 @@
   "muerte": 1948,
   "nacion": "일제 강점기",
   "descripcion": "목사. 호는 추강(秋岡). 1903년 YMCA가 창설될 때 창설이사 12명 중의 2명의 한국인 중 한명<ref>[http://www.ymcakorea.org/peaceon/16028 추강(秋岡) 김필수(金弼秀) 목사]</ref>. 물산장려운동에 앞장섬.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 1
+ },
+ {
+  "ko": "김현성",
+  "hanja": "金玄成",
+  "nac": 1542,
+  "muerte": 1621,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신, 서화가. 자는 여경(餘慶), 호는 남창(南窓). [https://encykorea.aks.ac.kr/Article/E00110411 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
   "obras": 1
  },
  {
@@ -150,6 +512,8 @@
   "muerte": 1926,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기에 활동한 소설가이다. 본명은 경손(慶孫)이며, 나빈(羅彬) 또는 빈(彬)이라는 필명도 썼다. 대표작인 《벙어리 삼룡이》는 영화로도 제작되었다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 42
  },
  {
@@ -159,7 +523,20 @@
   "muerte": 1948,
   "nacion": "일제 강점기",
   "descripcion": "한국의 독립운동가, 시인, 작가이며 여성운동가, 화가였다. [[w:일본",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 14
+ },
+ {
+  "ko": "남구만",
+  "hanja": "南九萬",
+  "nac": 1629,
+  "muerte": 1711,
+  "nacion": "조선",
+  "descripcion": "조선 중기, 후기의 문신으로 영의정까지 지냈다. 자는 운로(雲路), 호는 약천(藥泉) 또는 미재(美齋). [https://encykorea.aks.ac.kr/Article/E0011809 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "남궁벽",
@@ -168,7 +545,20 @@
   "muerte": 1921,
   "nacion": "일제 강점기",
   "descripcion": "조선의 시인이다. 호는 초몽, 본관은 함열이며, 강화도에서 출생하였다. 1912년 서울 한성고등보통학교를 졸업하고, 일본 도쿄에서 공부한 후 오산중학교(五山中學校) 교사로 재직하였다. 《창조》·《폐허》 등의 문예 동인지에 인도주의적인 시를 발표하여 천재 시인이라 불리었으나 28세의 젊은 나이로 죽었다. {{위키백과 인용",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 10
+ },
+ {
+  "ko": "남이",
+  "hanja": "",
+  "nac": 1441,
+  "muerte": 1468,
+  "nacion": "조선",
+  "descripcion": "조선 시대의 정치인이자 장군이며 시호는 충무(忠武)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "노자영",
@@ -177,6 +567,8 @@
   "muerte": 1940,
   "nacion": "일제 강점기",
   "descripcion": "시인, 수필가. 호는 춘성(春城). 1922년 《백조》 동인으로 참가하였고, 34년 문예지 《신인문학》을 발간하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 6
  },
  {
@@ -186,7 +578,42 @@
   "muerte": 1957,
   "nacion": "대한민국",
   "descripcion": "일제 강점기와 대한민국의 시인이다. 1932년〈밤의 찬미〉를 발표하며 등단한 이후 《조선중앙일보》, 《조선일보》, 《매일신보》에서 기자로 근무하면서 시인으로 활동하였다. 평생 독신으로 살았으며, 개인적인 고독과 슬픔의 정서가 작품에 부드럽게 표현되어 있다. 전통 문화와 농촌의 정서가 어우러진 소박한 서정성과 현실에 초연한 비정치성이 작품의 특징이다. 그러나 태평양 전쟁 중에는 전쟁을 찬양하고 전사자를 칭송하는 선동적이고 정치적인 시들을 발표하기도 하였다. {{위키백과 인용",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 94
+ },
+ {
+  "ko": "다복",
+  "hanja": "多福",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선의 기생. 본명은 미상이다. 시조 한 수가 《해동가요(海東歌謠)》이 실려 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "류자신",
+  "hanja": "유자신, 柳自新",
+  "nac": 1541,
+  "muerte": 1612,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 지언(止彦). 광해군의 장인으로 문양부원군이 되었다. [https://encykorea.aks.ac.kr/Article/E0041779 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "매화",
+  "hanja": "梅花",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선의 기생. 평양에서 활동하였으며, 《청구영언》에 8수의 시조가 전한다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "민태원",
@@ -195,7 +622,31 @@
   "muerte": 1935,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 언론인 겸 소설가이다. 호는 우보(牛步).",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 1
+ },
+ {
+  "ko": "박계현",
+  "hanja": "朴啓賢",
+  "nac": 1524,
+  "muerte": 1580,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 군옥(君沃), 호는 관원(灌園) 또는 근사재(近思齋). [https://encykorea.aks.ac.kr/Article/E0020538 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "박영수",
+  "hanja": "朴英秀",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "자는 사준(士俊).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 3
  },
  {
   "ko": "박영희",
@@ -204,6 +655,8 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "본명은 박거복(朴巨福). 호는 회월(懷月). 사회주의 성향의 작가였다가 후에 변절하여 친일반민족행위를 하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 1
  },
  {
@@ -213,7 +666,20 @@
   "muerte": 1938,
   "nacion": "일제 강점기",
   "descripcion": "한국 일제 강점기의 시인이자, 번역가, 문학 평론가이다. 아호는 용아(龍兒)이다. 생전에는 작품집을 내보지 못했고, 사후에야 작품집이 출판되었다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 72
+ },
+ {
+  "ko": "박인로",
+  "hanja": "朴仁老",
+  "nac": 1561,
+  "muerte": 1642,
+  "nacion": "조선",
+  "descripcion": "조선의 시인이자 무신. 본관은 안동(安東), 자는 덕옹(德翁), 호는 노계(盧溪), 무하옹(無何翁). [[저자:정철",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 16
  },
  {
   "ko": "박인환",
@@ -222,7 +688,31 @@
   "muerte": 1956,
   "nacion": "대한민국",
   "descripcion": "한국 1950년대의 대표적인 모더니즘 시인이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 3
+ },
+ {
+  "ko": "박태보",
+  "hanja": "朴泰輔",
+  "nac": 1654,
+  "muerte": 1689,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 사원(士元), 호는 정재(定齋). 인현왕후 폐위에 반대하다 유배 가던 도중 사망하였다.[https://encykorea.aks.ac.kr/Article/E0021301 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "박팽년",
+  "hanja": "朴彭年",
+  "nac": 1417,
+  "muerte": 1456,
+  "nacion": "조선",
+  "descripcion": "조선의 문신이다. 본관은 순천(順天), 호는 취금헌(醉琴軒), 시호는 충정(忠正)이다. [[w:조선 단종",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 44
  },
  {
   "ko": "박헌영",
@@ -231,6 +721,30 @@
   "muerte": 1956,
   "nacion": "대한민국",
   "descripcion": "대한민국의 독립운동가이자 언론인, 사상가, 정치인이며 반기독교주의 사상가이다. 해방 후 남조선로동당을 창당했다. 이후 월북해서 조선민주주의인민공화국에서는 건국 전 북조선임시인민위원회 부 위원장과 건국 후 조선민주주의인민공화국 부수상 겸 외무성을 지냈다. 일제 강점기 당시 [[조선공산당]] 조직 및 항일 활동을 하다 여러번 체포와 투옥, 석방을 반복하기도 하였다. 별칭은 김성삼, 이두수이고 호는 이정이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 1
+ },
+ {
+  "ko": "박효관",
+  "hanja": "朴孝寬",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 가객으로 [[저자:안민영",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 5
+ },
+ {
+  "ko": "박후웅",
+  "hanja": "朴後雄",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 후기 가객으로 계면조 소용이(搔聳伊) 양식의 창시자. 자는 군필(君弼).",
+  "epoca": "clasico",
+  "dominio_publico": true,
   "obras": 1
  },
  {
@@ -240,6 +754,8 @@
   "muerte": 1931,
   "nacion": "일제 강점기",
   "descripcion": "아동 문화 운동가이며, 사회 운동가, 아동 문학가이다. 호는 소파(小波)이다. 필명은 잔물, 소파(小波), 소파생, SP, SP生, CWP, CW生, 목성(牧星), 북극성(北極星) 등이 있다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 77
  },
  {
@@ -249,7 +765,20 @@
   "muerte": 1939,
   "nacion": "일제 강점기",
   "descripcion": "일제강점기에 활동한 한국의 여성 소설가",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 5
+ },
+ {
+  "ko": "변계량",
+  "hanja": "卞季良",
+  "nac": 1369,
+  "muerte": 1430,
+  "nacion": "조선",
+  "descripcion": "고려 말 조선 초의 문신이다. 본관은 밀양(密陽)이며, 자는 거경(巨卿), 호는 춘정(春亭)이다. 예조판서를 지내고, 20년 동안 집현전 대제학을 역임하였다. 시호는 문숙(文肅)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "변영로",
@@ -258,7 +787,174 @@
   "muerte": 1961,
   "nacion": "대한민국",
   "descripcion": "[[w:변영로",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 27
+ },
+ {
+  "ko": "서견",
+  "hanja": "徐甄",
+  "nac": null,
+  "muerte": null,
+  "nacion": "고려",
+  "descripcion": "고려 말의 문신이다. 호는 시은(市隱). 정몽주가 피살되고 이성계 일파에게 유배되었다. 조선이 건국되자 은거하였다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "서경덕",
+  "hanja": "",
+  "nac": 1489,
+  "muerte": 1546,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 학자이다. 자는 가구(可久), 호는 복재(復齋), 화담(花潭)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "서익",
+  "hanja": "徐益",
+  "nac": 1542,
+  "muerte": 1587,
+  "nacion": "조선",
+  "descripcion": "조선 전, 중기의 문신. 자는 군수(君受). 호는 만죽(萬竹) 또는 만죽헌(萬竹軒). [https://encykorea.aks.ac.kr/Article/E0028127 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "성삼문",
+  "hanja": "成三問",
+  "nac": 1418,
+  "muerte": 1456,
+  "nacion": "조선",
+  "descripcion": "조선초의 문신이자 학자이다. 자는 근보(謹甫)·눌옹(訥翁), 호는 매죽헌(梅竹軒) 또는 매죽당(梅竹堂)이다. 사육신의 한 명이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "성세창",
+  "hanja": "成世昌",
+  "nac": 1481,
+  "muerte": 1548,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 번중(蕃仲), 호는 돈재(遯齋).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "성수침",
+  "hanja": "成守琛",
+  "nac": 1493,
+  "muerte": 1564,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 학자. 스승 조광조가 사사되자 은거하였다. 자는 중옥(仲玉), 호는 청송(聽松).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "성여완",
+  "hanja": "成汝完",
+  "nac": 1309,
+  "muerte": 1397,
+  "nacion": "고려",
+  "descripcion": "고려 후기의 문신. 호는 이헌(怡軒).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "성운",
+  "hanja": "成運",
+  "nac": 1497,
+  "muerte": 1579,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 학자. 자는 건숙(健叔), 호는 대곡(大谷).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "성혼",
+  "hanja": "成渾",
+  "nac": 1535,
+  "muerte": 1598,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신, 작가, 시인이며 성리학자, 철학자, 정치인이다. 자(字)는 호원(浩原), 호는 우계(牛溪), 또는 묵암(默庵)이고 시호는 문간(文簡)이며 본관은 창녕이다. 기호학파의 종주의 한사람이고 [[저자:이이",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "소백주",
+  "hanja": "小栢舟",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 광해군 때의 평양 기생.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "송순",
+  "hanja": "宋純",
+  "nac": 1493,
+  "muerte": 1582,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 수초(遂初) 또는 성지(誠之).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 3
+ },
+ {
+  "ko": "송시열",
+  "hanja": "",
+  "nac": 1607,
+  "muerte": 1689,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신이자, 성리학자, 사상가, 작가, 시인이다. 본관은 은진, 자는 영보(英甫), 아명은 성뢰(聖賚), 성래(聖來), 호는 우암(尤庵)·우재(尤齋)·교산노부(橋山老夫)·남간노수(南澗老叟)·화양동주(華陽洞主)·화양부자(華陽夫子), 시호는 문정(文正)이다. 효종, 현종 두 국왕의 왕자 시절 가르친 스승이기도 하다. 별칭은 대로(大老), 송자(宋子), 송부자(宋夫子)이다, 시호는 문정(文正)이다. 예송 논쟁 당시 서인 측 주요 논객의 한사람으로, 효종과 효종비 인선왕후를 차남과 차자부로 봤다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "송이",
+  "hanja": "",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선의 기생. 본명은 미상이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "송인",
+  "hanja": "宋寅",
+  "nac": 1517,
+  "muerte": 1584,
+  "nacion": "조선",
+  "descripcion": "조선 중종의 사위이다. 자는 명중(明仲)이고 호는 이암(頤庵)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "송종원",
+  "hanja": "宋宗元",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "자는 군성(君星). 시조 몇 수가 남아 있지만 저자에 대해 알려진 것이 거의 없다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "신채호",
@@ -267,7 +963,20 @@
   "muerte": 1936,
   "nacion": "일제 강점기",
   "descripcion": "독립 운동가이자, 언론인, 역사학자, 소설가이다. 호는 단재(丹齋), 일편단생(一片丹生), 단생(丹生)이다. 필명은 금협산인(錦頰山人), 무애생(無涯生), 열혈생(熱血生), 한놈, 검심(劍心), 적심(赤心), 연시몽인(燕市夢人)이다. 가명은 유맹원(劉孟源)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 3
+ },
+ {
+  "ko": "신흠",
+  "hanja": "申欽",
+  "nac": 1566,
+  "muerte": 1628,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 경숙(敬叔). 호는 현헌(玄軒), 상촌(象村), 현옹(玄翁), 방옹(放翁). [https://encykorea.aks.ac.kr/Article/E0033602 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "심훈",
@@ -276,6 +985,8 @@
   "muerte": 1936,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 작가, 기자, 영화인.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 80
  },
  {
@@ -285,7 +996,31 @@
   "muerte": 1926,
   "nacion": "일제 강점기",
   "descripcion": "조선 말기와 일제 강점기의 저술가이다. 경기도 고삼에서 출생했다. 1911년부터 약 2년간 청도 군수를 역임하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 4
+ },
+ {
+  "ko": "안민영",
+  "hanja": "",
+  "nac": 1816,
+  "muerte": 1885,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 가객으로 [[저자:박효관",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 7
+ },
+ {
+  "ko": "안정",
+  "hanja": "安珽",
+  "nac": 1494,
+  "muerte": 1548,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 정연(挺然), 호는 죽창(竹窓)",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "양건식",
@@ -294,6 +1029,63 @@
   "muerte": 1944,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 소설가. 번역가이다. 특히 중국 희곡을 상당수 번역하였다. 백화(白華), 국여(菊如)라는 필명도 사용하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 1
+ },
+ {
+  "ko": "양녕대군",
+  "hanja": "讓寧大君",
+  "nac": 1394,
+  "muerte": 1462,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 왕자, 정치인, 시인, 작가이다. [[w:조선 태종",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 8
+ },
+ {
+  "ko": "양응정",
+  "hanja": "梁應鼎",
+  "nac": 1519,
+  "muerte": 1581,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 공섭(公燮), 호는 송천(松川). [https://encykorea.aks.ac.kr/Article/E0035701 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "어우동",
+  "hanja": "於宇同",
+  "nac": null,
+  "muerte": 1480,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 왕족 출신 기생, 시인, 작가이다. 왕족 태강수 이동과 결혼하였으나 은장이와 간통했다는 혐의로 이혼당한 뒤 기생으로 활동하며 여러 사대부와 교류, 여러 남성과 사귀었고, 그의 시, 거문고 등의 재주를 높이 사서 당대의 명사와 유생, 부녀자들까지 그의 집에 수시로 출입하였다. 단순한 시문과 서신을 주고받는 사이와 연인 등 다양한 사람들이 존재했으며, 이혼한 뒤였는데도 왕족의 아내였다는 이유로 간통죄를 이유로 사형당한다. 어우동(於宇同) 또는 어을우동(於乙宇同)으로도 부르며 본래의 성은 박씨이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "엄흔",
+  "hanja": "",
+  "nac": 1508,
+  "muerte": 1543,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 계소(啓昭) 호는 십성당(十省堂)",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "오경화",
+  "hanja": "吳景化, 吳景華",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 가객으로 동국 명가(名歌)였다고 한다. 자는 자형(子亨 또는 子衡)",
+  "epoca": "clasico",
+  "dominio_publico": true,
   "obras": 1
  },
  {
@@ -303,6 +1095,8 @@
   "muerte": 1946,
   "nacion": "일제 강점기",
   "descripcion": "본명은 오희병(吳熙秉)이며 일도(一島)는 아호이다. 본관은 낙안(樂安)이며 경상북도 영양에서 출생하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 36
  },
  {
@@ -312,7 +1106,75 @@
   "muerte": 1951,
   "nacion": "일제 강점기",
   "descripcion": "1930년대에 유행하던 모더니즘 경향을 따르며 작품 활동을 시작하였고 낭만, 시인부락, 자오선 동인으로 활동하면서 서정적인 시와 동시 등을 발표하였으나, 해방 이후 급격한 변화를 보이면서 현실 참여적인 시들을 창작하던 중 월북했다. [[저자:서정주",
-  "obras": 67
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 68
+ },
+ {
+  "ko": "왕방연",
+  "hanja": "王邦衍",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선초의 문신. 세조 때 의금부도사였던 때문에, 단종을 영월로 귀양보낼 때 호송했다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "우탁",
+  "hanja": "禹倬",
+  "nac": 1262,
+  "muerte": 1342,
+  "nacion": "고려",
+  "descripcion": "고려 후기의 문신. 자는 천장(天章) 또는 탁보(卓甫, 卓夫). 호는 백운(白雲) 또는 단암(丹巖).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "원천석",
+  "hanja": "元天錫",
+  "nac": null,
+  "muerte": null,
+  "nacion": "고려",
+  "descripcion": "고려 말기와 조선 초기의 학자. 자는 자정(子正), 호는 운곡(耘谷). 고려 말기에 정치가 문란해지자 치악산(雉嶽山)에 들어가 농사를 지으며 숨어 살았다. 조선 태종의 스승으로서 태종이 즉위한 뒤에 그를 찾아 벼슬을 권하였으나 응하지 않았다. 한시집 2권이 전한다. 한편 야사 6권을 저술하였으나 국사와 다른 것이 많아 그의 증손이 화가 두려워 불태웠다고 한다. {{글로벌 인용",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "월산대군",
+  "hanja": "月山大君",
+  "nac": 1454,
+  "muerte": 1488,
+  "nacion": "조선",
+  "descripcion": "조선의 제9대 왕인 [[저자:조선 성종",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "유성원",
+  "hanja": "柳誠源",
+  "nac": null,
+  "muerte": 1456,
+  "nacion": "조선",
+  "descripcion": "조선 전기 문신. 자는 태초(太初), 호는 낭간(琅玕). 사육신의 한 명.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "유희경",
+  "hanja": "劉希慶",
+  "nac": 1545,
+  "muerte": 1636,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신이자 시인이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "윤곤강",
@@ -321,6 +1183,8 @@
   "muerte": 1949,
   "nacion": "대한민국",
   "descripcion": "본명은 붕원(朋遠). 충남 서산(瑞山) 출생. 초기에는 카프(KAPF)파의 한 사람으로 시를 썼으나 곧 암흑과 불안, 절망을 노래하는 퇴폐적 시풍을 띠게 되었고 풍자적인 시를 썼다. 그러나 해방후에는 전통적 정서에 대한 애착과 탐구로 기울어지기 시작하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 92
  },
  {
@@ -330,6 +1194,8 @@
   "muerte": 1955,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기에 주로 활동한 소설가 겸 평론가, 영화제작자이다. 호는 효봉(曉峰)이며, 효봉산인(曉峰山人)이라는 필명도 사용했다",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 2
  },
  {
@@ -339,6 +1205,8 @@
   "muerte": 1945,
   "nacion": "일제 강점기",
   "descripcion": "한국 일제 강점기의 시인이다. 본관은 파평(坡平), 아호는 해환(海煥)이다. 1941년 연희전문학교 문과를 졸업하였고, 작품집을 내려 했으나 뜻을 이루지 못하였다. 1942년 일본으로 유학을 떠났다가 1943년 사상범으로 체포되어, 1945년 후쿠오카 형무소에서 옥사하였다. 1948년 유고 시집 《하늘과 바람과 별과 시》가 출판되었다. {{위키백과 인용",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 117
  },
  {
@@ -348,7 +1216,31 @@
   "muerte": 1954,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기부터 활동한 대한민국의 예술인이다. 배우, 극작가, 소설가, 언론인, 영화감독, 연극 제작자, 영화 제작자 등 다양한 직업을 겸했다. 본명은 윤교중(尹敎重)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 21
+ },
+ {
+  "ko": "의천",
+  "hanja": "義天",
+  "nac": 1055,
+  "muerte": 1101,
+  "nacion": "고려",
+  "descripcion": "고려 시대의 왕족 출신 승려. 흔히 시호인 대각국사(大覺國師)라고 부른다. 해동 천태종을 세운 한국 천태종의 중흥 시조로서, 대한불교 천태종에서 3대 종조 가운데 한 사람으로 추앙받고 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이간",
+  "hanja": "李侃, 李偘",
+  "nac": 1640,
+  "muerte": 1699,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 종친. 자는 화숙(和叔), 호는 최락당(最樂堂). 선조의 증손으로 낭원군(朗原君)이라 불렸다. [https://encykorea.aks.ac.kr/Article/E0043475 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "이광수",
@@ -357,7 +1249,42 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 소설가이자, 시인, 평론가, 언론인이다. 독립 운동가이기도 했으나 친일파로 변절하였다. 본관은 전주(全州), 아명은 보경(寶鏡), 호는 춘원(春園), 장백산인(長白山人), 고주(孤舟), 외배, 올보리 등이다. 익명은 노아자, 닷뫼, 당백, 경서학인(京西學人) 등이다.<ref>[https://encykorea.aks.ac.kr/Article/E0043688 한국민족문화대백과], 2023년 12월 10일 읽어봄</ref>  한국 전쟁 당시 납치되어 조선민주주의인민공화국에서 사망하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 60
+ },
+ {
+  "ko": "이규보",
+  "hanja": "李奎報",
+  "nac": 1168,
+  "muerte": 1241,
+  "nacion": "고려",
+  "descripcion": "고려의 문장가이다. 본관은 황려(여주)이고, 초명은 인저(仁氐), 자는 춘경(春卿), 호는 백운거사(白雲居士)·백운산인(白雲山人)이며, 시호는 문순(文順)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 6
+ },
+ {
+  "ko": "이덕형",
+  "hanja": "李德馨",
+  "nac": 1561,
+  "muerte": 1613,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 명보(明甫). 호는 한음(漢陰), 쌍송(雙松), 포옹산인(抱雍散人). 오성 [[저자:이항복",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "이매창",
+  "hanja": "李梅窓",
+  "nac": 1573,
+  "muerte": 1610,
+  "nacion": "조선",
+  "descripcion": "조선 선조 때의 기생, 시인이다. 본명은 이향금(李香今). 자는 천향(天香), 호는 매창(梅窓). 계생(桂生,癸生), 계랑(桂娘,癸娘) 등으로도 불린다. [https://encykorea.aks.ac.kr/Article/E0017994 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "이명선",
@@ -366,6 +1293,19 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "충북 괴산 출신으로 청주고보 졸업뒤 경성제대 중문과를 졸업(1940년)하고 휘문고 교사를 거쳐 서울대 중문과 조교수(1946~49)를 지냈다. 해방 직후 ‘조선문화건설중앙협의회’와 ‘조선문학동맹’에서 활동했다. 학내 이념 대립 와중에 좌익으로 규정돼 교수직을 그만두었다가 인공치하에서 대학에 복귀해 몇달간 ‘반짝 총장’을 지냈다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 1
+ },
+ {
+  "ko": "이명한",
+  "hanja": "李明漢",
+  "nac": 1595,
+  "muerte": 1645,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신. 자는 천장(天章), 호는 백주(白洲)이다. [[저자:이정귀",
+  "epoca": "clasico",
+  "dominio_publico": true,
   "obras": 1
  },
  {
@@ -375,7 +1315,20 @@
   "muerte": 1960,
   "nacion": "일제 강점기",
   "descripcion": "본명은 이갑룡(李甲龍)이다. 충북 음성 출생. 다양한 경향의 소설을 썼으나 대체로 농촌/농민 소설이 유명하다. 친일반민족행위자 명단에 올라 있다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 9
+ },
+ {
+  "ko": "이복남",
+  "hanja": "李福男",
+  "nac": 1555,
+  "muerte": 1597,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 무신, 자(字)는 수보(綏甫). 1588년(선조 21) 무과(武科)에 급제, 선전관, 별장을 거쳐 1589년 무인을 불차채용할 때 [[w:성혼",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "이상",
@@ -384,7 +1337,9 @@
   "muerte": 1937,
   "nacion": "일제 강점기",
   "descripcion": "한국 일제 강점기의 시인이자 소설가이다. 본관은 강릉(江陵), 본명은 김해경(金海卿)이다. 1929년부터 1933년까지 조선총독부 내무국 건축과 기사로 근무하였다. 1930년대 한국 자의식 문학의 선구자이자, 초현실주의적 시인으로 일컬어지고 있다.<ref>[https://encykorea.aks.ac.kr/Article/E0044568 한국민족문화대백과]</ref>",
-  "obras": 85
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 86
  },
  {
   "ko": "이상화",
@@ -393,7 +1348,20 @@
   "muerte": 1943,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 시인. 호는 상화(尙火), 무량(無量), 상화(想華), 백아(白啞). 1922년 《백조》 1호에 〈말세의 희탄〉, 〈단조〉 두 편의 시를 발표하면서 등단하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 63
+ },
+ {
+  "ko": "이색",
+  "hanja": "李穡",
+  "nac": 1328,
+  "muerte": 1396,
+  "nacion": "고려",
+  "descripcion": "자는 영숙(潁叔), 호는 목은(牧隱), 시호는 문정(文情). 포은 정몽주, 야은 길재와 함께 고려 삼은(三隱)으로  불린다. 이제헌의 문인(門人)이며, 일찍이 국자감의 생원이 되어 성리학을 연구하였다. 1352년(공민왕 1년)에 공민왕에게 개혁과 관련된 건의문을 올렸으며, 다음해에 서장관으로서 원나라에 가서 회시에 합격하여 국사원 편수관을 역임하였고, 원나라 한림원이 등용되었다. 1356년 귀국하여 우간의대부(右諫議大夫)에 임명되었고, 유학에 의거한 삼년상(三年喪) 제도를 실시하였다. 보문각과 예문관의 대제학, 대사성이 되어서 성균관의 학칙을 새로 제정하고, 정몽주, 이숭인 등을 학관으로 채용하였다.  1389년 이성계가 위화도 회군을 일으키고 우왕이 쫓겨나자 창왕을 옹립하였다. 1392년 정몽주가 피실되자 그와 관련되어 금천, 여흥 등으로 유배된 뒤에 석방되었다. 조선이 개국한 뒤 [[저자:조선 태종",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "이선희",
@@ -402,7 +1370,75 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 여자 소설가로, 1911년 함경남도 함흥에서 태어나 1934년 단편 <불야여인(不夜女人): 가등(街燈)>을 [중앙(中央)] 12월호에 발표하고, 1936년 [신가정] 6월호에 <오후 11시>를 발표하여 문단에 등단하였고, 1930년대 후반에 주로 활약하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 1
+ },
+ {
+  "ko": "이수형",
+  "hanja": "李秀亨",
+  "nac": 1435,
+  "muerte": 1528,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신, 자(字)는 영보(英甫), 호는 도촌(桃村), 별호는 공북헌(拱北軒)이다. [[음서]]로 출사하여 전생서령, 평시서령을 지냈으나 단종이 강제로 양위하자 벼슬을 버리고 원호, 조여 등과 함께 치악산에 올라 다시는 관직에 나가지 않을 것을 맹세한뒤 내려와 영천 도촌에 은거하였다. 세조는 여러차례 관직과 토지, 노비를 내리고 불렀으나 모두 거절했다. 성종 때 다시 작첩이 내려졌으나 역시 거절하였다. 단종이 죽자 3년상을 마쳤으며 소백산에 들어가 삼면은 벽이고 북을 향해 문이 하나 있는 집을 짓고 평생을 은거하니 이는 북쪽은 단종의 능침이 있는곳이었다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이순신",
+  "hanja": "李舜臣",
+  "nac": 1545,
+  "muerte": 1598,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 무관. 본관은 덕수, 자는 여해(汝諧), 시호는 충무(忠武). 생전에 임진왜란 동안 《난중일기(亂中日記)》를 기록하였고, 사후에 유고 전집 《충무공이순신전서(忠武公李舜臣全書)》이 편찬되었다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "이안눌",
+  "hanja": "李安訥",
+  "nac": 1571,
+  "muerte": 1637,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신. 자민(子敏) 호는 동악(東岳)",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이양원",
+  "hanja": "李陽元",
+  "nac": 1526,
+  "muerte": 1592,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 백춘(伯春), 호는 노저(鷺渚).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이완 (1602년)",
+  "hanja": "李浣",
+  "nac": 1602,
+  "muerte": 1674,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 무인. 자는 징지(澄之), 호는 매죽헌(梅竹軒). 효종 때 북벌 계획을 추진한 것으로 알려져 있어 역사 소설 등에 자주 언급된다. [https://encykorea.aks.ac.kr/Article/E0045230 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이용구",
+  "hanja": "李容玖",
+  "nac": 1892,
+  "muerte": 1944,
+  "nacion": "일제 강점기",
+  "descripcion": "한국의 한학자이다. 어렸을 때, 한학을 공부하여 한자로 된 글과 시를 남겼다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 2
  },
  {
   "ko": "이육사",
@@ -411,6 +1447,8 @@
   "muerte": 1944,
   "nacion": "일제 강점기",
   "descripcion": "한국의 시인이며 독립 운동가이다. 본명은 이원록(李源祿), 이원삼(李源三)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 59
  },
  {
@@ -420,6 +1458,8 @@
   "muerte": 1935,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 소설가 겸 언론인이다. 호가 성해(星海)여서 '이성해'라는 필명도 자주 썼다. 조선일보, 동아일보 학예부장을 거쳐 총독부 기관지인 매일신보 편집국장 대리로 재직했다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 10
  },
  {
@@ -429,6 +1469,8 @@
   "muerte": 1916,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 언론이이자 소설가. 1900년 일본에 유학하여 도쿄 정치 학교에서 3년 동안 수학하였다. 1904년 러일 전쟁이 일어나자 일본 육군의 통역으로 발탁되었다. 1906년에 《국민신보》와 《만세보》 주필이 되었으며, 소설 《혈의 누》를 썼다. 다음 해인 1907년에 《대한신문》 사장이 되었다. 1910년 8월 4일 일본어를 하지 못했던 이완용 대신 일본에 가서 통감부 외사국장이던 고마츠(小松綠)를 만나 한일합병을 교섭하였다. 이인직이 다리를 놓아 8월 16일 이완용과 조중응(趙重應)이 통감 관저를 방문하고, 8월 22일 병합 조약을 조인하였다. 1916년 11월 이인직이 죽자, 총독부는 병합 당시의 공로에 대한 상여금으로 450엔의 장례비를 교부하였다. {{위키백과 인용",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 5
  },
  {
@@ -438,16 +1480,31 @@
   "muerte": 1929,
   "nacion": "일제 강점기",
   "descripcion": "한국의 시인이다. 호는 고월(古月)이다. 1929년 11월 대구 자택에서 음독 자살하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 15
  },
  {
-  "ko": "이재면",
-  "hanja": "李載冕",
-  "nac": 1845,
-  "muerte": 1912,
+  "ko": "이정귀",
+  "hanja": "李廷龜 (이정구)",
+  "nac": 1564,
+  "muerte": 1635,
   "nacion": "조선",
-  "descripcion": "흥선대원군의 장남, 고종의 형으로 친일반민족행위자에 올라 있다. 자는 무경(武卿), 호는 우석(又石). 순종 때 이희(李熹)로 개명하였다.",
+  "descripcion": "조선 중기의 문신. 자는 성징(聖徵). 호는 월사(月沙), 보만당(保晩堂), 치암(癡菴), 추애(秋崖), 습정(習靜). [https://encykorea.aks.ac.kr/Article/E0045805 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
   "obras": 1
+ },
+ {
+  "ko": "이정신",
+  "hanja": "李廷藎",
+  "nac": 1685,
+  "muerte": 1737,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 학자. 자는 국경(國卿), 호는 백운재(白雲齋).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 4
  },
  {
   "ko": "이정호",
@@ -456,7 +1513,108 @@
   "muerte": 1939,
   "nacion": "일제 강점기",
   "descripcion": "아동 문화 운동가이며, 아동 문학가이다. 호는 미소(微笑)이며, 소파 [[저자:방정환",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 3
+ },
+ {
+  "ko": "이제신",
+  "hanja": "李濟臣",
+  "nac": 1536,
+  "muerte": 1583,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 몽응(夢應), 호는 청강(淸江).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이조년",
+  "hanja": "李兆年",
+  "nac": 1269,
+  "muerte": 1343,
+  "nacion": "고려",
+  "descripcion": "고려 중기의 문신이다. 본관은 성주(星州). 자는 원로(元老), 호는 매운당(梅雲堂)·백화헌(百化軒).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이중집",
+  "hanja": "李仲集",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이지란",
+  "hanja": "李之蘭",
+  "nac": 1331,
+  "muerte": 1402,
+  "nacion": "조선",
+  "descripcion": "여진 출신 무인으로, 조선 건국 개국 공신. 본성은 '퉁'이며, 자는 식형(式馨).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이직",
+  "hanja": "李稷",
+  "nac": 1362,
+  "muerte": 1431,
+  "nacion": "조선",
+  "descripcion": "고려 말, 조선 전기의 문신. 자는 우정(虞庭), 호는 형재(亨齋).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "이태준",
+  "hanja": "李泰俊",
+  "nac": 1904,
+  "muerte": null,
+  "nacion": "일제 강점기",
+  "descripcion": "한국의 소설가이며 아호는 상허(尙虛)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "desconocida",
+  "obras": 1
+ },
+ {
+  "ko": "이항복",
+  "hanja": "李恒福",
+  "nac": 1556,
+  "muerte": 1618,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 자상(子常). 호는 필운(弼雲), 백사(白沙), 동강(東岡). 오성부원군(鰲城府院君)이 되어 '오성'이 호처럼 불렸다. 한음 [[저자:이덕형",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 4
+ },
+ {
+  "ko": "이현보",
+  "hanja": "李賢輔",
+  "nac": 1467,
+  "muerte": 1555,
+  "nacion": "조선",
+  "descripcion": "조선 연산군, 중종 때의 문신이자 학자이다. 자는 비중(棐仲), 호는 농암(聾巖), 설빈옹(雪賓翁)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "이황",
+  "hanja": "李滉",
+  "nac": 1501,
+  "muerte": 1570,
+  "nacion": "조선",
+  "descripcion": "조선 명종, 선조 시대의 명신. 정치보다는 학자 지향형 인물이다. 자는 경호(景浩), 호는 퇴계(退溪-퇴거계상[退居溪上]의 줄임말), 본관은 진성(眞城)이며, 시호는 문순(文純)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "이효석",
@@ -465,7 +1623,64 @@
   "muerte": 1942,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 소설가. 호는 가산(可山). 강원 평창(平昌) 출생. 1928년에 《조선지광(朝鮮之光)》에 단편 《도시와 유령》을 발표하면서 등단하였다. 동인회 구인회(九人會)에 참여하여 《돈(豚)》, 《수탉》 등 향토색이 짙은 작품을 발표하였다. 1934년에 평양 숭실전문학교 교수가 된 후에는 《산》, 《들》 등 자연과의 교감을 수필적인 필체로 유려하게 묘사한 작품들을 발표했다. 1936년에는 1930년대 조선 시골 사회를 아름답게 묘사한 《메밀꽃 필 무렵》을 발표하였다. 향토적인 작품들과 달리 이효석의 삶은 전원이나 시골과는 거리가 멀었으며, 서구적인 분위기를 풍기는 《장미 병들다》, 동성애를 다룬 《화분(花粉)》 등을 계속 발표하여 성(性) 본능과 개방을 추구한 새로운 작품 경향으로 주목을 끌기도 하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 80
+ },
+ {
+  "ko": "이후백",
+  "hanja": "李後白",
+  "nac": 1520,
+  "muerte": 1578,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 계진(季眞), 호는 청련(靑蓮). 《청련집》에 소상팔경(瀟湘八景) 연시조가 남아 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "임노월",
+  "hanja": "林蘆月",
+  "nac": null,
+  "muerte": null,
+  "nacion": "일제 강점기",
+  "descripcion": "한국의 소설가ㆍ평론가. 본명은 임장화(林長和)",
+  "epoca": "moderno",
+  "dominio_publico": "desconocida",
+  "obras": 1
+ },
+ {
+  "ko": "임의직",
+  "hanja": "任義直",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "자는 백형(伯亨). 거문고 소리가 세상에서 으뜸이었다고 한다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "임제",
+  "hanja": "林悌",
+  "nac": 1549,
+  "muerte": 1587,
+  "nacion": "조선",
+  "descripcion": "조선의 문신이자 시인. 본관은 나주. 자는 자순(子順). 호는 백호(白湖), 풍강(楓江), 소치(嘯癡), 벽산(碧山), 겸재(謙齋).<ref>[https://encykorea.aks.ac.kr/Article/E0047637 한국민족문화대백과]</ref> 동서의 당파 싸움을 개탄하여 관직을 버리고, 여생을 명산을 찾아 다니며 보냈다.<ref>[http://100.naver.com/100.nhn?docid=130706 두산백과사전]</ref>",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "임진",
+  "hanja": "林晉",
+  "nac": 1526,
+  "muerte": 1587,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 무신. 자는 희선(希善).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "임화",
@@ -474,7 +1689,75 @@
   "muerte": 1953,
   "nacion": "일제 강점기",
   "descripcion": "시인이며 문학평론가, 정치가이다. 서울 출신이며, 본명은 임인식(林仁植)이며, 아호(雅號)는 쌍수대인(雙樹臺人), 성아(星兒), 청로(靑爐)이다. 그 외에도 임화(林華), 김철우(金鐵友), 박성근 등의 필명을 사용했다. 조선프롤레타리아예술가동맹(카프)의 멤버로 활동하였으며, 해방 이후에는 정계에 진출하여 조선공산당 재건운동과 건국준비위원회 활동, 남조선로동당 창당 활동 등에 참여했다. 휴전 직후 미제 간첩 혐의 및 국가변란죄로 숙청되었다. 2000년대 초반 기밀해제된 자료에 따르면 실제로 미국 방첩대의 정보원으로 등록돼 있었음이 밝혀지기도 했다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 44
+ },
+ {
+  "ko": "장만",
+  "hanja": "張晩",
+  "nac": 1566,
+  "muerte": 1629,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 호고(好古), 호는 낙서(洛西). [https://encykorea.aks.ac.kr/Article/E0048435 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "장혼",
+  "hanja": "張混",
+  "nac": 1759,
+  "muerte": 1828,
+  "nacion": "조선",
+  "descripcion": "조선 후반의 위항 시인이자 서적 편찬자로 중인 출신이다. 인왕산 기슭에 살았다. 오언시나 칠언시뿐 아니라 고체시 역시 잘 썼다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "정구",
+  "hanja": "鄭逑",
+  "nac": 1643,
+  "muerte": 1620,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신으로, 임진왜란 때의 의병장이다. 자(字)는 도가(道可), 가보(可父). 호는 한강(寒岡)·회연야인(檜淵野人).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "정극인",
+  "hanja": "丁克仁",
+  "nac": 1401,
+  "muerte": 1481,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문인으로, 문집 불우헌집(不憂軒集)이 남아 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "정두경",
+  "hanja": "鄭斗卿",
+  "nac": 1597,
+  "muerte": 1673,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 군평(君平), 호는 동명(東溟). [https://encykorea.aks.ac.kr/Article/E0050114 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "정몽주",
+  "hanja": "鄭夢周",
+  "nac": 1337,
+  "muerte": 1392,
+  "nacion": "고려",
+  "descripcion": "고려의 문신이자 유학자이다. 자는 달가(達可), 호는 포은(圃隱)이다. 삼은(三隱)의 한명으로 잘 알려져 있다. 저서로 문집 《포은집》이 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "정순철",
@@ -483,7 +1766,20 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "작곡가",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 6
+ },
+ {
+  "ko": "정온",
+  "hanja": "鄭蘊",
+  "nac": 1569,
+  "muerte": 1641,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신이다. 자는 휘원(輝遠), 호는 동계(桐溪)ㆍ고고자(鼓鼓子).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "정인택",
@@ -492,6 +1788,8 @@
   "muerte": 1952,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기에 《매일신보》, 《문장》 기자를 지내면서, 사소설, 심리소설 위주로 약 40여 편의 작품을 발표했다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 4
  },
  {
@@ -501,7 +1799,42 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "한국의 대표적 서정시인이다. 아호는 지용. 대한민국에서는 납북 여부와 사인이 모호하여 이름이 '정X용'으로 표기되고 그의 시가 금기시 되었다가, 1988년 해금되어 국어 교과서에도 수록되었다. {{위키백과 인용",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 120
+ },
+ {
+  "ko": "정철",
+  "hanja": "鄭澈",
+  "nac": 1536,
+  "muerte": 1593,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 시인이자 문신. 본관은 연일(延日), 자는 계함(季涵), 호는 송강(松江), 시호는 문청(文淸). [[저자:윤선도",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 12
+ },
+ {
+  "ko": "정충신",
+  "hanja": "鄭忠信",
+  "nac": 1576,
+  "muerte": 1636,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 무신이다. 본관은 나주(羅州). 자는 가행(可行), 호는 만운(晩雲).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "정태화",
+  "hanja": "鄭太和",
+  "nac": 1602,
+  "muerte": 1673,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 유춘(囿春), 호는 양파(陽坡). [https://encykorea.aks.ac.kr/Article/E0051056 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "조기천",
@@ -510,7 +1843,97 @@
   "muerte": 1951,
   "nacion": "조선민주주의인민공화국",
   "descripcion": "일제 강점기에 태어나 러시아와 조선민주주의인민공화국에서 활동한 시인이다. 어린 시절에서 시베리아로 이주하여, 소년 시절부터 소련의 지방 신문이나 잡지에 짤막한 시를 발표하였다. 대학을 졸업하고 중앙 아시아에 있는 조선사범대학 교원으로 근무하였고, 해방이 되자 북한으로 돌아와 조선신문사 문예부에서 활동하였다. 한국 전쟁이 일어나자 북조선군 종군 작가로 참전하였다. 1951년 평양에서 미군의 폭격을 맞아 사망한 것으로 알려졌다. 1947년에 발표한 서사시 《백두산》은 조선민주주의인민공화국의 ‘혁명 사상’을 표현한 기념비적 작품으로 평가된다.<ref>[http://encykorea.aks.ac.kr/Contents/Index?contents_id=E0071352 ≪백두산(白頭山)≫] 한국민족문화대백과 - 한국학중앙연구원</ref>",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 12
+ },
+ {
+  "ko": "조명리",
+  "hanja": "趙明履",
+  "nac": 1697,
+  "muerte": 1756,
+  "nacion": "조선",
+  "descripcion": "조선 후기 문신. 자는 자는 중례(仲禮). 호는 노강(蘆江), 도천(道川).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조선 단종",
+  "hanja": "",
+  "nac": 1441,
+  "muerte": 1457,
+  "nacion": "조선",
+  "descripcion": "조선의 제6대 왕이다. 휘는 홍위(弘暐). 문종의 아들로 10세에 왕위에 올랐다가 [[저자:조선 세조",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조선 숙종",
+  "hanja": "肅宗",
+  "nac": 1661,
+  "muerte": 1720,
+  "nacion": "조선",
+  "descripcion": "조선의 제19대 임금(재위 1674년-1720년)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "조선 태종",
+  "hanja": "太宗",
+  "nac": 1367,
+  "muerte": 1422,
+  "nacion": "조선",
+  "descripcion": "조선의 3대 임금이다. 휘는 방원(芳遠), 자는 유덕(遺德), 시호는 태종공정성덕신공건천체극대정계우문무예철성렬광효대왕(太宗恭定聖德神功建天體極大正啓佑文武睿哲成烈光孝大王). 태조와 신의왕후의 다섯 번째 아들이다. 태조가 계비 신덕왕후의 소생인 방석을 세자로 책봉하자 불만을 품고, 1차 왕자의 난을 일으켜 정권을 잡았다. 태조는 둘째 아들 정종에게 왕위를 양위하였고, 정종은 방원을 세자로 책봉하였다. 1400년 정종의 양위를 받아 임금으로 즉위하였다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조선 효종",
+  "hanja": "孝宗",
+  "nac": 1619,
+  "muerte": 1659,
+  "nacion": "조선",
+  "descripcion": "조선의 17대 임금이다. 이름은 호(淏), 자는 정연(靜淵), 호는 죽오(竹梧)이다. 인조의 둘째 아들로 청나라에 볼모로 잡혀 있다 먼저 귀국한 형 봉림 대군의 사망으로 보위를 이었다. 북벌 정책을 시행한 것으로 알려져 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "조식 (1501년)",
+  "hanja": "曺植",
+  "nac": 1501,
+  "muerte": 1572,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 성리학자로, 영남학파의 거두이다. 자는 건중(楗仲), 호는 남명(南冥)이다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조존성",
+  "hanja": "趙存性",
+  "nac": 1554,
+  "muerte": 1628,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 수초(守初). 호는 용호(龍湖), 정곡(鼎谷). [https://encykorea.aks.ac.kr/Article/E0052602 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조준",
+  "hanja": "趙浚",
+  "nac": 1647,
+  "muerte": 1713,
+  "nacion": "조선",
+  "descripcion": "조선 개국 공신. 자는 명중(明仲), 호는 우재(吁齋) 또는 송당(松堂).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "조중환",
@@ -519,7 +1942,53 @@
   "muerte": 1947,
   "nacion": "일제 강점기",
   "descripcion": "대한제국과 일제 강점기의 근대 신소설 작가로 호는 일재(一齋). 주로 일본의 것을 번안하여 신소설을 썼으며, 1912년 한국 최초의 희곡 《병자삼인》을 매일신보에 연재하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 1
+ },
+ {
+  "ko": "조찬한",
+  "hanja": "趙纘韓",
+  "nac": 1572,
+  "muerte": 1631,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 선술(善述), 호는 현주(玄洲). [https://encykorea.aks.ac.kr/Article/E0052672 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조한영",
+  "hanja": "曺漢英",
+  "nac": 1608,
+  "muerte": 1670,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신. 자는 수이(守而), 호는 회곡(晦谷).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "조헌",
+  "hanja": "趙憲",
+  "nac": 1544,
+  "muerte": 1592,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신으로 임진왜란 때 의병장이다. 자는 여식(汝式), 호는 중봉(重峯), 후율(後栗), 도원(陶原).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "주의식",
+  "hanja": "朱義植",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 여항시인. 자는 도원(道源), 호는 남곡(南谷). 여항시인 [[저자:김삼현",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 5
  },
  {
   "ko": "지하련",
@@ -528,6 +1997,8 @@
   "muerte": 1960,
   "nacion": "일제 강점기",
   "descripcion": "조선민주주의인민공화국의 여성 소설가. 본명은 이현욱(李現郁)이다. 카프 출신의 문학이론가 임화의 부인으로 유명하다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 2
  },
  {
@@ -537,6 +2008,8 @@
   "muerte": 1946,
   "nacion": "일제 강점기",
   "descripcion": "호는 청오(靑吾). 『개벽』, 『별건곤(別乾坤)』, 『신여성(新女性)』, 『농민(農民)』, 『학생(學生)』 등의 주간, 기자, 편집인으로 일한 시인, 수필가, 언론인이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 1
  },
  {
@@ -546,7 +2019,20 @@
   "muerte": 1950,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기의 소설가, 극작가이다. 호는 백릉(白菱).",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 21
+ },
+ {
+  "ko": "최광유",
+  "hanja": "崔匡裕",
+  "nac": null,
+  "muerte": null,
+  "nacion": "신라",
+  "descripcion": "신라 말기의 학자이다. 당나라에 유학하여 학문에 명성이 높았는데, 당에서는 최치원·박인범 등과 함께 ‘신라 10현’이라 불렸다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "최남선",
@@ -555,6 +2041,8 @@
   "muerte": 1957,
   "nacion": "대한민국",
   "descripcion": "한국의 문인 겸 문화운동가이며 사학자이다. 한국 최초의 잡지 <소년>을 창간하고 최초의 신체시 <해에게서 소년에게>를 창작하는 등 개화기 신문화 운동의 선구자였고, 시조 부흥 운동을 지도하여 최초의 시조 시화집 <백팔번뇌>를 출판하기도 하는 등 신문화와 전통문화의 과도기를 살았던 인물이며, 3·1 운동 당시 <기미독립선언서>을 작성하기도 했다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 81
  },
  {
@@ -564,7 +2052,20 @@
   "muerte": 1932,
   "nacion": "일제 강점기",
   "descripcion": "소설가. 본명은 학송(鶴松)이며, 서해는 아호이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 23
+ },
+ {
+  "ko": "최찬",
+  "hanja": "崔纘",
+  "nac": 1554,
+  "muerte": 1624,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 문신. 자는 백승(伯承), 호는 고송(孤松).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "최찬식",
@@ -573,7 +2074,31 @@
   "muerte": 1951,
   "nacion": "일제 강점기",
   "descripcion": "일제 강점기에 활동한 소설가이다. 호는 해동초인(海東樵人), 동초(東樵)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 3
+ },
+ {
+  "ko": "최치원",
+  "hanja": "崔致遠",
+  "nac": 857,
+  "muerte": null,
+  "nacion": "신라",
+  "descripcion": "신라 말기의 문장가, 학자이다. 본관은 경주, 자는 고운(孤雲) 혹은 해운(海雲)이다. 한국어 고문(古文)으로 된 천부경(天符經) 한문 번역본과 난랑비서문(鸞郎碑序文)을 남겼다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "충담사",
+  "hanja": "忠談師",
+  "nac": null,
+  "muerte": null,
+  "nacion": "신라",
+  "descripcion": "경덕왕 때의 승려.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
  },
  {
   "ko": "한용운",
@@ -582,7 +2107,9 @@
   "muerte": 1944,
   "nacion": "일제 강점기",
   "descripcion": "한국의 시인이자, 승려, 독립 운동가이다.",
-  "obras": 117
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 126
  },
  {
   "ko": "한인택",
@@ -591,6 +2118,19 @@
   "muerte": 1939,
   "nacion": "일제 강점기",
   "descripcion": "호는 보운(步雲). 함남 이원에서 출생. 1931년 <조선일보> 장편소설 공모에 <선풍시대>가 당선되어 등단하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 1
+ },
+ {
+  "ko": "한호",
+  "hanja": "韓濩",
+  "nac": 1543,
+  "muerte": 1605,
+  "nacion": "조선",
+  "descripcion": "조선시대 사자관(寫字官), 서사관(書寫官)을 역임한 서예가. 문신. 글씨를 잘 썼다고 하며, 호인 석봉(石峯)을 딴 한석봉으로 더 잘 알려져 있다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
   "obras": 1
  },
  {
@@ -600,7 +2140,53 @@
   "muerte": 1945,
   "nacion": "일제 강점기",
   "descripcion": "서정주 등과 함께 『시인부락』파로 활동하던 시인.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 2
+ },
+ {
+  "ko": "허균",
+  "hanja": "許筠",
+  "nac": 1569,
+  "muerte": 1618,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신이자 학자, 시인, 소설가. 본관은 양천(陽川), 자는 단보(端甫), 호는 교산(蛟山), 성소(惺所), 백월거사(白月居士). [[저자:허난설헌",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "허난설헌",
+  "hanja": "許蘭雪軒",
+  "nac": 1563,
+  "muerte": 1589,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 시인이다. 본명은 초희(楚姬)이며, 흔히 알려진 난설헌(蘭雪軒)은 호이다. 오빠는 허봉(許篈)이며, 동생은 [[저자:허균",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 20
+ },
+ {
+  "ko": "허문일",
+  "hanja": "許文日",
+  "nac": null,
+  "muerte": null,
+  "nacion": "일제 강점기",
+  "descripcion": "『신인간』, 『천도교회월보』, 『농민』, 『어린이』 등에 동화, 동요, 시, 소설 등을 발표하였다. [[저자:방정환",
+  "epoca": "moderno",
+  "dominio_publico": "desconocida",
+  "obras": 6
+ },
+ {
+  "ko": "허정 (1621년)",
+  "hanja": "許珽",
+  "nac": 1621,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 중옥(仲玉), 호는 송호(松湖). [https://encykorea.aks.ac.kr/Article/E0063139 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 3
  },
  {
   "ko": "현진건",
@@ -609,7 +2195,20 @@
   "muerte": 1943,
   "nacion": "일제 강점기",
   "descripcion": "한국의 소설가이자 언론인. 호는 빙허(憑虛)이다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 38
+ },
+ {
+  "ko": "호석균",
+  "hanja": "扈錫均",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 후기의 가객. 호는 수앙재(壽仰齋). 중년이 되어 승려가 되었다고 한다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "홍난파",
@@ -618,6 +2217,8 @@
   "muerte": 1941,
   "nacion": "일제 강점기",
   "descripcion": "한국의 작곡가 겸 피아니스트이자 지휘자로, 본명은 홍영후(洪永厚)보다 홍난파로 더 알려져 있다. 한동안 음악평론가로 활동하면서 한국의 슈베르트라고 불리기도 하였다. 작품 중 〈봉선화〉, 〈고향의 봄〉, 〈성불사의 밤〉, 〈옛동산에 올라〉, 〈고향 생각〉등 십여 곡의 가곡과 〈오빠생각〉, 〈나뭇잎〉, 〈개구리〉 등 111개의 동요를 작곡하여 천재 작곡가로 알려졌다. 아호는 난파(蘭坡)이다. {{위키백과2",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 3
  },
  {
@@ -627,7 +2228,42 @@
   "muerte": 1947,
   "nacion": "일제 강점기",
   "descripcion": "한국의 시인. 호는 노작(露雀). 경기도 용인 출신으로 휘문의숙에서 수학하였다. 민족주의적 시각을 가진 낭만파 시인으로 평가된다. 일제 강점기 후반에 많은 시인들이 친일 시를 발표하였으나, 홍사용은 친일 시를 남기지 않았다.<br />1922년 1월 창간된 문예 동인지 《백조》(白潮)의 동인으로 활동하였다.",
+  "epoca": "moderno",
+  "dominio_publico": "si",
   "obras": 22
+ },
+ {
+  "ko": "홍서봉",
+  "hanja": "洪瑞鳳",
+  "nac": 1572,
+  "muerte": 1645,
+  "nacion": "조선",
+  "descripcion": "조선 중기의 문신. 자는 휘세(輝世), 호는 학곡(鶴谷). [https://encykorea.aks.ac.kr/Article/E0064146 한국민족문화대백과사전]",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "홍섬",
+  "hanja": "洪暹",
+  "nac": 1504,
+  "muerte": 1585,
+  "nacion": "조선",
+  "descripcion": "조선 전기의 문신. 자는 퇴지(退之), 호는 인재(忍齋).",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "홍장",
+  "hanja": "紅粧",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 초기 강릉의 기생.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
  },
  {
   "ko": "황석우",
@@ -636,6 +2272,52 @@
   "muerte": 1960,
   "nacion": "일제 강점기",
   "descripcion": "시인. 호 상아탑(象牙塔). 서울 출생. 일본 와세다(早稻田)대학 정경과 중퇴. 1920년 김억, 오상순 등과 《폐허(廢墟)》 동인. 《중외일보(中外日報)》 《조선일보》의 기자.",
-  "obras": 8
+  "epoca": "moderno",
+  "dominio_publico": "si",
+  "obras": 9
+ },
+ {
+  "ko": "황진이",
+  "hanja": "黃眞伊",
+  "nac": null,
+  "muerte": null,
+  "nacion": "조선",
+  "descripcion": "조선 중종 때(16세기 중순경) 활동했던 기생이다. 기명(妓名)은 명월(明月). 양반의 서녀라는 설과 맹인의 딸이라는 설이 있다. 신분이 기생이었기 때문에 정사(正史)에는 기록되지 않고 야사(野史)에만 기록되었다. 원래 이름은 황진(黃眞)이고 접두사 -이가 붙어 잘못 기록 되었다는 설도 있다. {{위키백과 인용",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 10
+ },
+ {
+  "ko": "황희",
+  "hanja": "黃喜",
+  "nac": 1363,
+  "muerte": 1452,
+  "nacion": "조선",
+  "descripcion": "조선초 문신이다. 자는 구부(懼夫), 호는 방촌(厖村). 조선조 재상으로 가장 이름이 높다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 1
+ },
+ {
+  "ko": "효명세자",
+  "hanja": "孝明世子",
+  "nac": 1809,
+  "muerte": 1830,
+  "nacion": "조선",
+  "descripcion": "조선 24대 임금 헌종의 부친으로 추존왕. 이름은 영(旲), 자는 덕인(德寅), 호는 경헌(敬軒), 학석(鶴石), 담여헌(淡如軒). 처음 추존 시에는 익종(翼宗)으로 불렀으나, 고종 때 황제로 추존되며 문조(文祖)로 불렀다.",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 2
+ },
+ {
+  "ko": "작자 미상",
+  "hanja": "作者未詳",
+  "nac": null,
+  "muerte": null,
+  "nacion": "",
+  "descripcion": "작자를 알 수 없는 고전 작품",
+  "epoca": "clasico",
+  "dominio_publico": true,
+  "obras": 85
  }
 ]

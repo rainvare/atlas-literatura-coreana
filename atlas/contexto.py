@@ -5,6 +5,23 @@ como «nota editorial» para distinguirla de lo que sale del análisis computaci
 """
 
 PERIODOS = [
+    {"id": "silla", "desde": 500, "hasta": 935, "clasico": True,
+     "es": "Tres Reinos y Silla unificada", "en": "Three Kingdoms and Unified Silla", "ko": "삼국·통일 신라",
+     "nota_es": "Los hyangga, canciones escritas con caracteres chinos usados por su sonido (hyangchal), son la poesía coreana más antigua conservada.",
+     "nota_en": "Hyangga, songs written with Chinese characters used for sound (hyangchal), are the oldest surviving Korean poetry.",
+     "nota_ko": "향찰로 적은 향가가 남아 있는 가장 오래된 우리 시가다."},
+    {"id": "goryeo", "desde": 935, "hasta": 1392, "clasico": True, "es": "Goryeo", "en": "Goryeo", "ko": "고려",
+     "nota_es": "Canciones de Goryeo (sogyo) transmitidas oralmente y prosa en chino clásico de letrados como Yi Gyu-bo.",
+     "nota_en": "Goryeo songs (sogyo) passed down orally, and classical Chinese prose by literati such as Yi Gyu-bo.",
+     "nota_ko": "구전된 고려 속요와 이규보 등의 한문 산문."},
+    {"id": "joseon1", "desde": 1392, "hasta": 1592, "clasico": True, "es": "Joseon temprano", "en": "Early Joseon", "ko": "조선 전기",
+     "nota_es": "Creación del alfabeto hangul (1443–1446); auge del sijo y del gasa entre los letrados.",
+     "nota_en": "Creation of the hangul alphabet (1443–1446); sijo and gasa flourish among the literati.",
+     "nota_ko": "훈민정음 창제(1443~1446). 사대부의 시조와 가사."},
+    {"id": "joseon2", "desde": 1592, "hasta": 1876, "clasico": True, "es": "Joseon tardío", "en": "Late Joseon", "ko": "조선 후기",
+     "nota_es": "Tras las invasiones japonesas y manchúes crecen la novela en hangul, el pansori y el sijo de autores no letrados.",
+     "nota_en": "After the Japanese and Manchu invasions, hangul fiction, pansori and sijo by non-elite authors grow.",
+     "nota_ko": "왜란과 호란 이후 한글 소설, 판소리, 평민 시조가 성장한다."},
     {"id": "apertura", "desde": 1876, "hasta": 1910,
      "es": "Apertura e Ilustración", "en": "Enlightenment era", "ko": "개화기",
      "nota_es": "Reformas de Gabo, prensa en hangul y «nueva novela» (신소설) entre la tradición y la modernidad.",
