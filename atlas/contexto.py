@@ -162,3 +162,57 @@ TITULOS = {
     "김유정-만무방": ("El vagabundo", "The Good-for-Nothing"), "김유정-봄봄": ("Primavera, primavera", "Spring, Spring"),
     "이육사-광야": ("La llanura", "The Wilderness"), "이육사-절정": ("El límite", "The Summit"), "이육사-청포도": ("Uvas verdes", "Green Grapes"),
 }
+
+# Formas de la literatura clásica (nota editorial: definiciones de manual, resumidas).
+FORMAS_CLASICAS = {
+    "hyangga": {"ko": "향가", "es": "Hyangga", "en": "Hyangga", "orden": 1,
+                "nota_es": "Canciones de Silla escritas con caracteres chinos usados por su sonido o su sentido (hyangchal). Son la poesía coreana más antigua que se conserva.",
+                "nota_en": "Silla songs written with Chinese characters used for their sound or meaning (hyangchal); the oldest surviving Korean poetry.",
+                "nota_ko": "향찰로 적은 신라의 노래. 현재 전하는 가장 오래된 우리 시가."},
+    "sogyo": {"ko": "고려속요", "es": "Canciones de Goryeo (sogyo)", "en": "Goryeo songs (sogyo)", "orden": 2,
+              "nota_es": "Canciones populares de Goryeo, con estribillos y temas de amor y despedida; se pusieron por escrito en hangul en Joseon.",
+              "nota_en": "Popular songs of Goryeo with refrains, on love and parting; written down in hangul during Joseon.",
+              "nota_ko": "후렴구가 있는 고려의 민간 노래. 조선 시대에 한글로 기록되었다."},
+    "sijo": {"ko": "시조", "es": "Sijo", "en": "Sijo", "orden": 3,
+             "nota_es": "Poema breve de tres versos con un giro en el último; la forma más cultivada desde fines de Goryeo hasta hoy.",
+             "nota_en": "Short three-line poem with a turn in the last line; the most cultivated form from late Goryeo to the present.",
+             "nota_ko": "세 줄로 된 짧은 정형시. 마지막 장에서 시상이 전환된다."},
+    "gasa": {"ko": "가사", "es": "Gasa", "en": "Gasa", "orden": 4,
+             "nota_es": "Poema largo en versos de dos hemistiquios, de paisaje, viaje, consejo moral o lamento; Jeong Cheol es su autor más conocido.",
+             "nota_en": "Long poem in paired half-lines on landscape, travel, moral advice or lament; Jeong Cheol is its best-known author.",
+             "nota_ko": "4음보 연속체의 긴 시가. 정철이 대표 작가다."},
+    "hansi": {"ko": "한시", "es": "Poesía en chino clásico (hansi)", "en": "Classical Chinese poetry (hansi)", "orden": 5,
+              "nota_es": "Poemas escritos en chino clásico por letrados coreanos, la lengua culta de Asia oriental hasta el siglo XIX.",
+              "nota_en": "Poems in classical Chinese by Korean literati, the learned language of East Asia until the 19th century.",
+              "nota_ko": "한문으로 지은 시. 19세기까지 동아시아 지식인의 공통 문어였다."},
+    "minyo": {"ko": "민요·잡가", "es": "Canciones populares (minyo, japga)", "en": "Folk songs (minyo, japga)", "orden": 6,
+              "nota_es": "Canciones de transmisión oral y cantos de los profesionales urbanos de fines de Joseon.",
+              "nota_en": "Orally transmitted songs and the urban professional songs of late Joseon.",
+              "nota_ko": "구전 민요와 조선 후기 도시의 직업 소리꾼이 부른 잡가."},
+    "soseol": {"ko": "고전소설", "es": "Novela clásica", "en": "Classical fiction", "orden": 7,
+               "nota_es": "Relatos en hangul o en chino clásico: novelas de héroes, de amor, de familia y de crítica social, muchas en varias ediciones.",
+               "nota_en": "Narratives in hangul or classical Chinese: hero, love, family and social-satire novels, many in several editions.",
+               "nota_ko": "영웅·애정·가정·풍자 소설 등. 여러 이본이 전하는 작품이 많다."},
+    "pansori": {"ko": "판소리", "es": "Pansori", "en": "Pansori", "orden": 8,
+                "nota_es": "Narración cantada por un solo cantor con un tambor; sus textos (saseol) y las novelas que derivan de ellos.",
+                "nota_en": "Story sung by a single singer with a drummer; its texts (saseol) and the novels derived from them.",
+                "nota_ko": "소리꾼 한 명과 고수가 엮는 노래 이야기. 사설과 판소리계 소설."},
+    "sanmun": {"ko": "산문", "es": "Prosa (ensayos, cartas, diarios)", "en": "Prose (essays, letters, diaries)", "orden": 9,
+               "nota_es": "Ensayos breves (seol), biografías alegóricas (gajeon), cartas y diarios.",
+               "nota_en": "Short essays (seol), allegorical biographies (gajeon), letters and diaries.",
+               "nota_ko": "설, 가전, 편지, 일기 등."},
+}
+
+
+def forma_clasica(seccion: str, genero: str) -> str | None:
+    s = (seccion or "").strip()
+    reglas = [("향가", "hyangga"), ("속요", "sogyo"), ("고려 가요", "sogyo"), ("고려가요", "sogyo"), ("시조", "sijo"),
+              ("가사", "gasa"), ("가곡", "gasa"), ("한시", "hansi"), ("민요", "minyo"), ("잡가", "minyo"), ("동요", "minyo"),
+              ("판소리", "pansori"), ("가전", "sanmun"), ("소설", "soseol"), ("수필", "sanmun"), ("일기", "sanmun"),
+              ("편지", "sanmun"), ("설", "sanmun")]
+    for clave, forma in reglas:
+        if clave in s:
+            return forma
+    if s == "시":
+        return "hansi"
+    return {"poesía": "sijo", "narrativa": "soseol", "ensayo": "sanmun"}.get(genero)

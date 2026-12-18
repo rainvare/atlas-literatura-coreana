@@ -68,7 +68,7 @@ function chocan(caja, puestas) { return puestas.some((p) => !(caja[2] < p[0] || 
 const enlaceObra = (o, extra = "") => `<a href="#leer/${encod(o.id)}${extra}" lang="ko">${esc(o.t)}</a>`;
 
 // ---------- Enrutado ----------
-const VISTAS = { inicio, mapa, tiempo, red, estilo, traducciones, leer, buscar };
+const VISTAS = { inicio, clasica, mapa, tiempo, red, estilo, traducciones, leer, buscar };
 async function enrutar() {
   const [nombre, ...resto] = (location.hash.slice(1) || "inicio").split("/");
   const crudo = resto.join("/");
@@ -114,6 +114,60 @@ async function inicio() {
 function tarjeta(o) {
   return `<a class="tarjeta" href="#leer/${encod(o.id)}"><div class="ko" lang="ko">${esc(o.t)}</div><div>${esc(tituloObra(o))}</div>
     <div class="meta">${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""} · <span class="chip"><i style="background:${colorGenero(o.g)}"></i>${esc(generoT(o.g))}</span></div></a>`;
+}
+
+// ---------- Literatura clásica ----------
+async function clasica(_, params) {
+  const formas = await datos("formas_clasicas.json"), periodos = (await datos("periodos.json")).filter((p) => p.clasico);
+  const { obras, autores } = estado.cat;
+  const fP = params.get("p") || "", fF = params.get("f") || "", fA = params.get("a") || "";
+  const clasicas = obras.filter((o) => o.ep === "clasico");
+  const lista = clasicas.filter((o) => (!fP || o.p === fP) && (!fF || o.sg === fF) && (!fA || o.a === fA));
+  const ir = (cambio) => { const q = new URLSearchParams({ p: fP, f: fF, a: fA, ...cambio }); [...q.keys()].forEach((k) => { if (!q.get(k)) q.delete(k); }); location.hash = "clasica" + (q.toString() ? "?" + q : ""); };
+  const nombreP = (p) => estado.idioma === "ko" ? p.ko : estado.idioma === "en" ? p.en : p.es;
+  const nombreF = (k) => { const f = formas[k]; return f ? (estado.idioma === "ko" ? f.ko : `${estado.idioma === "en" ? f.en : f.es}`) : k; };
+  const contar = (fn) => clasicas.filter(fn).length;
+  const autoresCl = autores.filter((a) => a.ep === "clasico");
+  const porAutor = d3.groups(lista, (o) => o.a).sort((a, b) => b[1].length - a[1].length);
+  vista().innerHTML = `<h1>${esc(t("cl_t"))}</h1><p class="intro">${esc(t("cl_p"))}</p>
+    <div class="cifras"><div class="cifra"><b>${nf(clasicas.length)}</b><span>${esc(t("obras"))}</span></div>
+      <div class="cifra"><b>${nf(autoresCl.length - 1)}</b><span>${esc(t("autores"))}</span></div>
+      <div class="cifra"><b>${nf(contar((o) => o.a === "작자 미상"))}</b><span>${esc(t("anonimas"))}</span></div>
+      <div class="cifra"><b>${nf(contar((o) => !o.y))}</b><span>${esc(t("sin_fecha"))}</span></div></div>
+    <h2>${esc(t("periodos"))}</h2>
+    <div class="tarjetas">${periodos.map((p) => `<a class="tarjeta" href="javascript:void 0" data-p="${p.id}" ${p.id === fP ? 'style="border-color:var(--sello)"' : ""}>
+      <div class="ko">${esc(nombreP(p))}</div><div class="meta">${p.desde}–${p.hasta} · ${nf(contar((o) => o.p === p.id))} ${esc(t("obra_n"))}</div>
+      <div class="meta" style="margin-top:.4rem">${esc(campo(p, "nota"))}</div></a>`).join("")}</div>
+    <h2 style="margin-top:1.5rem">${esc(t("formas"))}</h2>
+    <div class="tarjetas">${Object.entries(formas).sort((a, b) => a[1].orden - b[1].orden).map(([k, f]) => `<a class="tarjeta" href="javascript:void 0" data-f="${k}" ${k === fF ? 'style="border-color:var(--sello)"' : ""}>
+      <div class="ko"><span lang="ko">${esc(f.ko)}</span>${estado.idioma === "ko" ? "" : " · " + esc(nombreF(k))}</div><div class="meta">${nf(contar((o) => o.sg === k))} ${esc(t("obra_n"))}</div>
+      <div class="meta" style="margin-top:.4rem">${esc(campo(f, "nota"))}</div></a>`).join("")}</div>
+    <p class="nota-ed" style="margin-top:.6rem">${esc(t("nota_ed"))}</p>
+    <h2 style="margin-top:1.5rem">${esc(t("obras").replace(/^./, (c) => c.toUpperCase()))} (${nf(lista.length)})</h2>
+    <div class="fila-filtros">
+      <select id="c-p"><option value="">${esc(t("periodo"))}: ${esc(t("todos"))}</option>${periodos.map((p) => `<option value="${p.id}" ${p.id === fP ? "selected" : ""}>${esc(nombreP(p))}</option>`).join("")}</select>
+      <select id="c-f"><option value="">${esc(t("forma"))}: ${esc(t("todas"))}</option>${Object.keys(formas).map((k) => `<option value="${k}" ${k === fF ? "selected" : ""}>${esc(nombreF(k))}</option>`).join("")}</select>
+      <select id="c-a"><option value="">${esc(t("autor_elegir"))}: ${esc(t("todos_autores"))}</option>${autoresCl.sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === fA ? "selected" : ""}>${esc(nombreAutor(a))} (${a.obras.length})</option>`).join("")}</select>
+      <input id="c-q" placeholder="${esc(t("buscar_obra"))}" lang="ko">
+      ${fP || fF || fA ? `<button class="boton" id="c-x">${esc(t("limpiar"))}</button>` : ""}</div>
+    <div id="c-lista"></div>`;
+  vista().querySelectorAll("[data-p]").forEach((el) => el.onclick = () => ir({ p: el.dataset.p === fP ? "" : el.dataset.p }));
+  vista().querySelectorAll("[data-f]").forEach((el) => el.onclick = () => ir({ f: el.dataset.f === fF ? "" : el.dataset.f }));
+  $("#c-p").onchange = (e) => ir({ p: e.target.value }); $("#c-f").onchange = (e) => ir({ f: e.target.value }); $("#c-a").onchange = (e) => ir({ a: e.target.value });
+  if ($("#c-x")) $("#c-x").onclick = () => { location.hash = "clasica"; };
+  const fecha = (o) => o.y ? String(o.y) : o.pa && o.p ? `≈ ${esc(nombreP(periodos.find((p) => p.id === o.p) || {}))}` : esc(t("sin_fecha"));
+  const pintar = () => {
+    const q = $("#c-q").value.trim();
+    $("#c-lista").innerHTML = porAutor.map(([ko, os]) => {
+      const f = os.filter((o) => !q || o.t.includes(q)).sort((a, b) => (a.y || 9999) - (b.y || 9999) || d3.ascending(a.t, b.t));
+      if (!f.length) return "";
+      const a = estado.cat.autor[ko];
+      return `<h3><a href="#leer?a=${encod(ko)}">${esc(nombreAutor(a))}</a> <small lang="ko">${ko === "작자 미상" ? esc(ko) : `${esc(ko)} ${a.hanja ? esc(a.hanja) : ""} · ${vida(a)}`}</small></h3>
+        <ul class="lista-obras">${f.slice(0, 200).map((o) => `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)}
+          <small>· ${esc(nombreF(o.sg))} · <span title="${o.pa ? esc(t("aprox")) : ""}">${fecha(o)}</span>${o.hm ? " · 漢文" : ""}</small></li>`).join("")}</ul>`;
+    }).join("");
+  };
+  $("#c-q").oninput = pintar; pintar();
 }
 
 // ---------- Mapa ----------
@@ -200,8 +254,10 @@ async function tiempo(_, params) {
   const D0 = clasico ? 600 : 1876, D1 = clasico ? 1900 : 1963, paso = clasico ? 10 : 1;
   const bin = (y) => D0 + Math.floor((y - D0) / paso) * paso;
   const fechadas = obras.filter((o) => o.y && o.y >= D0 && o.y < D1);
-  const vivos = autores.filter((a) => a.ep === (clasico ? "clasico" : "moderno") && (a.nac || a.muerte));
-  const W = 1000, M = { l: 130, r: 20, t: 44 }, altoH = 200, fila = 15, H = M.t + altoH + 30 + vivos.length * fila + 30;
+  // Los autores sin fechas también entran: sus obras sin año van a la columna de la derecha.
+  const vivos = autores.filter((a) => a.ep === (clasico ? "clasico" : "moderno"));
+  const W = 1000, M = { l: 130, r: 90, t: 44 }, altoH = 200, fila = 15, H = M.t + altoH + 30 + vivos.length * fila + 30;
+  const xS = W - 45;
   const x = d3.scaleLinear().domain([D0, D1]).range([M.l, W - M.r]);
   const svg = d3.select("#fig-tiempo").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", t("tiempo_t"));
   periodos.forEach((p, i) => {
@@ -222,9 +278,21 @@ async function tiempo(_, params) {
     .on("mouseleave", () => tooltip(null)).on("click", (ev, d) => detalleAnio(d.data.y, paso, fechadas));
   svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r))).call((g) => g.select(".domain").remove()).call((g) => g.selectAll("line").attr("stroke-opacity", .3));
   svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).tickFormat(d3.format("d")).ticks(16));
+  const sinAnio = (a) => a.obras.map((i) => obras[i]).filter((o) => !o.y);
+  const rS = d3.scaleSqrt().domain([0, d3.max(vivos, (a) => sinAnio(a).length) || 1]).range([0, 7]);
+  svg.append("text").attr("class", "banda-t").attr("x", xS).attr("y", base + 16).attr("text-anchor", "middle").text(t("sin_anio_col"));
+  svg.append("line").attr("x1", xS - 38).attr("x2", xS - 38).attr("y1", base + 4).attr("y2", H - 30).attr("stroke", "var(--linea)");
   vivos.forEach((a, i) => {
     const yy = base + 30 + i * fila;
     svg.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", M.l - 6).attr("y", yy + 3.5).attr("text-anchor", "end").text(nombreAutor(a));
+    const sa = sinAnio(a);
+    if (sa.length) {
+      const gS = svg.append("g").style("cursor", "pointer").on("click", () => detalleSinAnio(a, sa))
+        .on("mousemove", (ev) => tooltip(`<b>${esc(nombreAutor(a))}</b><br>${sa.length} ${esc(t("sin_anio_p"))}`, ev)).on("mouseleave", () => tooltip(null));
+      gS.append("circle").attr("cx", xS - 14).attr("cy", yy).attr("r", Math.max(2.5, rS(sa.length))).attr("fill", "var(--tinta-3)");
+      gS.append("text").attr("class", "etiqueta sec").style("font-size", "10px").attr("x", xS - 2).attr("y", yy + 3.5).text(sa.length);
+    }
+    if (!a.nac && !a.muerte) return;
     const ini = a.nac ?? a.muerte - 1, fin = a.muerte ?? Math.min(a.nac + 60, D1);
     svg.append("line").attr("class", "vida").attr("x1", x(Math.max(ini, D0))).attr("x2", x(Math.min(fin, D1))).attr("y1", yy).attr("y2", yy)
       .attr("stroke-dasharray", a.muerte == null || a.nac == null ? "3 3" : null).style("cursor", "pointer").on("click", () => { location.hash = "leer?a=" + encod(a.ko); })
@@ -233,6 +301,10 @@ async function tiempo(_, params) {
     svg.append("g").selectAll("circle").data(conAnio).join("circle").attr("cx", (o) => x(o.y)).attr("cy", yy).attr("r", 2.6).attr("fill", (o) => colorGenero(o.g));
   });
   const el = $("#fig-tiempo"); el.scrollLeft = clasico ? 0 : el.scrollWidth;
+}
+function detalleSinAnio(a, lista) {
+  $("#det-tiempo").innerHTML = `<h3>${esc(nombreAutor(a))}</h3><p>${lista.length} ${esc(t("sin_anio_p"))}</p><ul class="lista-obras">${lista.map((o) =>
+    `<li><span class="chip"><i style="background:${colorGenero(o.g)}"></i></span> ${enlaceObra(o)}${o.pa ? ` <small>≈</small>` : ""}</li>`).join("")}</ul>`;
 }
 function detalleAnio(y, paso, fechadas) {
   const lista = fechadas.filter((o) => o.y >= y && o.y < y + paso);

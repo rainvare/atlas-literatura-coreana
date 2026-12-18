@@ -189,10 +189,12 @@ def construir() -> None:
         catalogo.append({"id": o["id"], "i": i, "t": o["titulo"], "es": t_es, "en": t_en, "a": o["autor"],
                          "g": o["genero"], "y": o["anio"], "c": o.get("coleccion"), "np": len(trozos),
                          "s": stats, "tr": o["id"] in trad, "og": bool(o.get("texto_original")),
-                         "src": o["fuente"], "lic": o["licencia"], "ep": o.get("epoca", "moderno"), "hm": bool(o.get("hanmun"))})
+                         "src": o["fuente"], "lic": o["licencia"], "ep": o.get("epoca", "moderno"), "hm": bool(o.get("hanmun")),
+                         "sg": contexto.forma_clasica(o.get("seccion"), o["genero"]) if o.get("epoca") == "clasico" else None})
         if i % 200 == 0:
             print(f"  {i}/{len(obras_raw)} obras analizadas", flush=True)
 
+    aut_ws = {a["ko"]: a for a in json.loads((DATOS / "autores_wikisource.json").read_text())}
     # Estilo: obras con texto suficiente (los poemas breves dan proporciones inestables) y autores agregados.
     # (solo obras modernas: la ortografía de época y el chino clásico no tienen las mismas partículas)
     estilo = mapa_estilo({k: v for k, v in rasgos.items() if v["palabras"] >= 400 and v["moderno"]})
@@ -214,6 +216,13 @@ def construir() -> None:
         c["d"] = [l for l, _ in esc[:8]]
         c["e"] = estilo.get(c["id"])
         c["p"] = _periodo(c["y"])
+        if c["p"] is None:  # sin año: periodo aproximado según las fechas del autor (marcado con «pa»)
+            a = aut_ws.get(c["a"], {})
+            medio = ((a.get("nac") or a.get("muerte") - 40) + 35) if (a.get("nac") or a.get("muerte")) else None
+            if medio:
+                c["p"], c["pa"] = _periodo(min(medio, a.get("muerte") or medio)), True
+            elif c.get("sg") in ("hyangga", "sogyo"):  # la propia forma fecha la obra
+                c["p"], c["pa"] = {"hyangga": "silla", "sogyo": "goryeo"}[c["sg"]], True
 
     # Lugares: el nombre al principio de una palabra y seguido de fin de palabra o de una partícula
     # (así 「간도」 no cuenta dentro de 「시간도」 ni 「경주」 dentro de 「경주하다」).
@@ -293,6 +302,7 @@ def construir() -> None:
     nodos = [{"id": a["ko"], "tipo": "autor", "es": a["es"], "en": a["es"], "ko": a["ko"]} for a in autores if a["ko"] in conectados]
     _guardar("red.json", {"nodos": nodos + nodos_g, "aristas": aristas})
     _guardar("periodos.json", contexto.PERIODOS)
+    _guardar("formas_clasicas.json", contexto.FORMAS_CLASICAS)
     _guardar("obras.json", catalogo)
     _guardar("lugares.json", lugares)
     _guardar("estilo_autores.json", {a: {"e": xy, "palabras": por_autor[a]["palabras"]} for a, xy in estilo_aut.items()})

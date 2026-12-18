@@ -17,7 +17,8 @@ Web interactiva y motor de lectura para la literatura coreana de dominio públic
 | Vista | Qué muestra | De dónde sale |
 |---|---|---|
 | Mapa | 101 lugares nombrados en las obras (tamaño = menciones) y el lugar de nacimiento de los autores | Nombres propios detectados por Kiwi, geocodificados con Wikidata y revisados a mano; se cuentan solo al inicio de palabra |
-| Tiempo | Obras por año y género, y la vida de cada autor con sus obras, sobre los periodos de la historia literaria | Años de las páginas de autor de Wikisource (no todas las obras tienen año) |
+| Literatura clásica | Periodos (Silla, Goryeo, Joseon temprano y tardío), formas (hyangga, sogyo, sijo, gasa, hansi, canciones populares, novela clásica, pansori, prosa) y todas las obras por autor, con o sin fecha | Wikisource + notas editoriales; las obras sin año llevan un periodo aproximado (≈) según la vida del autor |
+| Tiempo | Obras por año (modernas) o por década (clásicas) y género, la vida de cada autor con sus obras y una columna con las obras sin año de cada autor | Años de las páginas de autor y de obra de Wikisource |
 | Red | Autores unidos a revistas (Changjo, Baekjo, Gaebyeok, Simunhak), grupos (Guinhoe), corrientes y escuelas | Historia literaria general, marcada como «nota editorial» |
 | Estilo | Mapa PCA de la frecuencia de partículas y terminaciones (estilometría de Burrows), por autor o por obra (desde 400 palabras), tabla de rasgos y palabras distintivas (TF-IDF) | Análisis morfológico propio |
 | Traducciones | Títulos publicados en español, editoriales, traductores y países | API abierta de LTI Korea (se genera con un script; ver abajo) |
