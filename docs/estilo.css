@@ -379,3 +379,9 @@ h1 { font-weight: 800; letter-spacing: -.035em; } h2, h3 { letter-spacing: -.02e
 .leyenda.mini { margin: 0; gap: .6rem; color: #e8dcc4; font-size: .7rem; }
 @media (max-width: 900px) { .estanteria { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .lomo { animation: none; } }
+
+.lista-atlas { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; max-height: 330px; overflow: auto; }
+.panel.c12 .lista-atlas { max-height: none; }
+.lista-atlas li { display: flex; flex-direction: column; gap: .15rem; padding: .55rem .7rem; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--linea); }
+.lista-atlas small { color: var(--texto-3); line-height: 1.4; } .lista-atlas small a { color: var(--texto-2); }
+.nota-cab { font-size: .75rem; color: var(--texto-3); }

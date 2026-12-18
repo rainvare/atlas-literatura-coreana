@@ -193,3 +193,6 @@ Object.assign(TEXTOS.en, {"abrir_colab": "Open the Colab notebook that downloads
 Object.assign(TEXTOS.es, {"lomo_equivale": "cada lomo ≈ 10 obras · toca un periodo", "anios": "años"});
 Object.assign(TEXTOS.ko, {"lomo_equivale": "책등 하나 ≈ 10편 · 시기를 눌러 보기", "anios": "년"});
 Object.assign(TEXTOS.en, {"lomo_equivale": "each spine ≈ 10 works · tap a period", "anios": "years"});
+Object.assign(TEXTOS.es, {otros: "Otros", pais: "País", paises: "países", tit_por_pais: "Títulos por país de edición", en_atlas_t: "Autores del Atlas traducidos", en_atlas_p: "toca para leer el original", por_genero: "por género", de_autores_atlas: "de autores del Atlas", estudios_t: "Estudios en español", sin_resultados: "Sin resultados con estos filtros"});
+Object.assign(TEXTOS.ko, {otros: "기타", pais: "나라", paises: "개국", tit_por_pais: "출판 나라별 종수", en_atlas_t: "번역된 아틀라스 작가", en_atlas_p: "눌러서 원문 읽기", por_genero: "갈래별", de_autores_atlas: "아틀라스 작가 작품", estudios_t: "스페인어 연구", sin_resultados: "결과 없음"});
+Object.assign(TEXTOS.en, {otros: "Other", pais: "Country", paises: "countries", tit_por_pais: "Titles by country of publication", en_atlas_t: "Atlas authors in translation", en_atlas_p: "tap to read the original", por_genero: "by genre", de_autores_atlas: "by Atlas authors", estudios_t: "Studies in Spanish", sin_resultados: "No results with these filters"});

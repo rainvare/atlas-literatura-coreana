@@ -731,71 +731,116 @@ const PAISES = {
   "Perú": ["Perú", -12.05, -77.04], "Venezuela": ["Venezuela", 10.48, -66.9], "Uruguay": ["Uruguay", -34.9, -56.16], "Cuba": ["Cuba", 23.11, -82.37],
   "Ecuador": ["Ecuador", -0.18, -78.47], "Bolivia": ["Bolivia", -16.5, -68.15], "Paraguay": ["Paraguay", -25.26, -57.58], "Costa Rica": ["Costa Rica", 9.93, -84.08],
   "Guatemala": ["Guatemala", 14.63, -90.51], "Dominican Republic": ["Rep. Dominicana", 18.49, -69.93], "Puerto Rico": ["Puerto Rico", 18.47, -66.1],
+  "Corea del Sur": ["Corea del Sur", 37.57, 126.98], "Rep. Dominicana": ["Rep. Dominicana", 18.49, -69.93], "Italia": ["Italia", 41.9, 12.5],
   "USA": ["Estados Unidos", 38.9, -77.0], "United States": ["Estados Unidos", 38.9, -77.0],
   "스페인": ["España", 40.4, -3.7], "멕시코": ["México", 19.4, -99.1], "아르헨티나": ["Argentina", -34.6, -58.4], "칠레": ["Chile", -33.45, -70.66],
   "콜롬비아": ["Colombia", 4.71, -74.07], "페루": ["Perú", -12.05, -77.04], "베네수엘라": ["Venezuela", 10.48, -66.9], "우루과이": ["Uruguay", -34.9, -56.16],
   "쿠바": ["Cuba", 23.11, -82.37], "에콰도르": ["Ecuador", -0.18, -78.47], "미국": ["Estados Unidos", 38.9, -77.0], "코스타리카": ["Costa Rica", 9.93, -84.08],
 };
+const ESTUDIOS = [
+  { t: "Literatura coreana 한국 문학", a: "Hernández Cueto, J. y Réquiz Molina, R. I. V.", d: "CIEC, Universidad Antonio Nariño, 2023", u: "https://www.academia.edu/124984104" },
+  { t: "Literatura coreana (blog)", a: "Réquiz Molina, R. I. V.", d: "Reseñas y estudios", u: "https://literaturacoreana.wordpress.com/" },
+];
+const colorTr = (g) => (GENEROS.includes(g) ? colorGenero(g) : "var(--texto-3)");
+const generoTr = (g) => (GENEROS.includes(g) ? generoT(g) : t("otros"));
 async function traducciones() {
   const d = await datos("traducciones_es.json");
   if (d.pendiente || !d.registros?.length) {
     vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}<div class="panel entra"><h3>${esc(t("trad_pend_t"))}</h3><p class="intro">${esc(t("trad_pend"))}</p><p><a class="btn principal" href="https://colab.research.google.com/github/rainvare/atlas-literatura-coreana/blob/main/notebooks/catalogo_lti.ipynb" target="_blank" rel="noopener">${esc(t("abrir_colab"))} ↗</a></p></div>`;
     return;
   }
-  const regs = d.registros;
+  const todos = d.registros;
+  const gens = [...GENEROS, "otros"].filter((g) => todos.some((r) => r.genero === g));
+  const paises = d3.rollups(todos.filter((r) => r.pais), (v) => v.length, (r) => r.pais).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+  const f = { gen: new Set(gens), pais: "", q: "" };
   vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}
-    <div class="kpis">${kpi(regs.length, t("titulos"), "var(--coral)")}${kpi(new Set(regs.map((r) => r.publisher).filter(Boolean)).size, t("editoriales"), "var(--oro)")}${kpi(new Set(regs.flatMap((r) => String(r.translator || "").split(/[,;\/]| y | and /).map((s) => s.trim())).filter(Boolean)).size, t("traductores"), "var(--lapis)")}</div>
-    <div class="rejilla"><section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("por_pais"))}</h3></div><div class="figura" id="fig-paises"></div></section>
-      <section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("por_anio"))}</h3></div><div class="figura" id="fig-anios"></div></section>
-      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("editoriales"))}</h3></div><div class="figura" id="fig-edit"></div></section>
-      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("titulos"))}</h3><input id="filtro" type="search" placeholder="${esc(t("filtrar"))}"></div><div class="tabla-env" id="tabla-trad"></div>
-      <p class="cargando">${esc(d.fuente || "")} · ${esc(d.licencia || "")} · ${esc(d.descargado || "")}</p></section></div>`;
+    <div class="filtros entra"><div class="grupo">${gens.map((g) => `<button class="chip-f" data-g="${g}" style="--c:${colorTr(g)}" aria-pressed="true"><i></i>${esc(generoTr(g))}</button>`).join("")}</div>
+      <select id="tr-pais" aria-label="${esc(t("pais"))}"><option value="">${esc(t("pais"))}: ${esc(t("todos"))}</option>${paises.map((p) => `<option>${esc(p)}</option>`).join("")}</select>
+      <input id="filtro" type="search" placeholder="${esc(t("filtrar"))}"></div>
+    <div class="kpis" id="tr-kpis"></div>
+    <div class="rejilla">
+      <section class="panel c7 entra"><div class="panel-cab"><h3>${esc(t("tit_por_pais"))}</h3></div><div class="figura" id="fig-paises"></div></section>
+      <section class="panel c5 entra"><div class="panel-cab"><h3>${esc(t("en_atlas_t"))}</h3><span class="nota-cab">${esc(t("en_atlas_p"))}</span></div><ul class="lista-atlas" id="tr-atlas"></ul></section>
+      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("por_anio"))}</h3><span class="nota-cab">${esc(t("por_genero"))}</span></div><div class="figura" id="fig-anios"></div><div id="tr-ley"></div></section>
+      <section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("editoriales"))}</h3></div><div class="figura" id="fig-edit"></div></section>
+      <section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("traductores"))}</h3></div><div class="figura" id="fig-trad"></div></section>
+      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("titulos"))}</h3><span class="nota-cab" id="tr-n"></span></div><div class="tabla-env" id="tabla-trad"></div>
+        <p class="cargando">${esc(d.fuente || "")} · ${esc(d.licencia || "")} · ${esc(d.descargado || "")}</p></section>
+      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("estudios_t"))}</h3></div><ul class="lista-atlas">${ESTUDIOS.map((e) => `<li><a href="${e.u}" target="_blank" rel="noopener"><b>${esc(e.t)}</b></a><small>${esc(e.a)} · ${esc(e.d)}</small></li>`).join("")}</ul></section>
+    </div>`;
   mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
-  graficoPaises(regs); graficoAnios(regs); graficoEditoriales(regs);
   const pintar = () => {
-    const q = $("#filtro").value.toLowerCase();
-    const f = regs.filter((r) => !q || [r.title, r.originalTitle, r.author, r.authorKor, r.translator, r.publisher].join(" ").toLowerCase().includes(q));
+    const q = f.q.toLowerCase();
+    const regs = todos.filter((r) => f.gen.has(r.genero) && (!f.pais || r.pais === f.pais) &&
+      (!q || [r.titulo, r.original, r.autor, r.autor_ko, r.traductores.join(" "), r.editorial].join(" ").toLowerCase().includes(q)));
+    const trads = new Set(regs.flatMap((r) => r.traductores));
+    $("#tr-kpis").innerHTML = kpi(regs.length, t("titulos"), "var(--coral)") + kpi(new Set(regs.map((r) => r.editorial).filter(Boolean)).size, t("editoriales"), "var(--oro)") +
+      kpi(trads.size, t("traductores"), "var(--lapis)") + kpi(new Set(regs.map((r) => r.pais).filter(Boolean)).size, t("paises"), "var(--jade)") + kpi(regs.filter((r) => r.en_atlas).length, t("de_autores_atlas"), "var(--sello)");
+    ["#fig-paises", "#fig-anios", "#fig-edit", "#fig-trad"].forEach((s) => { $(s).innerHTML = ""; });
+    graficoPaises(regs); graficoAnios(regs, gens); barrasTr("#fig-edit", d3.rollups(regs.filter((r) => r.editorial), (v) => v.length, (r) => r.editorial), "var(--sello)");
+    barrasTr("#fig-trad", d3.rollups(regs.flatMap((r) => r.traductores.map((x) => ({ x }))), (v) => v.length, (r) => r.x), "var(--lapis)");
+    $("#tr-ley").innerHTML = `<div class="leyenda">${gens.filter((g) => f.gen.has(g)).map((g) => `<span><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="${colorTr(g)}"/></svg>${esc(generoTr(g))}</span>`).join("")}</div>`;
+    const atl = d3.groups(regs.filter((r) => r.en_atlas), (r) => r.autor_ko);
+    $("#tr-atlas").innerHTML = atl.length ? atl.map(([ko, v]) => `<li><a href="#leer?a=${encod(ko)}"><b>${esc(nombreKo(ko))}</b> <small lang="ko">${esc(ko)}</small></a>
+      <small>${v.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> (${r.anio || "s. f."})`).join(" · ")}</small></li>`).join("") : `<li><small>${esc(t("sin_resultados"))}</small></li>`;
+    $("#tr-n").textContent = `${regs.length}`;
     $("#tabla-trad").innerHTML = `<table><thead><tr><th>${esc(t("col_obra"))}</th><th>${esc(t("autores"))}</th><th>${esc(t("traductores"))}</th><th>${esc(t("editoriales"))}</th><th class="num">${esc(t("anio"))}</th></tr></thead>
-      <tbody>${f.slice(0, 400).map((r) => `<tr><td>${esc(r.title)}<br><small lang="ko">${esc(r.originalTitle)}</small></td><td>${esc(r.author)}<br><small lang="ko">${esc(r.authorKor)}</small></td><td>${esc(r.translator)}</td><td>${esc(r.publisher)}<br><small>${esc(r.country)}</small></td><td class="num">${esc(r.publishedYear)}</td></tr>`).join("")}</tbody></table>`;
+      <tbody>${regs.map((r) => `<tr><td><span class="chip"><i style="background:${colorTr(r.genero)}"></i></span> <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a><br><small lang="ko">${esc(r.original)}</small></td>
+        <td>${r.en_atlas ? `<a href="#leer?a=${encod(r.autor_ko)}">${esc(r.autor)}</a>` : esc(r.autor)}<br><small lang="ko">${esc(r.autor_ko)}</small></td><td>${esc(r.traductores.join(", "))}</td>
+        <td>${esc(r.editorial)}<br><small>${esc(r.pais)}</small></td><td class="num">${r.anio || ""}</td></tr>`).join("")}</tbody></table>`;
   };
-  $("#filtro").oninput = pintar; pintar();
+  vista().querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
+    const g = b.dataset.g; f.gen.has(g) && f.gen.size > 1 ? f.gen.delete(g) : f.gen.add(g); b.setAttribute("aria-pressed", f.gen.has(g)); pintar();
+  });
+  $("#tr-pais").onchange = (e) => { f.pais = e.target.value; pintar(); };
+  $("#filtro").oninput = (e) => { f.q = e.target.value; pintar(); };
+  pintar();
 }
-function graficoAnios(regs) {
-  const c = d3.rollups(regs.filter((r) => +r.publishedYear > 1900), (v) => v.length, (r) => +r.publishedYear).sort((a, b) => a[0] - b[0]);
+function barrasTr(sel, datos, color) {
+  const c = datos.sort((a, b) => b[1] - a[1] || d3.ascending(a[0], b[0])).slice(0, 12);
   if (!c.length) return;
-  const W = 520, H = 240, M = { l: 32, r: 10, t: 10, b: 26 };
-  const x = d3.scaleBand().domain(d3.range(d3.min(c, (d) => d[0]), d3.max(c, (d) => d[0]) + 1)).range([M.l, W - M.r]).padding(.15);
-  const y = d3.scaleLinear().domain([0, d3.max(c, (d) => d[1])]).nice().range([H - M.b, M.t]);
-  const svg = d3.select("#fig-anios").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
-  svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickValues(x.domain().filter((v) => v % 5 === 0)));
-  svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4));
-  svg.append("g").selectAll("rect").data(c).join("rect").attr("x", (d) => x(d[0])).attr("width", x.bandwidth()).attr("y", (d) => y(d[1])).attr("height", (d) => y(0) - y(d[1]))
-    .attr("rx", 2).attr("fill", "var(--acento)").on("mousemove", (ev, d) => tooltip(`<b>${d[0]}</b> · ${d[1]} ${esc(t("titulos"))}`, ev)).on("mouseleave", () => tooltip(null));
-}
-function graficoEditoriales(regs) {
-  const c = d3.rollups(regs.filter((r) => r.publisher), (v) => v.length, (r) => r.publisher).sort((a, b) => b[1] - a[1]).slice(0, 15);
-  const W = 900, fila = 22, H = c.length * fila + 20, M = 240;
-  const x = d3.scaleLinear().domain([0, d3.max(c, (d) => d[1])]).range([M, W - 40]);
-  const svg = d3.select("#fig-edit").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  const W = 520, fila = 24, H = c.length * fila + 8, M = 200;
+  const x = d3.scaleLinear().domain([0, d3.max(c, (d) => d[1])]).range([M, W - 34]);
+  const svg = d3.select(sel).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
   c.forEach(([p, n], i) => {
-    const y = 10 + i * fila;
-    svg.append("text").attr("class", "etiqueta sec").attr("x", M - 8).attr("y", y + 13).attr("text-anchor", "end").text(p.length > 36 ? p.slice(0, 35) + "…" : p);
-    svg.append("rect").attr("x", M).attr("y", y + 3).attr("height", fila - 8).attr("width", x(n) - M).attr("rx", 3).attr("fill", "var(--sello)");
-    svg.append("text").attr("class", "etiqueta").attr("x", x(n) + 5).attr("y", y + 13).text(n);
+    const y = 4 + i * fila;
+    svg.append("text").attr("class", "etiqueta sec").attr("x", M - 8).attr("y", y + 14).attr("text-anchor", "end").text(p.length > 30 ? p.slice(0, 29) + "…" : p).append("title").text(p);
+    svg.append("rect").attr("x", M).attr("y", y + 4).attr("height", fila - 10).attr("width", Math.max(2, x(n) - M)).attr("rx", 4).attr("fill", color);
+    svg.append("text").attr("class", "etiqueta").attr("x", x(n) + 6).attr("y", y + 14).text(n);
   });
 }
+function graficoAnios(regs, gens) {
+  const con = regs.filter((r) => r.anio > 1900);
+  if (!con.length) return;
+  const anios = d3.range(d3.min(con, (r) => r.anio), d3.max(con, (r) => r.anio) + 1);
+  const tabla = anios.map((a) => { const o = { a }; gens.forEach((g) => { o[g] = con.filter((r) => r.anio === a && r.genero === g).length; }); return o; });
+  const pila = d3.stack().keys(gens)(tabla);
+  const W = 900, H = 240, M = { l: 32, r: 10, t: 10, b: 26 };
+  const x = d3.scaleBand().domain(anios).range([M.l, W - M.r]).padding(.18);
+  const y = d3.scaleLinear().domain([0, d3.max(tabla, (o) => d3.sum(gens, (g) => o[g]))]).nice().range([H - M.b, M.t]);
+  const svg = d3.select("#fig-anios").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  svg.append("g").attr("class", "eje").attr("transform", `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickValues(anios.filter((v) => v % 5 === 0)));
+  svg.append("g").attr("class", "eje").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(4));
+  svg.append("g").selectAll("g").data(pila).join("g").attr("fill", (s) => colorTr(s.key)).selectAll("rect").data((s) => s.map((v) => Object.assign(v, { key: s.key }))).join("rect")
+    .attr("x", (v) => x(v.data.a)).attr("width", x.bandwidth()).attr("y", (v) => y(v[1])).attr("height", (v) => Math.max(0, y(v[0]) - y(v[1]) - (v[1] > v[0] ? 1 : 0)))
+    .on("mousemove", (ev, v) => tooltip(`<b>${v.data.a}</b><br>${gens.filter((g) => v.data[g]).map((g) => `${esc(generoTr(g))}: ${v.data[g]}`).join("<br>")}`, ev)).on("mouseleave", () => tooltip(null));
+}
 function graficoPaises(regs) {
-  const porPais = d3.rollups(regs, (v) => ({ titulos: v.length, editoriales: new Set(v.map((r) => r.publisher)).size }), (r) => r.country || "?");
-  const pts = porPais.map(([p, v]) => ({ p, v, info: PAISES[p] })).filter((d) => d.info);
-  const W = 520, H = 360;
-  const proy = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: "MultiPoint", coordinates: [[-118, 33], [-35, -56], [5, 45]] });
+  const pts = d3.rollups(regs, (v) => ({ titulos: v.length, editoriales: new Set(v.map((r) => r.editorial)).size }), (r) => r.pais || "?")
+    .map(([p, v]) => ({ p, v, info: PAISES[p] })).filter((d) => d.info);
+  const W = 560, H = 340;
+  const proy = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: "MultiPoint", coordinates: [[-112, 30], [-40, -50], [5, 46]] });
   const svg = d3.select("#fig-paises").append("svg").attr("viewBox", `0 0 ${W} ${H}`);
   if (mundo) svg.append("path").attr("class", "tierra").attr("d", d3.geoPath(proy)(topojson.feature(mundo, mundo.objects.countries)));
-  const r = d3.scaleSqrt().domain([0, d3.max(pts, (d) => d.v.editoriales) || 1]).range([0, 22]);
-  svg.selectAll("circle").data(pts).join("circle").attr("class", "marca-dato").attr("fill", "var(--sello)").attr("fill-opacity", .85)
-    .attr("cx", (d) => proy([d.info[2], d.info[1]])[0]).attr("cy", (d) => proy([d.info[2], d.info[1]])[1]).attr("r", (d) => r(d.v.editoriales))
-    .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.info[0])}</b><br>${d.v.editoriales} ${esc(t("editoriales"))} · ${d.v.titulos} ${esc(t("titulos"))}`, ev)).on("mouseleave", () => tooltip(null));
-  svg.selectAll("text").data(pts).join("text").attr("class", "etiqueta").attr("x", (d) => proy([d.info[2], d.info[1]])[0] + r(d.v.editoriales) + 3).attr("y", (d) => proy([d.info[2], d.info[1]])[1] + 4).text((d) => d.info[0]);
+  const r = d3.scaleSqrt().domain([0, d3.max(pts, (d) => d.v.titulos) || 1]).range([0, 30]);
+  const xy = (d) => proy([d.info[2], d.info[1]]);
+  const vis = pts.filter((d) => { const [px, py] = xy(d); return px > 0 && px < W && py > 0 && py < H; }).sort((a, b) => b.v.titulos - a.v.titulos);
+  svg.selectAll("circle").data(vis).join("circle").attr("class", "marca-dato").attr("fill", "var(--coral)").attr("fill-opacity", .8).attr("stroke", "var(--panel-solido, #10201e)").attr("stroke-width", 2)
+    .attr("cx", (d) => xy(d)[0]).attr("cy", (d) => xy(d)[1]).attr("r", (d) => Math.max(4, r(d.v.titulos)))
+    .on("mousemove", (ev, d) => tooltip(`<b>${esc(d.info[0])}</b><br>${d.v.titulos} ${esc(t("titulos"))} · ${d.v.editoriales} ${esc(t("editoriales"))}`, ev)).on("mouseleave", () => tooltip(null));
+  svg.selectAll("text.et").data(vis.slice(0, 5)).join("text").attr("class", "etiqueta et").attr("x", (d) => xy(d)[0] + Math.max(4, r(d.v.titulos)) + 4).attr("y", (d) => xy(d)[1] + 4).text((d) => `${d.info[0]} ${d.v.titulos}`);
+  const fuera = pts.filter((d) => !vis.includes(d));
+  if (fuera.length) svg.append("text").attr("class", "etiqueta sec").attr("x", W - 8).attr("y", H - 8).attr("text-anchor", "end").text(fuera.map((d) => `${d.info[0]}: ${d.v.titulos}`).join(" · "));
 }
 
 
