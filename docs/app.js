@@ -83,16 +83,75 @@ async function enrutar() {
   catch (e) { console.error(e); vista().innerHTML = `<p class="aviso">Error: ${esc(e.message)}</p>`; }
 }
 
+// ---------- Objetos de la estantería (dibujos propios en SVG, al modo del chaekgeori) ----------
+const COL = { libro: "#efe4c8", borde: "#cdbb92", lapis: "#22408a", berm: "#c4432b", hoja: "#3e6b3c", oro: "#b48a3a", blanco: "#f7f3ea", celadon: "#cfd8cc" };
+// Un libro cosido visto de canto: cubierta de color arriba y abajo, hojas crema con rayas, hilo en el lomo.
+function libro(x, y, w, h, color) {
+  const rayas = d3.range(3, h - 3, 3).map((k) => `<line x1="${x + 3}" x2="${x + w - 3}" y1="${y + k}" y2="${y + k}" stroke="${COL.borde}" stroke-width=".6"/>`).join("");
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${COL.libro}" stroke="${COL.borde}"/>${rayas}
+    <rect x="${x}" y="${y}" width="${w}" height="2.2" fill="${color}"/><rect x="${x}" y="${y + h - 2.2}" width="${w}" height="2.2" fill="${color}"/>
+    <rect x="${x + w - 5}" y="${y}" width="5" height="${h}" fill="${color}" opacity=".9"/>`;
+}
+function pila(x, base, w, alturas, colores) {
+  let y = base, out = "";
+  alturas.forEach((h, i) => { y -= h; out += libro(x + (i % 2 ? 2 : 0), y, w, h, colores[i % colores.length]); });
+  return out;
+}
+const OBJETOS = {
+  libros: () => `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    ${pila(18, 120, 62, [16, 14, 18, 14, 16, 12], [COL.lapis, COL.hoja, COL.berm])}
+    ${pila(86, 120, 50, [22, 22, 22], [COL.hoja, COL.lapis])}
+    ${pila(142, 120, 44, [12, 14, 12, 14], [COL.berm, COL.lapis])}</svg>`,
+  jarron: () => `<svg viewBox="0 0 120 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path d="M60 52 C46 40 30 30 18 26" stroke="${COL.hoja}" stroke-width="2" fill="none"/><path d="M60 52 C72 34 88 24 100 20" stroke="${COL.hoja}" stroke-width="2" fill="none"/>
+    <path d="M60 60 L60 30" stroke="${COL.hoja}" stroke-width="2"/>
+    ${[[18, 24], [100, 18], [60, 26]].map(([cx, cy]) => d3.range(12).map((k) => { const a = k * Math.PI / 6; return `<ellipse cx="${cx + Math.cos(a) * 7}" cy="${cy + Math.sin(a) * 7}" rx="6" ry="2.4" transform="rotate(${k * 30} ${cx + Math.cos(a) * 7} ${cy + Math.sin(a) * 7})" fill="${COL.blanco}" stroke="#d8d2c2" stroke-width=".5"/>`; }).join("") + `<circle cx="${cx}" cy="${cy}" r="3.2" fill="${COL.oro}"/>`).join("")}
+    <path d="M52 62 h16 l-2 14 c14 10 22 28 20 52 c-1 22 -10 42 -22 50 h-8 c-12 -8 -21 -28 -22 -50 c-2 -24 6 -42 20 -52 z" fill="${COL.lapis}"/>
+    <path d="M50 120 c8 -8 16 6 24 -2 M46 140 c10 -6 18 6 28 -2" stroke="${COL.oro}" stroke-width="1.4" fill="none"/>
+    <rect x="50" y="192" width="20" height="6" fill="#1b2f66"/></svg>`,
+  pincelero: () => `<svg viewBox="0 0 120 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    ${[[40, 10, -6, COL.berm], [52, 2, 0, "#2b2620"], [64, 8, 5, COL.hoja], [74, 16, 10, COL.oro]].map(([x, y, r, c]) => `<g transform="rotate(${r} ${x} 90)"><rect x="${x - 2}" y="${y}" width="4" height="70" fill="${c}"/><path d="M${x - 2} ${y} q2 -12 4 0 z" fill="#2b2620"/></g>`).join("")}
+    <path d="M30 70 h60 l-4 64 h-52 z" fill="${COL.oro}"/><path d="M34 84 c8 6 14 -4 22 2 s14 -4 22 2" stroke="#7a5a1e" stroke-width="1.4" fill="none"/>
+    <path d="M36 106 c8 6 14 -4 22 2 s14 -4 22 2" stroke="#7a5a1e" stroke-width="1.4" fill="none"/></svg>`,
+  cuenco: () => `<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    ${[50, 70, 92, 110].map((x, i) => `<path d="M${x} 78 C${x - 2} 50 ${x + 4} 30 ${x + (i % 2 ? 6 : -4)} 12" stroke="${COL.hoja}" stroke-width="2.4" fill="none"/>`).join("")}
+    ${[[46, 14], [76, 8], [96, 18], [116, 10]].map(([cx, cy]) => d3.range(6).map((k) => `<ellipse cx="${cx + Math.cos(k * Math.PI / 3) * 5}" cy="${cy + Math.sin(k * Math.PI / 3) * 5}" rx="4.4" ry="2.4" transform="rotate(${k * 60} ${cx + Math.cos(k * Math.PI / 3) * 5} ${cy + Math.sin(k * Math.PI / 3) * 5})" fill="${COL.blanco}"/>`).join("") + `<circle cx="${cx}" cy="${cy}" r="2.6" fill="${COL.oro}"/>`).join("")}
+    <path d="M22 76 h116 c-4 20 -26 32 -58 32 s-54 -12 -58 -32 z" fill="${COL.berm}"/><path d="M30 84 c16 8 34 -6 50 2 s34 -6 50 2" stroke="${COL.oro}" stroke-width="1.4" fill="none"/></svg>`,
+  jarra: () => `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path d="M38 20 h24 v8 c14 8 22 26 20 52 c-2 30 -12 50 -32 58 c-20 -8 -30 -28 -32 -58 c-2 -26 6 -44 20 -52 z" fill="${COL.celadon}" stroke="#9fae9c"/>
+    ${d3.range(8).map((k) => `<path d="M${30 + k * 6} ${40 + (k % 3) * 20} l${k % 2 ? 6 : -5} ${14 + k % 4 * 4} l${k % 2 ? -3 : 4} 10" stroke="#8f9b8d" stroke-width=".7" fill="none"/>`).join("")}
+    <path d="M36 12 h28 v9 h-28 z" fill="${COL.berm}"/><circle cx="50" cy="9" r="4" fill="${COL.berm}"/></svg>`,
+  incensario: () => `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path d="M50 4 c8 10 -8 14 0 24 c6 8 -6 12 0 18" stroke="#9aa39b" stroke-width="1.6" fill="none" opacity=".8"/>
+    <path d="M26 50 h48 l-6 40 h-36 z" fill="#8a4a24"/><rect x="22" y="46" width="56" height="6" fill="#6b3518"/>
+    <path d="M32 90 l-8 44 M68 90 l8 44 M50 90 v44" stroke="#6b3518" stroke-width="4"/><path d="M34 62 c6 6 12 -4 16 2 s10 -4 16 2" stroke="${COL.oro}" stroke-width="1.4" fill="none"/></svg>`,
+};
+function estanteria() {
+  const celdas = [
+    { href: "#leer/" + encod("김소월-진달래꽃"), t: "nav_leer", o: "libros", c: "ancho" },
+    { href: "#clasica", t: "nav_clasica", o: "jarron", c: "alto" },
+    { href: "#mapa", t: "nav_mapa", o: "cuenco" },
+    { href: "#tiempo", t: "nav_tiempo", o: "jarra" },
+    { href: "#red", t: "nav_red", o: "pincelero" },
+    { href: "#buscar", t: "nav_buscar", o: "incensario" },
+    { href: "#estilo", t: "nav_estilo", o: "libros", c: "ancho" },
+    { href: "#traducciones", t: "nav_trad", o: "libros", c: "ancho" },
+  ];
+  return `<nav class="estanteria" aria-label="${esc(t("titulo"))}">${celdas.map((c) =>
+    `<a class="compartimento ${c.c || ""}" href="${c.href}"><span class="placa">${esc(t(c.t))}</span>${OBJETOS[c.o]()}</a>`).join("")}</nav>`;
+}
+
 // ---------- Inicio ----------
 async function inicio() {
   const res = await datos("resumen.json"), { obras, autores, porId } = estado.cat;
   const destacadas = ["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵"].map((id) => porId[id]).filter(Boolean);
   const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
   vista().innerHTML = `
-    <section class="hero">
+    <section class="hero-chaek">
       <div><h1>${esc(t("hero_t"))}</h1><p>${esc(t("hero_p"))}</p>
-        <div class="botones"><a class="boton principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))}</a><a class="boton" href="#mapa">${esc(t("ver_mapa"))}</a></div></div>
-      <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
+        <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
+        <div class="botones"><a class="boton principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))}</a><a class="boton" href="#clasica">${esc(t("nav_clasica"))}</a></div></div>
+      ${estanteria()}
     </section>
     <div class="cifras">
       <div class="cifra"><b>${nf(res.obras)}</b><span>${esc(t("obras"))}</span></div>
