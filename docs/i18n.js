@@ -199,3 +199,27 @@ Object.assign(TEXTOS.en, {otros: "Other", pais: "Country", paises: "countries", 
 Object.assign(TEXTOS.es, {cg_aria: "Estante de libros pintado al estilo chaekgeori; cada libro es una obra del Atlas", cg_pie: "책거리 · cada libro es una obra del Atlas: tócalo para leerla"});
 Object.assign(TEXTOS.ko, {cg_aria: "책거리 그림처럼 그린 책장. 책마다 아틀라스의 작품", cg_pie: "책거리 · 책을 누르면 작품을 읽을 수 있어요"});
 Object.assign(TEXTOS.en, {cg_aria: "Bookshelf painted in chaekgeori style; each book is a work in the Atlas", cg_pie: "책거리 · each book is a work in the Atlas: tap to read it"});
+// Textos en español con la voz del blog «Literatura coreana. Un espacio para compartir historias».
+Object.assign(TEXTOS.es, {
+  subtitulo: "Un espacio para leer y compartir historias",
+  hero_t1: "Literatura coreana:",
+  hero_t2: "un espacio para leer sus historias",
+  hero_p: "Corea tiene una tradición literaria de más de mil años, y buena parte de ella ya es de dominio público. Aquí están reunidas las obras que guarda Wikisource, desde los hyangga de Silla hasta 1962: poesía, novela, cuento, ensayo, literatura infantil y teatro. Cada texto se puede leer de cerca, en coreano y palabra por palabra, con su glosa en español; y también de lejos, en mapas, líneas de tiempo y redes de revistas y escuelas.",
+  cl_t: "Literatura clásica coreana",
+  cl_p: "Los estudiosos suelen dividir la literatura coreana en dos grandes etapas: la clásica, escrita en buena parte en chino clásico (hanmun), y la moderna, que se afirma en hangul a fines del siglo XIX. Esta sección reúne la primera, de los hyangga de Silla a la novela y el pansori de Joseon. Muchas obras son anónimas o no tienen fecha; aun así aparecen con su autor y, cuando es posible, con un periodo aproximado según la vida del autor (≈).",
+  mapa_t: "Los lugares de la literatura coreana",
+  mapa_p: "Seúl, Pyongyang, el monte Paektu, el río Taedong: hay lugares que vuelven una y otra vez a los textos. Cada círculo es un lugar nombrado en las obras y su tamaño indica cuántas veces se menciona; los cuadrados marcan dónde nació cada autor.",
+  tiempo_t: "Obras y vidas en el tiempo",
+  tiempo_p: "Arriba, cada obra en el año en que se publicó (o en que se escribió, si se publicó después). Abajo, la vida de cada autor. Las bandas de color corresponden a los periodos en que suele dividirse la historia literaria coreana.",
+  red_t: "Revistas, grupos y escuelas",
+  red_p: "A principios del siglo XX, escribir en Corea era casi siempre un trabajo en grupo: revistas como Changjo o Baekjo reunían a autores que hoy llamaríamos un grupo de amigos. Aquí cada autor está unido a las revistas, corrientes y escuelas que compartió. Toca un nodo para leer su nota.",
+  estilo_t: "Mapa de estilo",
+  estilo_p: "Cada autor tiene una manera propia de unir las palabras. Este mapa no mide los temas sino el estilo: las obras que quedan cerca usan partículas y terminaciones con frecuencias parecidas.",
+  trad_t: "Literatura coreana en español",
+  trad_p: "¿Qué ha llegado de la literatura coreana a nuestra lengua? Este catálogo reúne los libros traducidos al español que registra el Instituto de Traducción de Literatura de Corea (LTI Korea): quién los tradujo, qué editoriales los publicaron y en qué países.",
+  buscar_p: "¿Cómo aparece el cielo (하늘) en la poesía de la época colonial? ¿Y el amor (사랑)? Aquí se puede buscar una palabra en todas las obras, o cualquier frase tal como está escrita.",
+  destacadas: "Para empezar a leer",
+  metodo_t: "A manera de introducción: cómo está hecho",
+  chat_intro: "Pregunta lo que quieras sobre la obra abierta, un autor o la literatura coreana en general. Responde un modelo de lenguaje abierto desde el servidor del Atlas; no hace falta cuenta ni clave. Conviene contrastar sus respuestas con las fuentes.",
+  cg_pie: "책거리 · cada libro del estante es una obra del Atlas: tócalo para leerla",
+});
