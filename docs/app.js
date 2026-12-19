@@ -159,42 +159,128 @@ async function enrutar() {
 }
 
 // ---------- Inicio ----------
-/* Estantería de datos: un compartimento por periodo; cada lomo equivale a ~10 obras, coloreado por género. */
-function estanteria() {
-  const { obras, periodos } = estado.cat;
-  const ps = periodos.filter((p) => obras.some((o) => o.p === p.id));
-  const aleat = d3.randomLcg(7);
-  const celdas = ps.map((p, i) => {
-    const os = obras.filter((o) => o.p === p.id);
-    const lomos = [];
-    GENEROS.forEach((g) => { const n = os.filter((o) => o.g === g).length; for (let k = 0; k < Math.ceil(n / 10); k++) lomos.push(g); });
-    const max = 30, vis = lomos.slice(0, max);
-    const W = 200, H = 120, base = H - 8;
-    let x = 8;
-    const svg = vis.map((g, k) => {
-      const w = 4 + Math.round(aleat() * 5), h = 44 + Math.round(aleat() * 60), y = base - h;
-      const tumbado = k > 0 && aleat() < .06;
-      const r = tumbado ? "" : `<rect class="lomo" style="--d:${(i * 60 + k * 18)}ms" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${colorGenero(g)}"/>
-        <rect x="${x}" y="${y + 6}" width="${w}" height="1.4" fill="rgba(255,255,255,.35)"/><rect x="${x}" y="${base - 10}" width="${w}" height="1.4" fill="rgba(0,0,0,.25)"/>`;
-      x += w + 1.5;
-      return x < W - 6 ? r : "";
-    }).join("");
-    const resto = lomos.length > max ? `<text x="${W - 8}" y="18" text-anchor="end" class="mas-lomos">+${(lomos.length - max) * 10}</text>` : "";
-    return `<a class="compartimento" style="--i:${i}" href="#tiempo" data-per="${p.id}" data-cl="${p.clasico ? 1 : 0}" title="${esc(campo(p, "nota"))}">
-      <span class="placa"><b>${esc(nombreP(p))}</b><small>${p.desde}–${p.hasta} · ${nf(os.length)} ${esc(t("obra_n"))}</small></span>
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${svg}${resto}<rect x="0" y="${base}" width="${W}" height="8" class="repisa-r"/></svg></a>`;
-  });
-  return `<nav class="estanteria" id="estanteria" aria-label="${esc(t("obras_por_periodo"))}">${celdas.join("")}<div class="est-pie">${leyendaGeneros().replace('class="leyenda"', 'class="leyenda mini"')}<span>${esc(t("lomo_equivale"))}</span></div></nav>`;
-}
-function animarEstanteria() {
-  const e = $("#estanteria"); if (!e) return;
-  e.querySelectorAll("[data-per]").forEach((a) => a.onclick = (ev) => { ev.preventDefault(); estado.f.per = a.dataset.per; estado.f.ep = a.dataset.cl === "1" ? "clasico" : "moderno"; location.hash = "tiempo"; });
-  if (!MOV || matchMedia("(pointer: coarse)").matches) return;
-  e.parentElement.onpointermove = (ev) => {
-    const r = e.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
-    e.style.transform = `perspective(1400px) rotateY(${x * 10}deg) rotateX(${-y * 6}deg)`;
+/* Chaekgeori: estante pintado al estilo de las pinturas de libros coreanas.
+   Cada lomo es una obra del corpus y abre el lector. */
+const LIBROS_HERO = ["김소월-진달래꽃", "윤동주-서시", "한용운-님의_침묵", "이상-날개", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "김동인-감자",
+  "허균-홍길동전", "김만중-구운몽", "작자_미상-청산별곡", "김유정-봄봄", "김유정-동백꽃", "윤동주-별_헤는_밤", "이육사-광야", "이육사-청포도", "이상화-나의_침실로",
+  "김소월-산유화", "작자_미상-심청전", "작자_미상-흥부전", "작자_미상-가시리", "심훈-상록수", "이광수-무정", "채만식-탁류", "채만식-태평천하", "현진건-빈처",
+  "나도향-물레방아", "나도향-벙어리_삼룡이", "김동인-배따라기", "이상-봉별기", "김소월-엄마야_누나야", "윤동주-소년", "이육사-절정", "현진건-B사감과_러브레터",
+  "채만식-레디메이드_인생", "노천명-자화상", "김기림-유리창"];
+const TAPAS = ["#26364f", "#2b2724", "#b48a4e", "#ece2cb", "#7f8fa3", "#9aa88c", "#5b3a2e", "#3f5a6b", "#d9c9a4", "#8a5a44", "#46413a", "#c7b07a"];
+function chaekgeori() {
+  const { porId } = estado.cat;
+  const vistos = new Set(LIBROS_HERO);
+  const extra = estado.cat.obras.filter((o) => !vistos.has(o.id) && o.t.replace(/\s/g, "").length <= 7 && !/[a-zA-Z0-9(]/.test(o.t) && estado.cat.autor[o.a]?.obras.length >= 25)
+    .sort((a, b) => d3.ascending(a.t.length * 7 + a.id.length, b.t.length * 7 + b.id.length));
+  const cola = [...LIBROS_HERO.map((id) => porId[id]).filter(Boolean), ...d3.shuffler(d3.randomLcg(5))(extra.slice())];
+  let n = 0;
+  const sig = () => cola[n++ % cola.length];
+  const az = d3.randomLcg(11);
+  const R = (a, b) => a + az() * (b - a);
+  const W = 640, H = 540, F = 9; // F = grosor de la madera
+  const out = [];
+  const titulo = (o) => `${o.t} — ${nombreKo(o.a)}${o.y ? ", " + o.y : ""}`;
+  const claro = (c) => ["#ece2cb", "#d9c9a4", "#c7b07a", "#b48a4e", "#9aa88c"].includes(c);
+  // caja con profundidad: fondo, techo sombreado, lateral y piso
+  const caja = (x, y, w, h) => {
+    out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-fondo)"/>`,
+      `<path d="M${x} ${y}h${w}l-10 10H${x + 10}V${y + h - 6}L${x} ${y + h}z" fill="#000" opacity=".13"/>`,
+      `<path d="M${x} ${y + h}l10 -6H${x + w - 6}l6 6z" fill="#fff" opacity=".22"/>`);
   };
-  e.parentElement.onpointerleave = () => { e.style.transform = ""; };
+  // libros de pie, de izquierda a derecha; devuelve la x final
+  const dePie = (x, base, ancho, hmin, hmax, inclinarUltimo = false) => {
+    let cx = x;
+    while (cx < x + ancho - 14) {
+      const o = sig(), w = Math.min(Math.round(R(15, 23)), x + ancho - cx), h = Math.round(R(hmin, hmax)), c = TAPAS[Math.floor(az() * TAPAS.length)];
+      if (w < 12) break;
+      const y = base - h, txt = claro(c) ? "#2b2724" : "#efe6d2";
+      const chars = [...o.t.replace(/\s+/g, "")].slice(0, Math.floor((h - 22) / 10));
+      const ultimo = inclinarUltimo && cx + w + 26 > x + ancho;
+      const rot = ultimo ? `rotate(14 ${cx + w} ${base})` : "";
+      out.push(`<a href="#leer/${encod(o.id)}" class="cg-libro" style="--d:${n * 35}ms"><title>${esc(titulo(o))}</title><g transform="${rot}">
+        <rect x="${cx}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}"/>
+        <rect x="${cx}" y="${y}" width="2.5" height="${h}" fill="#000" opacity=".18"/><rect x="${cx + w - 2}" y="${y}" width="2" height="${h}" fill="#fff" opacity=".12"/>
+        <rect x="${cx}" y="${y + 6}" width="${w}" height="1.6" fill="${txt}" opacity=".55"/><rect x="${cx}" y="${base - 9}" width="${w}" height="1.6" fill="${txt}" opacity=".55"/>
+        ${chars.map((ch, i) => `<text x="${cx + w / 2}" y="${y + 20 + i * 10}" text-anchor="middle" font-size="9" fill="${txt}" font-family="Gowun Batang, serif">${esc(ch)}</text>`).join("")}</g></a>`);
+      cx += w + 1;
+      if (ultimo) break;
+    }
+    return cx;
+  };
+  // pila de libros acostados
+  const pila = (x, base, k, wmin, wmax) => {
+    let y = base;
+    for (let i = 0; i < k; i++) {
+      const o = sig(), h = Math.round(R(10, 15)), w = Math.round(R(wmin, wmax)), dx = Math.round(R(-6, 6)), c = TAPAS[Math.floor(az() * TAPAS.length)];
+      const txt = claro(c) ? "#2b2724" : "#efe6d2";
+      y -= h;
+      out.push(`<a href="#leer/${encod(o.id)}" class="cg-libro" style="--d:${n * 35}ms"><title>${esc(titulo(o))}</title>
+        <rect x="${x + dx}" y="${y}" width="${w}" height="${h - 1}" rx="1.5" fill="${c}"/><rect x="${x + dx}" y="${y + h - 3}" width="${w}" height="2" fill="#000" opacity=".2"/>
+        <rect x="${x + dx + 8}" y="${y}" width="1.6" height="${h - 1}" fill="${txt}" opacity=".5"/>
+        <text x="${x + dx + 14}" y="${y + h / 2 + 3}" font-size="8" fill="${txt}" font-family="Gowun Batang, serif">${esc(o.t.slice(0, Math.floor((w - 20) / 8)))}</text></a>`);
+    }
+    return y;
+  };
+  const jarron = (cx, base, s = 1) => out.push(`<g transform="translate(${cx} ${base}) scale(${s})" class="cg-obj">
+      <path d="M-9 0c-14-8-16-30-6-40 3-3 3-8 1-12h12c-2 4-2 9 1 12 10 10 8 32-6 40z" fill="#f4efe4" stroke="#c9bfa8" stroke-width=".8"/>
+      <path d="M-12-22c6 4 18 4 24 0M-11-12c7 4 15 4 22 0" stroke="#2f4f8f" stroke-width="1.6" fill="none"/>
+      <circle cx="-4" cy="-30" r="3" fill="none" stroke="#2f4f8f" stroke-width="1.2"/><circle cx="5" cy="-6" r="2.4" fill="#2f4f8f" opacity=".8"/>
+      <path d="M0-52c-4-18-14-26-24-34M0-52c3-16 10-30 20-38M-12-70c-6-4-10-4-14-2" stroke="#5a3d2b" stroke-width="1.6" fill="none"/>
+      ${[[-24, -86], [-18, -76], [-26, -72], [20, -90], [14, -80], [8, -66], [-8, -64], [24, -82]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#d9465a"/><circle cx="${x}" cy="${y}" r="1" fill="#f6d36b"/>`).join("")}</g>`);
+  const celadon = (cx, base) => out.push(`<g class="cg-obj"><path d="M${cx - 8} ${base}c-14-6-16-26-4-34h24c12 8 10 28-4 34z" fill="#9fc3a6"/><path d="M${cx - 8} ${base - 34}h16v-5h-16z" fill="#86ad8f"/>
+      <path d="M${cx - 12} ${base - 20}c8 5 16 5 24 0" stroke="#7aa184" fill="none"/><ellipse cx="${cx - 6}" cy="${base - 22}" rx="3" ry="6" fill="#fff" opacity=".3"/></g>`);
+  const granadas = (x, base) => out.push(`<g class="cg-obj">${[[0, 13], [24, 12]].map(([dx, r]) => `<circle cx="${x + dx}" cy="${base - r}" r="${r}" fill="#a3242c"/>
+      <circle cx="${x + dx - r / 3}" cy="${base - r * 1.3}" r="${r / 3.5}" fill="#fff" opacity=".25"/><path d="M${x + dx - 3} ${base - 2 * r}l1-5 2 3 2-3 1 5z" fill="#6e1a1f"/>`).join("")}</g>`);
+  const caja_laca = (x, base) => out.push(`<g class="cg-obj"><rect x="${x}" y="${base - 18}" width="34" height="18" rx="2" fill="#7a3b2a"/><rect x="${x - 2}" y="${base - 22}" width="38" height="6" rx="2" fill="#5e2b1f"/>
+      <rect x="${x + 14}" y="${base - 12}" width="6" height="6" fill="#d1a650"/><rect x="${x + 3}" y="${base - 40}" width="28" height="18" rx="2" fill="#2e4a3c"/><rect x="${x + 1}" y="${base - 43}" width="32" height="5" rx="2" fill="#24392e"/>
+      <circle cx="${x + 17}" cy="${base - 31}" r="3" fill="#d1a650"/></g>`);
+  const gato = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)"><g class="cg-gato">
+      <path d="M0 0c-2-14 10-22 26-22 18 0 30 6 30 18 0 3-1 4-2 4z" fill="#e9e2d4"/><path d="M14-21c8-3 22-2 30 6-6 2-18 2-30-6z" fill="#d48a3c"/>
+      <path d="M54 0c8-1 14-6 12-12" stroke="#d48a3c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="4" cy="-10" r="10" fill="#e9e2d4"/><path d="M-4-16l1-9 6 5zM8-19l5-7 1 9z" fill="#d48a3c"/><path d="M-1-9q2 2 4 0M6-9q2 2 4 0" stroke="#3a2a20" stroke-width="1" fill="none"/></g></g>`);
+  const orquidea = (cx, base) => out.push(`<g class="cg-obj"><path d="M${cx - 11} ${base}l-3-18h28l-3 18z" fill="#c9cfd6"/><path d="M${cx - 14} ${base - 18}h28" stroke="#2f4f8f" stroke-width="2"/>
+      <path d="M${cx} ${base - 18}c-6-14-16-18-26-20M${cx} ${base - 18}c4-16 12-24 24-28M${cx} ${base - 18}c-1-14 2-24 6-34" stroke="#4f7a4a" stroke-width="2" fill="none"/>
+      <circle cx="${cx + 7}" cy="${base - 52}" r="3" fill="#f2efe6"/><circle cx="${cx + 12}" cy="${base - 48}" r="2.5" fill="#f2efe6"/></g>`);
+  // puertas del mueble con miniaturas de tinta
+  const puerta = (x, y, w, h, i) => {
+    const m = [`<path d="M${x + 6} ${y + h - 10}l${w * .3} ${-h * .5}l${w * .15} ${h * .2}l${w * .2} ${-h * .35}l${w * .25} ${h * .65}" fill="none" stroke="#5a5348" stroke-width="1.3"/><path d="M${x + w * .2} ${y + h - 12}h${w * .5}" stroke="#8a8172" stroke-width=".8"/>`,
+      `<path d="M${x + 8} ${y + h - 8}c${w * .3}-10 ${w * .2}-${h * .5} ${w * .6}-${h * .7}" stroke="#4a3a2c" stroke-width="1.6" fill="none"/>${[.3, .45, .6, .72].map((k, j) => `<circle cx="${x + w * k}" cy="${y + h * (.75 - k * .55)}" r="2.4" fill="#d9465a" opacity=".85"/>`).join("")}`,
+      `<circle cx="${x + w * .7}" cy="${y + h * .3}" r="7" fill="#efe3c2" stroke="#a89c80" stroke-width=".8"/><path d="M${x + w * .25} ${y + h - 6}v${-h * .6}M${x + w * .25} ${y + h * .5}l-8 -6M${x + w * .25} ${y + h * .55}l9 -8" stroke="#4f6a4a" stroke-width="1.3"/>`,
+      `${[.3, .5, .68].map((k) => `<path d="M${x + w * k} ${y + h - 6}v${-h * .7}" stroke="#5f7a52" stroke-width="2"/><path d="M${x + w * k} ${y + h * .4}l8 -5" stroke="#5f7a52" stroke-width="1.2"/>`).join("")}`,
+      `${[0, 1, 2].map((k) => `<path d="M${x + 6} ${y + h * .45 + k * 8}q${w * .2}-6 ${w * .4} 0t${w * .4} 0" stroke="#3f5a6b" stroke-width="1.1" fill="none"/>`).join("")}`,
+      `<path d="M${x + w * .2} ${y + h - 8}c4-${h * .4} 10-${h * .55} ${w * .5}-${h * .62}" stroke="#4f7a4a" stroke-width="1.4" fill="none"/><circle cx="${x + w * .66}" cy="${y + h * .32}" r="3" fill="#7d5ba6"/>`][i % 6];
+    out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e6d7b5"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" fill="#f1e7cf" stroke="#b9a67e" stroke-width="1"/>
+      <g class="cg-pintura">${m}</g><circle cx="${i % 2 ? x + 8 : x + w - 8}" cy="${y + h / 2}" r="2.6" fill="#c59a4a"/>`);
+  };
+
+  // --- composición ---
+  out.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="url(#cg-madera)"/>`);
+  const filas = [[F, 150], [150 + 2 * F, 150], [300 + 3 * F, 112]];
+  // fila 1
+  let [y, h] = filas[0], b = y + h - 6;
+  caja(F, y, 180, h); dePie(F + 14, b, 160, 92, 128, true);
+  caja(F * 2 + 180, y, 104, h); jarron(F * 2 + 232, b, 1);
+  caja(F * 3 + 284, y, 166, h); dePie(F * 3 + 296, b, 150, 100, 134);
+  caja(F * 4 + 450, y, W - (F * 5 + 450), h); { const top = pila(F * 4 + 464, b, 5, 104, 132); gato(F * 4 + 474, top); }
+  // fila 2
+  [y, h] = filas[1]; b = y + h - 6;
+  caja(F, y, 140, h); { const top = pila(F + 14, b, 4, 96, 118); orquidea(F + 60, top); }
+  caja(F * 2 + 140, y, 96, (h - F) / 2); celadon(F * 2 + 190, y + (h - F) / 2 - 6);
+  caja(F * 2 + 140, y + (h + F) / 2, 96, (h - F) / 2); granadas(F * 2 + 166, b);
+  caja(F * 3 + 236, y, 214, h); dePie(F * 3 + 248, b, 200, 96, 132, true);
+  caja(F * 4 + 450, y, W - (F * 5 + 450), h); dePie(F * 4 + 462, b, 70, 104, 128); granadas(F * 4 + 548, b);
+  // fila 3
+  [y, h] = filas[2]; b = y + h - 6;
+  caja(F, y, 226, h); dePie(F + 12, b, 214, 76, 96, true);
+  caja(F * 2 + 226, y, 160, h); jarron(F * 2 + 270, b, .82); caja_laca(F * 2 + 318, b);
+  caja(F * 3 + 386, y, W - (F * 4 + 386), h); pila(F * 3 + 398, b, 5, 112, 132); dePie(F * 3 + 546, b, W - 2 * F - 8 - (F * 3 + 546), 80, 96);
+  // mueble inferior
+  const yP = 412 + 4 * F, hP = H - yP - F, wP = (W - 7 * F) / 6;
+  for (let i = 0; i < 6; i++) puerta(F + i * (wP + F), yP, wP, hP, i);
+  const defs = `<defs><linearGradient id="cg-madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3f2d"/><stop offset="1" stop-color="#3b281d"/></linearGradient>
+    <radialGradient id="cg-fondo" cx=".5" cy=".35" r=".9"><stop offset="0" stop-color="#efe2c4"/><stop offset="1" stop-color="#dcc9a2"/></radialGradient></defs>`;
+  return `<figure class="chaekgeori entra" aria-label="${esc(t("cg_aria"))}"><svg viewBox="0 0 ${W} ${H}" role="img">${defs}${out.join("")}</svg>
+    <figcaption>${esc(t("cg_pie"))}</figcaption></figure>`;
 }
 async function inicio() {
   const res = await datos("resumen.json"), { obras, autores, porId, periodos } = estado.cat;
@@ -206,7 +292,7 @@ async function inicio() {
         <h1>${esc(t("hero_t1"))} <span>${esc(t("hero_t2"))}</span></h1><p>${esc(t("hero_p"))}</p>
         <blockquote class="poema" lang="ko">죽는 날까지 하늘을 우러러<br>한 점 부끄럼이 없기를,<small>윤동주, 「서시」 (1941)</small></blockquote>
         <div class="botones"><a class="btn principal" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))} →</a><a class="btn" href="#clasica">${esc(t("nav_clasica"))}</a><button class="btn fantasma" id="ir-chat">✦ ${esc(t("abrir_chat"))}</button></div></div>
-      ${estanteria()}
+      ${chaekgeori()}
     </section>
     <div class="kpis">${kpi(res.obras, t("obras"), "var(--coral)")}${kpi(res.autores, t("autores"), "var(--lapis)")}${kpi(res.palabras, t("palabras"), "var(--oro)")}${kpi(res.lugares, t("lugares"), "var(--celadon)")}${kpi(res.glosados, t("lemas"), "var(--marco-2)")}</div>
     <div class="rejilla">
@@ -219,7 +305,6 @@ async function inicio() {
       <section class="panel c4 entra" style="--i:5"><div class="panel-cab"><h3>${esc(t("metodo_t"))}</h3></div><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
     </div>`;
   $("#ir-chat").onclick = () => abrirChat();
-  animarEstanteria();
   // Obras por periodo, apiladas por género.
   const ps = periodos.filter((p) => obras.some((o) => o.p === p.id));
   const filas = ps.map((p) => { const f = { p }; GENEROS.forEach((g) => f[g] = obras.filter((o) => o.p === p.id && o.g === g).length); return f; });

@@ -385,3 +385,16 @@ h1 { font-weight: 800; letter-spacing: -.035em; } h2, h3 { letter-spacing: -.02e
 .lista-atlas li { display: flex; flex-direction: column; gap: .15rem; padding: .55rem .7rem; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--linea); }
 .lista-atlas small { color: var(--texto-3); line-height: 1.4; } .lista-atlas small a { color: var(--texto-2); }
 .nota-cab { font-size: .75rem; color: var(--texto-3); }
+
+/* Chaekgeori del inicio */
+.chaekgeori { margin: 0; }
+.chaekgeori svg { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06); }
+.chaekgeori figcaption { margin-top: .6rem; font-size: .78rem; color: var(--texto-3); text-align: center; }
+.cg-libro { cursor: pointer; }
+.cg-libro > * , .cg-libro g { transition: transform .3s cubic-bezier(.2,.8,.2,1), filter .3s; }
+.cg-libro:hover > *, .cg-libro:focus-visible > * { transform: translateY(-5px); filter: brightness(1.12); }
+.cg-libro { animation: cg-entra .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+@keyframes cg-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cg-gato { transform-box: fill-box; animation: cg-respira 4s ease-in-out infinite; transform-origin: bottom; }
+@keyframes cg-respira { 50% { transform: scaleY(1.04); } }
+@media (prefers-reduced-motion: reduce) { .cg-libro, .cg-gato { animation: none; } }
