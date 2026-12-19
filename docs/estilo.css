@@ -398,3 +398,14 @@ h1 { font-weight: 800; letter-spacing: -.035em; } h2, h3 { letter-spacing: -.02e
 .cg-gato { transform-box: fill-box; animation: cg-respira 4s ease-in-out infinite; transform-origin: bottom; }
 @keyframes cg-respira { 50% { transform: scaleY(1.04); } }
 @media (prefers-reduced-motion: reduce) { .cg-libro, .cg-gato { animation: none; } }
+
+/* Logo y pie con autoría */
+img.sello.logo { padding: 0; background: #f1e8d3; object-fit: cover; }
+.pie-autora { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: 1.1rem 1.2rem; margin-bottom: 1rem; border: 1px solid var(--linea); border-radius: 18px; background: var(--panel); }
+.pie-autora img { border-radius: 10px; }
+.pie-autora b { display: block; color: var(--texto); font-size: 1rem; }
+.pie-autora small { display: block; color: var(--texto-3); font-size: .8rem; }
+.pie-enlaces { display: flex; gap: .5rem; flex-wrap: wrap; margin-left: auto; }
+.pie-enlaces a { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--linea-2); color: var(--texto-2); text-decoration: none; font-size: .82rem; transition: background .2s, color .2s; }
+.pie-enlaces a:hover { background: var(--crema); color: #10201e; }
+@media (max-width: 600px) { .pie-enlaces { margin-left: 0; } }

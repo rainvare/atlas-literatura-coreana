@@ -223,3 +223,6 @@ Object.assign(TEXTOS.es, {
   chat_intro: "Pregunta lo que quieras sobre la obra abierta, un autor o la literatura coreana en general. Responde un modelo de lenguaje abierto desde el servidor del Atlas; no hace falta cuenta ni clave. Conviene contrastar sus respuestas con las fuentes.",
   cg_pie: "책거리 · cada libro del estante es una obra del Atlas: tócalo para leerla",
 });
+Object.assign(TEXTOS.es, {pie_rol: "Investigadora en literatura coreana · creadora del Atlas"});
+Object.assign(TEXTOS.ko, {pie_rol: "한국 문학 연구자 · 아틀라스 제작"});
+Object.assign(TEXTOS.en, {pie_rol: "Korean literature researcher · creator of the Atlas"});
