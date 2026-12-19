@@ -64,8 +64,8 @@
  },
  {
   "ko": "대동강",
-  "es": "Taedong",
-  "en": "Taedong River",
+  "es": "Daedong",
+  "en": "Daedong River",
   "tipo": "río",
   "lat": 38.6861,
   "lon": 125.2642,
@@ -496,7 +496,7 @@
  },
  {
   "ko": "금강산",
-  "es": "Montes Kumgang",
+  "es": "Montes Geumgang",
   "en": "Kumgang Mountains",
   "tipo": "montaña",
   "lat": 38.66,
@@ -523,7 +523,7 @@
  },
  {
   "ko": "압록강",
-  "es": "Río Yalu",
+  "es": "Río Amnok (Yalu)",
   "en": "Yalu River",
   "tipo": "río",
   "lat": 40.1,
@@ -640,8 +640,8 @@
  },
  {
   "ko": "함흥",
-  "es": "Hamhung",
-  "en": "Hamhung",
+  "es": "Hamheung",
+  "en": "Hamheung",
   "tipo": "ciudad",
   "lat": 39.92,
   "lon": 127.54,
@@ -649,8 +649,8 @@
  },
  {
   "ko": "청진",
-  "es": "Chongjin",
-  "en": "Chongjin",
+  "es": "Cheongjin",
+  "en": "Cheongjin",
   "tipo": "ciudad",
   "lat": 41.79,
   "lon": 129.78,
@@ -658,8 +658,8 @@
  },
  {
   "ko": "회령",
-  "es": "Hoeryong",
-  "en": "Hoeryong",
+  "es": "Hoeryeong",
+  "en": "Hoeryeong",
   "tipo": "ciudad",
   "lat": 42.44,
   "lon": 129.75,
@@ -730,7 +730,7 @@
  },
  {
   "ko": "백두산",
-  "es": "Monte Paektu",
+  "es": "Monte Baekdu",
   "en": "Mount Paektu",
   "tipo": "montaña",
   "lat": 42.0,
@@ -757,7 +757,7 @@
  },
  {
   "ko": "두만강",
-  "es": "Río Tumen",
+  "es": "Río Duman (Tumen)",
   "en": "Tumen River",
   "tipo": "río",
   "lat": 42.6,
@@ -865,8 +865,8 @@
  },
  {
   "ko": "함경도",
-  "es": "Hamgyong",
-  "en": "Hamgyong",
+  "es": "Hamgyeong",
+  "en": "Hamgyeong",
   "tipo": "provincia",
   "lat": 41.0,
   "lon": 129.0,

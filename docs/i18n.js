@@ -208,7 +208,7 @@ Object.assign(TEXTOS.es, {
   cl_t: "Literatura clásica coreana",
   cl_p: "Los estudiosos suelen dividir la literatura coreana en dos grandes etapas: la clásica, escrita en buena parte en chino clásico (hanmun), y la moderna, que se afirma en hangul a fines del siglo XIX. Esta sección reúne la primera, de los hyangga de Silla a la novela y el pansori de Joseon. Muchas obras son anónimas o no tienen fecha; aun así aparecen con su autor y, cuando es posible, con un periodo aproximado según la vida del autor (≈).",
   mapa_t: "Los lugares de la literatura coreana",
-  mapa_p: "Seúl, Pyongyang, el monte Paektu, el río Taedong: hay lugares que vuelven una y otra vez a los textos. Cada círculo es un lugar nombrado en las obras y su tamaño indica cuántas veces se menciona; los cuadrados marcan dónde nació cada autor.",
+  mapa_p: "Seúl, Pyongyang, el monte Baekdu, el río Daedong: hay lugares que vuelven una y otra vez a los textos. Cada círculo es un lugar nombrado en las obras y su tamaño indica cuántas veces se menciona; los cuadrados marcan dónde nació cada autor.",
   tiempo_t: "Obras y vidas en el tiempo",
   tiempo_p: "Arriba, cada obra en el año en que se publicó (o en que se escribió, si se publicó después). Abajo, la vida de cada autor. Las bandas de color corresponden a los periodos en que suele dividirse la historia literaria coreana.",
   red_t: "Revistas, grupos y escuelas",
