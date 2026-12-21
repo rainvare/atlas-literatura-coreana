@@ -226,3 +226,26 @@ Object.assign(TEXTOS.es, {
 Object.assign(TEXTOS.es, {pie_rol: "Investigadora en literatura coreana · creadora del Atlas"});
 Object.assign(TEXTOS.ko, {pie_rol: "한국 문학 연구자 · 아틀라스 제작"});
 Object.assign(TEXTOS.en, {pie_rol: "Korean literature researcher · creator of the Atlas"});
+Object.assign(TEXTOS.es, {nav_fuera: "Fuera de Corea", fuera_t: "Literatura coreana fuera de Corea",
+  fuera_p: "Buena parte de la literatura coreana moderna se escribió lejos de la península. Revistas como Changjo nacieron entre estudiantes en Tokio; Gando, en Manchuria, fue tierra de migrantes y de poetas; Shanghái y Pekín, refugio del exilio tras la anexión de 1910. Aquí están los viajes, estudios, exilios y cárceles de los autores del Atlas, y las obras que miran hacia fuera.",
+  mot_estudio: "Estudio", mot_exilio: "Exilio", mot_migracion: "Migración", mot_viaje: "Viaje", mot_prision: "Prisión",
+  fu_autores: "autores con vida fuera", fu_ciudades: "ciudades", fu_obras: "obras que nombran lugares de fuera", fu_despues: "autores de la diáspora después de 1962",
+  fu_mapa: "Rutas desde la península", fu_mapa_p: "toca una ciudad para ver quién estuvo allí", fu_vidas: "Años fuera, autor por autor", fu_ficha: "Itinerario",
+  fu_ficha_p: "Elige un autor en el menú, en el mapa o en las líneas de vida para leer su itinerario.", fu_leer: "Leer sus obras",
+  fu_lugares: "Lugares de fuera en las obras", fu_lugares_p: "obras que los nombran · toca uno", fu_obras_t: "Obras", fu_todas: "todas",
+  fu_mas_lejos: "Más lejos", fu_desp_t: "Después de 1962: las literaturas de la diáspora",
+  fu_desp_p: "Tras la división y la guerra, la literatura coreana siguió escribiéndose en otras lenguas y otros países: en japonés entre los coreanos de Japón (zainichi), en ruso entre los koryo-saram, en coreano en la prefectura de Yanbian, en inglés en Estados Unidos. Sus obras siguen protegidas por derechos de autor, así que el Atlas no las incluye; esta es una lista para empezar a buscarlas.",
+  fu_zona: "Comunidad", fu_lengua: "Lengua", fu_obra: "Obra destacada",
+  zona_japon: "Coreanos de Japón (zainichi)", zona_china: "Coreanos de China (joseonjok)", zona_urss: "Coreanos soviéticos (koryo-saram)", zona_eeuu: "Coreanos de Estados Unidos"});
+Object.assign(TEXTOS.ko, {nav_fuera: "해외", fuera_t: "한반도 밖의 한국 문학", fuera_p: "근대 한국 문학의 상당 부분은 한반도 밖에서 쓰였다. 유학, 망명, 이주, 투옥의 길을 따라간다.",
+  mot_estudio: "유학", mot_exilio: "망명", mot_migracion: "이주", mot_viaje: "여행", mot_prision: "투옥", fu_autores: "해외 체류 작가", fu_ciudades: "도시", fu_obras: "해외 지명이 나오는 작품", fu_despues: "1962년 이후 디아스포라 작가",
+  fu_mapa: "한반도에서 떠난 길", fu_mapa_p: "도시를 누르기", fu_vidas: "작가별 해외 체류", fu_ficha: "행로", fu_ficha_p: "작가를 고르면 행로가 보입니다.", fu_leer: "작품 읽기",
+  fu_lugares: "작품 속 해외 지명", fu_lugares_p: "작품 수", fu_obras_t: "작품", fu_todas: "전체", fu_mas_lejos: "더 먼 곳", fu_desp_t: "1962년 이후: 디아스포라 문학",
+  fu_desp_p: "저작권이 남아 있어 본문은 싣지 않는다.", fu_zona: "공동체", fu_lengua: "언어", fu_obra: "대표작",
+  zona_japon: "재일 조선인", zona_china: "조선족", zona_urss: "고려인", zona_eeuu: "재미 한인"});
+Object.assign(TEXTOS.en, {nav_fuera: "Abroad", fuera_t: "Korean literature beyond Korea", fuera_p: "Much of modern Korean literature was written away from the peninsula: study in Tokyo, exile in Shanghai and Beijing, migration to Gando, prison.",
+  mot_estudio: "Study", mot_exilio: "Exile", mot_migracion: "Migration", mot_viaje: "Travel", mot_prision: "Prison", fu_autores: "authors who lived abroad", fu_ciudades: "cities", fu_obras: "works naming places abroad", fu_despues: "diaspora authors after 1962",
+  fu_mapa: "Routes from the peninsula", fu_mapa_p: "tap a city", fu_vidas: "Years abroad, author by author", fu_ficha: "Itinerary", fu_ficha_p: "Choose an author to read their itinerary.", fu_leer: "Read their works",
+  fu_lugares: "Places abroad in the works", fu_lugares_p: "works naming them", fu_obras_t: "Works", fu_todas: "all", fu_mas_lejos: "Farther away", fu_desp_t: "After 1962: diaspora literatures",
+  fu_desp_p: "These works are still under copyright, so the Atlas lists them without texts.", fu_zona: "Community", fu_lengua: "Language", fu_obra: "Key work",
+  zona_japon: "Koreans in Japan (zainichi)", zona_china: "Koreans in China (joseonjok)", zona_urss: "Soviet Koreans (koryo-saram)", zona_eeuu: "Korean Americans"});
