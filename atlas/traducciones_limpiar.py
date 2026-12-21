@@ -90,6 +90,24 @@ def genero(cl, lista):
     return "otros"
 
 
+# Dominios de editoriales (frente a librerías y tiendas) para clasificar el enlace «source» del catálogo.
+DOMINIOS_EDITORIAL = ("verbumeditorial.com", "editorialverbum.es", "penguinlibros.com", "penguinrandomhouse.com", "duomoediciones.com",
+    "malastierraseditorial.com", "maeva.es", "edicionesdelermitano.com", "newtoncomptoneditores.com", "alphadecay.org", "edicionesurano.com",
+    "letrasdeplata.com", "quaterni.es", "editorialhwarang.com", "planetadelibros.com", "bajolaluna.com", "gallonero.es", "librosdelzorrorojo.com",
+    "duermevelaediciones.es", "tenguediciones.com", "normaeditorial.com", "dnxlibros.es", "alianzaeditorial.es", "barbara-fiore.com", "hiperion.com",
+    "grantravesia.com", "bonoboseditores.com.mx", "riuma.uma.es", "literaturacoreana.com")
+ANTOLOGIAS_UN_COMPILADOR = re.compile(r"canto coreano sijo|cantos cl[aá]sicos de corea|tradici[oó]n oral|mitos coreanos|antolog[ií]a de la poes[ií]a coreana|cuentos y leyendas|obras de mujeres en la dinast", re.I)
+
+
+def fuente(desc):
+    m = re.search(r"(?i)sources? ?:\s*(https?://\S+)", desc or "")
+    if not m:
+        return None, None
+    url = m.group(1).rstrip(".,)")
+    dom = re.sub(r"^www\.", "", re.sub(r"^https?://", "", url).split("/")[0])
+    return url, ("editorial" if any(dom == d or dom.endswith("." + d) for d in DOMINIOS_EDITORIAL) else "tienda")
+
+
 def leer(ruta):
     ruta = Path(ruta)
     if ruta.suffix == ".json":
@@ -99,6 +117,8 @@ def leer(ruta):
 
 
 def limpiar(regs, autores_atlas):
+    from atlas.editoriales_web import EDITORIALES_WEB
+    desc_propias = json.loads((RAIZ / "datos" / "traducciones_descripciones.json").read_text()) if (RAIZ / "datos" / "traducciones_descripciones.json").exists() else {}
     salida = []
     for r in regs:
         v = lambda k: html.unescape(str(r.get(k) or "").strip())
@@ -111,7 +131,12 @@ def limpiar(regs, autores_atlas):
             "pais": PAISES.get(v("country").upper(), v("country").title()), "anio": int(anio.group()) if anio else None,
             "genero": genero(v("classification"), v("classificationList")), "isbn": v("isbn"), "url": v("url"),
             "en_atlas": ko in autores_atlas,
+            "desc": desc_propias.get(v("nid"), ""),
+            "antologia": "," in ko or bool(ANTOLOGIAS_UN_COMPILADOR.search(v("title"))),
         })
+        url_f, tipo_f = fuente(r.get("description") or "")
+        ed = salida[-1]["editorial"]
+        salida[-1].update({"fuente_url": url_f, "fuente_tipo": tipo_f, "editorial_web": EDITORIALES_WEB.get(ed)})
     salida.sort(key=lambda x: (-(x["anio"] or 0), x["titulo"]))
     return salida
 

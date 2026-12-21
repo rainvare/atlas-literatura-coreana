@@ -414,3 +414,23 @@ img.sello.logo { padding: 0; background: #f1e8d3; object-fit: cover; }
 .ficha-fuera li { padding: .5rem .7rem; border-left: 3px solid var(--c); background: rgba(255,255,255,.035); border-radius: 0 10px 10px 0; }
 .ficha-fuera li span { color: var(--c); font-weight: 600; } .ficha-fuera small { color: var(--texto-3); }
 .chips-autores { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+/* Autores en español */
+.pestanas-sec { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.pestanas-sec button { padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--linea-2); background: transparent; color: var(--texto-2); font: inherit; cursor: pointer; }
+.pestanas-sec button[aria-selected="true"] { background: var(--crema); color: #10201e; border-color: transparent; }
+:root[data-tema="claro"] .pestanas-sec button[aria-selected="true"] { background: #10201e; color: #fff; }
+.tarjetas-autor { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+.tarjeta-autor { padding: 1.1rem 1.2rem; border-radius: 18px; background: var(--panel); border: 1px solid var(--linea); backdrop-filter: blur(14px); }
+.tarjeta-autor header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+.tarjeta-autor h4 { margin: 0; font-size: 1.1rem; } .tarjeta-autor h4 small { color: var(--texto-3); font-weight: 400; }
+.tarjeta-autor header > span { color: var(--texto-3); font-size: .8rem; }
+.insig { font-style: normal; font-size: .72rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--linea-2); color: var(--oro); text-decoration: none; }
+.tarjeta-autor > p { color: var(--texto-2); font-size: .92rem; line-height: 1.55; }
+.tarjeta-autor ul, .lista-libros { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .7rem; }
+.libro-es { padding-top: .6rem; border-top: 1px solid var(--linea); }
+.libro-es small { color: var(--texto-3); } .libro-es .meta { display: block; margin-top: .15rem; }
+.libro-es p { margin: .35rem 0; font-size: .9rem; color: var(--texto-2); }
+.libro-es .enlaces { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .8rem; }
+.libro-es .enlaces a { color: var(--oro); }
+.autores-ant { color: var(--texto-3); }

@@ -838,7 +838,12 @@ async function traducciones() {
   const gens = [...GENEROS, "otros"].filter((g) => todos.some((r) => r.genero === g));
   const paises = d3.rollups(todos.filter((r) => r.pais), (v) => v.length, (r) => r.pais).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
   const f = { gen: new Set(gens), pais: "", q: "" };
+  const cont = await datos("contemporaneos.json").catch(() => ({ autores: [], open_library: [] }));
   vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}
+    <nav class="pestanas-sec entra" role="tablist">${["autores", "antologias", "catalogo"].map((p, i) => `<button role="tab" data-pest="${p}" aria-selected="${i === 0}">${esc(t("pest_" + p))}</button>`).join("")}</nav>
+    <div id="pest-autores" class="pest">${vistaAutoresEs(cont, todos)}</div>
+    <div id="pest-antologias" class="pest" hidden>${vistaAntologias(todos)}</div>
+    <div id="pest-catalogo" class="pest" hidden>
     <div class="filtros entra"><div class="grupo">${gens.map((g) => `<button class="chip-f" data-g="${g}" style="--c:${colorTr(g)}" aria-pressed="true"><i></i>${esc(generoTr(g))}</button>`).join("")}</div>
       <select id="tr-pais" aria-label="${esc(t("pais"))}"><option value="">${esc(t("pais"))}: ${esc(t("todos"))}</option>${paises.map((p) => `<option>${esc(p)}</option>`).join("")}</select>
       <input id="filtro" type="search" placeholder="${esc(t("filtrar"))}"></div>
@@ -852,7 +857,13 @@ async function traducciones() {
       <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("titulos"))}</h3><span class="nota-cab" id="tr-n"></span></div><div class="tabla-env" id="tabla-trad"></div>
         <p class="cargando">${esc(d.fuente || "")} · ${esc(d.licencia || "")} · ${esc(d.descargado || "")}</p></section>
       <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("estudios_t"))}</h3></div><ul class="lista-atlas">${ESTUDIOS.map((e) => `<li><a href="${e.u}" target="_blank" rel="noopener"><b>${esc(e.t)}</b></a><small>${esc(e.a)} · ${esc(e.d)}</small></li>`).join("")}</ul></section>
-    </div>`;
+    </div></div>`;
+  vista().querySelectorAll("[data-pest]").forEach((b) => b.onclick = () => {
+    vista().querySelectorAll("[data-pest]").forEach((x) => x.setAttribute("aria-selected", x === b));
+    vista().querySelectorAll(".pest").forEach((x) => { x.hidden = x.id !== "pest-" + b.dataset.pest; });
+    if (b.dataset.pest === "catalogo") pintar();
+  });
+  activarAutoresEs(cont, todos);
   mundo = mundo || await fetch(MUNDO_URL).then((r) => r.json()).catch(() => null);
   const pintar = () => {
     const q = f.q.toLowerCase();
@@ -879,7 +890,44 @@ async function traducciones() {
   });
   $("#tr-pais").onchange = (e) => { f.pais = e.target.value; pintar(); };
   $("#filtro").oninput = (e) => { f.q = e.target.value; pintar(); };
+}
+// Una línea de libro: título, datos, descripción propia y enlaces (ficha LTI, editorial o tienda).
+function libroEs(r) {
+  const enl = [];
+  if (r.url) enl.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.id?.startsWith("ol") ? t("ficha_ol") : t("ficha_lti"))} ↗</a>`);
+  if (r.fuente_url && r.fuente_tipo === "editorial") enl.push(`<a href="${esc(r.fuente_url)}" target="_blank" rel="noopener">${esc(t("en_editorial"))} ↗</a>`);
+  else if (r.editorial_web) enl.push(`<a href="${esc(r.editorial_web)}" target="_blank" rel="noopener">${esc(t("web_editorial"))} ↗</a>`);
+  if (r.fuente_url && r.fuente_tipo === "tienda") enl.push(`<a href="${esc(r.fuente_url)}" target="_blank" rel="noopener nofollow">${esc(t("donde_comprar"))} ↗</a>`);
+  const trad = (r.traductores || []).join(", ");
+  return `<li class="libro-es"><b>${esc(r.titulo)}</b>${r.original ? ` <small lang="ko">${esc(r.original)}</small>` : ""}
+    <small class="meta">${[r.editorial, r.pais, r.anio].filter(Boolean).map(esc).join(" · ")}${trad ? ` · ${esc(t("trad_por"))} ${esc(trad)}` : ""}</small>
+    ${r.desc ? `<p>${esc(r.desc)}</p>` : ""}<span class="enlaces">${enl.join("")}</span></li>`;
+}
+function vistaAutoresEs(cont, todos) {
+  return `<div class="filtros entra"><div class="grupo">${["todos", "resena", "diaspora", "atlas"].map((k, i) => `<button class="chip-f" data-fa="${k}" aria-pressed="${i === 0}">${esc(t("fa_" + k))}</button>`).join("")}</div>
+    <input id="fa-q" type="search" placeholder="${esc(t("filtrar"))}"></div>
+    <p class="intro">${esc(t("autores_es_p"))}</p><div class="tarjetas-autor" id="fa-lista"></div>`;
+}
+function activarAutoresEs(cont, todos) {
+  const porId = Object.fromEntries([...todos.map((r) => [r.id, r]), ...cont.open_library.map((r) => [r.id, r])]);
+  let modo = "todos", q = "";
+  const pintar = () => {
+    const qq = q.toLowerCase();
+    const as = cont.autores.filter((a) => (modo === "todos" || (modo === "resena" && a.bio) || (modo === "diaspora" && a.diaspora) || (modo === "atlas" && a.en_atlas)) &&
+      (!qq || [a.es, a.ko, ...a.libros.map((i) => porId[i]?.titulo || "")].join(" ").toLowerCase().includes(qq)));
+    $("#fa-lista").innerHTML = as.slice(0, 120).map((a) => `<article class="tarjeta-autor">
+      <header><h4>${esc(a.es)}${/[가-힣]/.test(a.ko) ? ` <small lang="ko">${esc(a.ko)}</small>` : ""}</h4><span>${a.anios ? esc(a.anios) : ""}</span>
+        ${a.diaspora ? `<em class="insig">${esc(t("fa_diaspora"))}</em>` : ""}${a.en_atlas ? `<a class="insig" href="#leer?a=${encod(a.ko)}">${esc(t("leer_en_atlas"))}</a>` : ""}</header>
+      ${a.bio ? `<p>${esc(a.bio)}</p>` : ""}
+      <ul>${a.libros.map((i) => porId[i]).filter(Boolean).sort((x, y) => (y.anio || 0) - (x.anio || 0)).map(libroEs).join("")}</ul></article>`).join("") || `<p class="intro">${esc(t("sin_resultados"))}</p>`;
+  };
+  vista().querySelectorAll("[data-fa]").forEach((b) => b.onclick = () => { modo = b.dataset.fa; vista().querySelectorAll("[data-fa]").forEach((x) => x.setAttribute("aria-pressed", x === b)); pintar(); });
+  $("#fa-q").oninput = (e) => { q = e.target.value; pintar(); };
   pintar();
+}
+function vistaAntologias(todos) {
+  const an = todos.filter((r) => r.antologia).sort((a, b) => (b.anio || 0) - (a.anio || 0));
+  return `<p class="intro">${esc(t("antologias_p"))}</p><div class="panel entra"><ul class="lista-libros">${an.map((r) => libroEs({ ...r, original: "" }).replace("</b>", `</b> <small class="autores-ant">${esc(r.autor_ko.split(",").slice(0, 6).map((k) => nombreKo(k)).join(", "))}${r.autor_ko.split(",").length > 6 ? "…" : ""}</small>`)).join("")}</ul></div>`;
 }
 function barrasTr(sel, datos, color) {
   const c = datos.sort((a, b) => b[1] - a[1] || d3.ascending(a[0], b[0])).slice(0, 12);

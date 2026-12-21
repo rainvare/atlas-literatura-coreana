@@ -249,3 +249,13 @@ Object.assign(TEXTOS.en, {nav_fuera: "Abroad", fuera_t: "Korean literature beyon
   fu_lugares: "Places abroad in the works", fu_lugares_p: "works naming them", fu_obras_t: "Works", fu_todas: "all", fu_mas_lejos: "Farther away", fu_desp_t: "After 1962: diaspora literatures",
   fu_desp_p: "These works are still under copyright, so the Atlas lists them without texts.", fu_zona: "Community", fu_lengua: "Language", fu_obra: "Key work",
   zona_japon: "Koreans in Japan (zainichi)", zona_china: "Koreans in China (joseonjok)", zona_urss: "Soviet Koreans (koryo-saram)", zona_eeuu: "Korean Americans"});
+Object.assign(TEXTOS.es, {pest_autores: "Autores", pest_antologias: "Antologías y compilaciones", pest_catalogo: "Catálogo completo",
+  fa_todos: "Todos", fa_resena: "Con reseña", fa_diaspora: "Diáspora", fa_atlas: "También en el Atlas", leer_en_atlas: "Leer en el Atlas",
+  autores_es_p: "Autoras y autores coreanos con libros en español, de Corea y de la diáspora. Las reseñas y las descripciones de cada libro son nuestras; la descripción editorial completa está en la ficha del Instituto de Traducción de Literatura de Corea, y el enlace a la editorial lleva a la página donde se publicó y se puede comprar.",
+  antologias_p: "Antologías, revistas y compilaciones con varios autores. No las desglosamos en el mapa ni en los gráficos, pero aquí quedan para mostrar que existen y dónde encontrarlas.",
+  ficha_lti: "Descripción completa en LTI Korea", ficha_ol: "Ficha en Open Library", en_editorial: "Página del libro en la editorial", web_editorial: "Sitio de la editorial", donde_comprar: "Dónde conseguirlo", trad_por: "trad."});
+Object.assign(TEXTOS.ko, {pest_autores: "작가", pest_antologias: "선집", pest_catalogo: "전체 목록", fa_todos: "전체", fa_resena: "소개 있음", fa_diaspora: "디아스포라", fa_atlas: "아틀라스 수록", leer_en_atlas: "아틀라스에서 읽기",
+  autores_es_p: "스페인어로 번역된 한국 작가.", antologias_p: "여러 작가의 선집과 잡지.", ficha_lti: "LTI 정보", ficha_ol: "Open Library", en_editorial: "출판사 페이지", web_editorial: "출판사", donde_comprar: "구입처", trad_por: "번역"});
+Object.assign(TEXTOS.en, {pest_autores: "Authors", pest_antologias: "Anthologies", pest_catalogo: "Full catalog", fa_todos: "All", fa_resena: "With profile", fa_diaspora: "Diaspora", fa_atlas: "Also in the Atlas", leer_en_atlas: "Read in the Atlas",
+  autores_es_p: "Korean authors with books in Spanish, from Korea and the diaspora. Profiles and book descriptions are our own; the full publisher description is on the LTI Korea record.", antologias_p: "Anthologies, magazines and multi-author collections.",
+  ficha_lti: "Full description at LTI Korea", ficha_ol: "Open Library record", en_editorial: "Book page at the publisher", web_editorial: "Publisher website", donde_comprar: "Where to get it", trad_por: "tr."});
