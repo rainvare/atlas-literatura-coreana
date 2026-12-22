@@ -26,13 +26,16 @@ def construir():
             nombres[r["autor_ko"]].append(r["autor"])
     for i, b in enumerate(OPEN_LIBRARY):
         libros[b["autor_ko"]].append(f"ol{i}")
+    i18n_p = RAIZ / "datos" / "textos_i18n.json"
+    i18n = json.loads(i18n_p.read_text()) if i18n_p.exists() else {}
     autores = []
     for ko, ids in libros.items():
         es, anios, bio = BIOS.get(ko, (None, "", ""))
         if not es:
             n = max(set(nombres[ko]), key=nombres[ko].count) if nombres[ko] else ko
             es = n.title() if n.isupper() else n
-        autores.append({"ko": ko, "es": es, "anios": anios, "bio": bio, "libros": ids, "en_atlas": ko in atlas, "diaspora": ko in DIASPORA})
+        autores.append({"ko": ko, "es": es, "anios": anios, "bio": bio, "libros": ids, "en_atlas": ko in atlas, "diaspora": ko in DIASPORA,
+                        **{f"bio_{l}": i18n[l]["bio"].get(ko, "") for l in i18n if bio}})
     autores.sort(key=lambda a: (-len(a["libros"]), a["es"]))
     ol = [dict(b, id=f"ol{i}", editorial_web=EDITORIALES_WEB.get(b["editorial"])) for i, b in enumerate(OPEN_LIBRARY)]
     (DOCS / "contemporaneos.json").write_text(json.dumps({"autores": autores, "open_library": ol}, ensure_ascii=False, separators=(",", ":")))

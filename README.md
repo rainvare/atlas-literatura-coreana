@@ -21,7 +21,9 @@ Web interactiva y motor de lectura para la literatura coreana de dominio públic
 | Tiempo | Obras por año (modernas) o por década (clásicas) y género, la vida de cada autor con sus obras y una columna con las obras sin año de cada autor | Años de las páginas de autor y de obra de Wikisource |
 | Red | Autores unidos a revistas (Changjo, Baekjo, Gaebyeok, Simunhak), grupos (Guinhoe), corrientes y escuelas | Historia literaria general, marcada como «nota editorial» |
 | Estilo | Mapa PCA de la frecuencia de partículas y terminaciones (estilometría de Burrows), por autor o por obra (desde 400 palabras), tabla de rasgos y palabras distintivas (TF-IDF) | Análisis morfológico propio |
-| Traducciones | Títulos publicados en español, editoriales, traductores y países | API abierta de LTI Korea (se genera con un script; ver abajo) |
+| Fuera de Corea | Estudios, exilios, migraciones y cárceles de los autores fuera de la península, obras que nombran lugares de fuera y las literaturas de la diáspora posteriores a 1962 | Itinerarios curados (`atlas/exterior.py`) |
+| Traducciones | Autores con libros en español (reseñas propias), antologías y el catálogo completo con editoriales, traductores y países | Datos abiertos de LTI Korea, descargados con `notebooks/catalogo_lti.ipynb`, y Open Library |
+| Acerca | Qué hace el Atlas, método, licencias, la autora y cómo citarlo | — |
 | Lector | Texto coreano con glosa al tocar cada palabra (morfemas, lema, español, inglés, hanja, romanización), texto paralelo en español, ortografía de época, notas de contexto y chat | Corpus + glosario + traducciones de trabajo |
 | Concordancias | Búsqueda por lema en todo el corpus (total y una muestra de hasta 300 apariciones repartida por las obras) o por texto literal dentro de un autor, en formato KWIC | Índice de lemas |
 
@@ -33,7 +35,10 @@ Web interactiva y motor de lectura para la literatura coreana de dominio públic
 - **Años:** los de la lista de obras del autor y, si faltan, los de la cabecera o la categoría de la página de la obra.
 - **Autores y lugares:** Wikidata (CC0), con revisión manual de coordenadas y nombres.
 - **Glosario:** Wikcionario en inglés y en español, vía los volcados de kaikki.org (CC BY-SA 4.0). Donde no hay glosa española, se traduce la inglesa con Opus-MT (Helsinki-NLP, CC BY 4.0), y el lector la marca como «automática». `datos/glosario.json` hereda la licencia CC BY-SA.
-- **Traducciones de trabajo** (`datos/traducciones_trabajo.json`): versiones al español de 18 poemas, alineadas verso a verso y hechas con asistencia de IA para estudio. No son traducciones publicadas; el lector lo advierte.
+- **Traducciones literarias** (`atlas/traducciones_literarias.py`): 32 poemas clave traducidos al español verso a verso, con las mismas líneas que el original para leerlos en paralelo. Las demás obras pueden traducirse en el momento con el modelo del chat; esas versiones se marcan como automáticas y no se guardan en el servidor.
+- **Traducciones de trabajo** (`datos/traducciones_trabajo.json`): versiones al español de 18 poemas hechas con asistencia de IA para estudio; el lector lo advierte.
+- **Blog** (`atlas/blog.py`): títulos, fechas y enlaces de las entradas de literaturacoreana.wordpress.com (API pública de WordPress), relacionados a mano con autores, obras y temas del Atlas.
+- **Mapas:** Natural Earth vía `world-atlas`, recortados y simplificados con `atlas/geo/recortar.mjs` (unos 30 KB comprimidos por mapa).
 - **Catálogo de traducciones:** LTI Korea, «한국문학 번역출간도서정보» (data.go.kr 3043698), bajo la Korea Open Government License (atribución, uso no comercial). El robots.txt de la biblioteca de LTI no admite rastreadores automáticos, por eso el catálogo se descarga con un script que ejecuta una persona.
 
 ## Cómo se construye
@@ -69,6 +74,12 @@ El lector y la portada tienen un chat para preguntar sobre la obra abierta, en m
 - Desde «Conexión» se puede usar otro servicio compatible con OpenAI o un modelo local con Ollama (`OLLAMA_ORIGINS="https://rainvare.github.io" ollama serve`).
 
 Para desplegar el puente: en dash.cloudflare.com, *Workers & Pages → Create → Create Worker* (nombre `atlas-chat`), pegar `servidor/worker.js` en *Edit code*, desplegar y añadir el secreto `GROQ_API_KEY` (gratuito en console.groq.com) en *Settings → Variables and Secrets*. Después, la dirección (hoy `https://atlas-chat.rainvare.workers.dev`) va en la constante `PUENTE` de `docs/app.js`. La carpeta también incluye una versión en Python (`app.py` + `Dockerfile`) para cualquier servidor con Docker.
+
+## Visitas
+
+El sitio cuenta visitas sin cookies ni direcciones IP: cada cambio de sección envía al puente la sección, el idioma, si el dispositivo es táctil, si es el inicio de una sesión del navegador y, en ese caso, el sitio de origen. El Worker guarda esos datos con el día, la hora y el país que informa Cloudflare en una base D1 (`atlas-visitas`).
+
+El resumen está en una página que no se enlaza desde el sitio ni la indexan los buscadores: https://rainvare.github.io/atlas-literatura-coreana/estadisticas-k7q2.html
 
 ## Limitaciones
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visitas · Atlas</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root { --fondo: #0a1716; --panel: rgba(24,56,52,.55); --linea: rgba(241,232,211,.1); --texto: #f1e8d3; --texto-2: #cfc5ae; --texto-3: #9a937f; --a: #338ced; --b: #e76624; --c: #00a888; }
+  * { box-sizing: border-box; } body { margin: 0; font-family: Pretendard, system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  header { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; } header img { border-radius: 10px; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; } header p { margin: 0; color: var(--texto-3); font-size: .85rem; width: 100%; }
+  select { margin-left: auto; background: var(--panel); color: var(--texto); border: 1px solid var(--linea); border-radius: 10px; padding: .4rem .6rem; font: inherit; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; margin: 1.2rem 0; }
+  .kpi, .panel { background: var(--panel); border: 1px solid var(--linea); border-radius: 18px; padding: 1rem 1.1rem; }
+  .kpi b { display: block; font-size: 2rem; font-weight: 800; } .kpi span { color: var(--texto-3); font-size: .8rem; }
+  .rejilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; } .ancho { grid-column: 1 / -1; }
+  h3 { margin: 0 0 .7rem; font-size: 1rem; }
+  .barra { display: grid; grid-template-columns: 9rem 1fr 3rem; align-items: center; gap: .5rem; font-size: .85rem; margin: .3rem 0; }
+  .barra i { display: block; height: 10px; border-radius: 4px; background: var(--b); } .barra span:last-child { text-align: right; color: var(--texto-2); }
+  .barra span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto-2); }
+  svg text { fill: var(--texto-3); font-size: 11px; } .nota { color: var(--texto-3); font-size: .8rem; margin-top: 2rem; }
+  @media (max-width: 700px) { .rejilla { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="logo.png" width="40" height="40" alt=""><h1>Visitas del Atlas</h1>
+    <select id="dias"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="365">1 año</option></select>
+    <p>Sin cookies ni direcciones IP: cada vista guarda la sección, el día y la hora, el sitio de origen, el país que informa Cloudflare, el idioma elegido y si es un dispositivo táctil.</p></header>
+  <div class="kpis" id="kpis"></div>
+  <div class="rejilla">
+    <section class="panel ancho"><h3>Vistas por día</h3><div id="dia"></div></section>
+    <section class="panel"><h3>Secciones</h3><div id="rutas"></div></section>
+    <section class="panel"><h3>Países</h3><div id="paises"></div></section>
+    <section class="panel"><h3>De dónde llegan</h3><div id="refs"></div></section>
+    <section class="panel"><h3>Idioma y hora (UTC)</h3><div id="idiomas"></div><div id="horas"></div></section>
+  </div>
+  <p class="nota">Página privada: no está enlazada desde el sitio y no la indexan los buscadores.</p>
+</main>
+<script>
+const API = "https://atlas-chat.rainvare.workers.dev/estadisticas-k7q2";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = (n) => (n || 0).toLocaleString("es");
+const PAISES = new Intl.DisplayNames(["es"], { type: "region" });
+const barras = (el, filas, clave, color, nombre = (x) => x) => {
+  const max = Math.max(1, ...filas.map((f) => f.n));
+  document.getElementById(el).innerHTML = filas.length ? filas.map((f) => `<div class="barra"><span title="${esc(nombre(f[clave]))}">${esc(nombre(f[clave]) || "—")}</span><i style="width:${(f.n / max) * 100}%;background:${color}"></i><span>${nf(f.n)}</span></div>`).join("") : "<p class='nota'>Sin datos todavía.</p>";
+};
+async function cargar() {
+  const dias = document.getElementById("dias").value;
+  const d = await fetch(`${API}?dias=${dias}&t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json());
+  const t = d.total || {};
+  document.getElementById("kpis").innerHTML = [["Vistas", t.vistas], ["Sesiones", t.nuevas], ["Desde móvil o tableta", t.vistas ? Math.round((t.movil / t.vistas) * 100) + " %" : "—"], ["Vistas por sesión", t.nuevas ? (t.vistas / t.nuevas).toFixed(1) : "—"]]
+    .map(([k, v]) => `<div class="kpi"><b>${typeof v === "number" ? nf(v) : v ?? 0}</b><span>${k}</span></div>`).join("");
+  const W = 1000, H = 220, M = 30, serie = d.porDia || [];
+  const max = Math.max(1, ...serie.map((s) => s.vistas)), bw = serie.length ? (W - M) / serie.length : 0;
+  document.getElementById("dia").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">${serie.map((s, i) => { const h = (s.vistas / max) * (H - 40); return `<rect x="${M + i * bw + 1}" y="${H - 20 - h}" width="${Math.max(2, bw - 3)}" height="${h}" rx="3" fill="var(--a)"><title>${s.dia}: ${s.vistas} vistas, ${s.nuevas} sesiones</title></rect>`; }).join("")}
+    <text x="0" y="14">${nf(max)}</text>${serie.filter((s, i) => i % Math.ceil(serie.length / 8 || 1) === 0).map((s) => `<text x="${M + serie.indexOf(s) * bw}" y="${H - 4}">${s.dia.slice(5)}</text>`).join("")}</svg>`;
+  barras("rutas", d.rutas || [], "ruta", "var(--b)");
+  barras("paises", d.paises || [], "pais", "var(--c)", (c) => { try { return c ? PAISES.of(c) : "Desconocido"; } catch (e) { return c; } });
+  barras("refs", d.refs || [], "ref", "var(--a)");
+  barras("idiomas", d.idiomas || [], "idioma", "var(--b)", (i) => ({ es: "Español", ko: "Coreano", en: "Inglés" }[i] || i));
+  const hs = Array.from({ length: 24 }, (_, h) => (d.horas || []).find((x) => x.hora === h)?.n || 0), mh = Math.max(1, ...hs);
+  document.getElementById("horas").innerHTML = `<svg viewBox="0 0 480 90" width="100%">${hs.map((n, h) => `<rect x="${h * 20}" y="${70 - (n / mh) * 60}" width="16" height="${(n / mh) * 60}" rx="2" fill="var(--c)"><title>${h}:00 UTC: ${n}</title></rect>${h % 6 === 0 ? `<text x="${h * 20}" y="86">${h}h</text>` : ""}`).join("")}</svg>`;
+}
+document.getElementById("dias").onchange = cargar;
+cargar().catch((e) => { document.getElementById("kpis").innerHTML = `<p class="nota">No se pudieron cargar las visitas: ${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

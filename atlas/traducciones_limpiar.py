@@ -118,6 +118,8 @@ def leer(ruta):
 
 def limpiar(regs, autores_atlas):
     from atlas.editoriales_web import EDITORIALES_WEB
+    i18n_p = RAIZ / "datos" / "textos_i18n.json"
+    i18n = json.loads(i18n_p.read_text()) if i18n_p.exists() else {}
     desc_propias = json.loads((RAIZ / "datos" / "traducciones_descripciones.json").read_text()) if (RAIZ / "datos" / "traducciones_descripciones.json").exists() else {}
     salida = []
     for r in regs:
@@ -132,6 +134,7 @@ def limpiar(regs, autores_atlas):
             "genero": genero(v("classification"), v("classificationList")), "isbn": v("isbn"), "url": v("url"),
             "en_atlas": ko in autores_atlas,
             "desc": desc_propias.get(v("nid"), ""),
+            **{f"desc_{l}": i18n[l]["desc"].get(v("nid"), "") for l in i18n},
             "antologia": "," in ko or bool(ANTOLOGIAS_UN_COMPILADOR.search(v("title"))),
         })
         url_f, tipo_f = fuente(r.get("description") or "")

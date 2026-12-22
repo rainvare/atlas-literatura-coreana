@@ -497,7 +497,7 @@
  {
   "ko": "금강산",
   "es": "Montes Geumgang",
-  "en": "Kumgang Mountains",
+  "en": "Geumgang Mountains",
   "tipo": "montaña",
   "lat": 38.66,
   "lon": 128.08,
@@ -524,7 +524,7 @@
  {
   "ko": "압록강",
   "es": "Río Amnok (Yalu)",
-  "en": "Yalu River",
+  "en": "Amnok (Yalu) River",
   "tipo": "río",
   "lat": 40.1,
   "lon": 124.4,
@@ -731,7 +731,7 @@
  {
   "ko": "백두산",
   "es": "Monte Baekdu",
-  "en": "Mount Paektu",
+  "en": "Mount Baekdu",
   "tipo": "montaña",
   "lat": 42.0,
   "lon": 128.06,
@@ -758,7 +758,7 @@
  {
   "ko": "두만강",
   "es": "Río Duman (Tumen)",
-  "en": "Tumen River",
+  "en": "Duman (Tumen) River",
   "tipo": "río",
   "lat": 42.6,
   "lon": 130.0,
