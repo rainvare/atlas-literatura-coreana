@@ -603,10 +603,18 @@ Yalli yalli yallaseong yallari yalla
 Notas"""
 
 
+def todas():
+    """Traducciones de este archivo y de atlas/traducciones_lit/*.json (un archivo por lote)."""
+    tr = dict(T)
+    for f in sorted((RAIZ / "atlas" / "traducciones_lit").glob("*.json")):
+        tr.update(json.loads(f.read_text()))
+    return tr
+
+
 def construir():
     obras = {o["id"]: o for o in json.loads((DOCS / "obras.json").read_text())}
     salida = {}
-    for oid, es in T.items():
+    for oid, es in todas().items():
         o = obras[oid]
         lin = json.loads((DOCS / "texto" / f"{o['i']}-0.json").read_text())["lineas"]
         tr = es.split("\n")

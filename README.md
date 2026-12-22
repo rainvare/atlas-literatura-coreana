@@ -35,7 +35,7 @@ Web interactiva y motor de lectura para la literatura coreana de dominio públic
 - **Años:** los de la lista de obras del autor y, si faltan, los de la cabecera o la categoría de la página de la obra.
 - **Autores y lugares:** Wikidata (CC0), con revisión manual de coordenadas y nombres.
 - **Glosario:** Wikcionario en inglés y en español, vía los volcados de kaikki.org (CC BY-SA 4.0). Donde no hay glosa española, se traduce la inglesa con Opus-MT (Helsinki-NLP, CC BY 4.0), y el lector la marca como «automática». `datos/glosario.json` hereda la licencia CC BY-SA.
-- **Traducciones literarias** (`atlas/traducciones_literarias.py`): 32 poemas clave traducidos al español verso a verso, con las mismas líneas que el original para leerlos en paralelo. Las demás obras pueden traducirse en el momento con el modelo del chat; esas versiones se marcan como automáticas y no se guardan en el servidor.
+- **Traducciones literarias** (`atlas/traducciones_literarias.py`): traducciones al español hechas para el Atlas y guardadas en `atlas/traducciones_lit/`, verso a verso y con las mismas líneas que el original para leerlas en paralelo. Se amplían por lotes, autor por autor.
 - **Traducciones de trabajo** (`datos/traducciones_trabajo.json`): versiones al español de 18 poemas hechas con asistencia de IA para estudio; el lector lo advierte.
 - **Blog** (`atlas/blog.py`): títulos, fechas y enlaces de las entradas de literaturacoreana.wordpress.com (API pública de WordPress), relacionados a mano con autores, obras y temas del Atlas.
 - **Mapas:** Natural Earth vía `world-atlas`, recortados y simplificados con `atlas/geo/recortar.mjs` (unos 30 KB comprimidos por mapa).

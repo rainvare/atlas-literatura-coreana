@@ -1199,9 +1199,8 @@ async function leer(id, params) {
   if (estado.obraActual?.meta.id !== id) chat.historial = [];
   estado.obraActual = { meta, p0, pieza, parte };
   const lit = (await datos("traducciones_literarias.json").catch(() => ({})))[id];
-  const autoTr = !lit && parte === 0 ? leerAutoTrad(id) : null;
-  if (lit && parte === 0) p0.traduccion = lit; else if (autoTr) p0.traduccion = autoTr;
-  const tipoTrad = lit ? "literaria" : autoTr ? "auto" : "trabajo";
+  if (lit && parte === 0) p0.traduccion = lit;
+  const tipoTrad = lit ? "literaria" : "trabajo";
   const tieneTrad = parte === 0 && p0.traduccion && Object.keys(p0.traduccion).length > 0;
   const pref = (k, def) => { const v = guardado("lector_" + k); return v === null ? def : v === "1"; };
   const op = { paralelo: tieneTrad && pref("paralelo", true), notas: pref("notas", true), original: false };
@@ -1221,8 +1220,7 @@ async function leer(id, params) {
       <button class="btn" id="abrir-chat">${esc(t("abrir_chat"))}</button></div>
     ${selectorPartes}
     ${meta.hm ? `<p class="aviso">${esc(t("hanmun_aviso"))}</p>` : meta.s.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
-    ${tieneTrad ? `<p class="aviso ${tipoTrad === "literaria" ? "aviso-lit" : ""}">${esc(t(tipoTrad === "literaria" ? "trad_literaria" : tipoTrad === "auto" ? "trad_auto" : "trad_trabajo"))}</p>` : ""}
-    ${!tieneTrad && parte === 0 && pieza.lineas.length <= 160 ? `<p class="aviso"><button class="btn" id="traducir-ia">✦ ${esc(t("traducir_ia"))}</button> <span>${esc(t("traducir_ia_p"))}</span></p>` : ""}
+    ${tieneTrad ? `<p class="aviso ${tipoTrad === "literaria" ? "aviso-lit" : ""}">${esc(t(tipoTrad === "literaria" ? "trad_literaria" : "trad_trabajo"))}</p>` : ""}
     <div class="hoja entra"><div id="texto"></div></div>${selectorPartes}${await blogDe({ obra: meta.id, autor: meta.a })}`;
   document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { location.hash = `leer/${encod(id)}?p=${b.dataset.p}`; });
   document.querySelectorAll("#sel-parte").forEach((s) => s.onchange = (e) => { location.hash = `leer/${encod(id)}?p=${e.target.value}`; });
@@ -1231,48 +1229,7 @@ async function leer(id, params) {
   const enlazar = (sel, k) => { const el = $(sel); if (el) el.onchange = (e) => { op[k] = e.target.checked; if (k !== "original") guardado("lector_" + k, op[k] ? "1" : "0"); pintar(); }; };
   enlazar("#op-paralelo", "paralelo"); enlazar("#op-notas", "notas"); enlazar("#op-original", "original");
   $("#abrir-chat").onclick = () => abrirChat();
-  const bt = $("#traducir-ia");
-  if (bt) bt.onclick = async () => {
-    bt.disabled = true; bt.textContent = t("traduciendo");
-    try { const tr = await traducirConIA(pieza.lineas, meta); guardarAutoTrad(id, tr); leer(id, params); }
-    catch (e) { bt.disabled = false; bt.textContent = `${t("chat_error")}: ${e.message}`; }
-  };
   pintar();
-}
-// Traducción bajo demanda con el modelo del chat: se guarda en el navegador y se marca como automática.
-const leerAutoTrad = (id) => { try { return JSON.parse(sessionStorage.getItem("tr_" + id) || "null"); } catch (e) { return null; } };
-const guardarAutoTrad = (id, tr) => { try { sessionStorage.setItem("tr_" + id, JSON.stringify(tr)); } catch (e) { /* sin almacenamiento */ } };
-async function traducirConIA(lineas, meta) {
-  const destino = { es: "español", ko: "español", en: "English" }[estado.idioma];
-  const salida = [];
-  for (let i = 0; i < lineas.length; i += 40) {
-    const trozo = lineas.slice(i, i + 40);
-    const numeradas = trozo.map((l, k) => `${k + 1}. ${l}`).join("\n");
-    const sistema = `Eres un traductor literario del coreano al ${destino}. Traduce verso a verso (o frase a frase) con calidad literaria: conserva imágenes, ritmo, repeticiones y registro; no expliques ni añadas notas. Devuelve SOLO un arreglo JSON de ${trozo.length} cadenas, una por línea numerada y en el mismo orden; las líneas vacías quedan como "".`;
-    const texto = await completar([{ role: "system", content: sistema }, { role: "user", content: `«${meta.t}», de ${meta.a}${meta.y ? ` (${meta.y})` : ""}:\n${numeradas}` }]);
-    const m = texto.match(/\[[\s\S]*\]/);
-    let arr = []; try { arr = JSON.parse(m ? m[0] : "[]"); } catch (e) { arr = []; }
-    trozo.forEach((l, k) => salida.push(l.trim() ? String(arr[k] ?? "") : ""));
-  }
-  return salida;
-}
-async function completar(mensajes) {
-  const cfg = configChat();
-  if (!cfg.endpoint) throw new Error(t("chat_pendiente"));
-  const r = await fetch(cfg.endpoint.replace(/\/$/, "") + "/chat/completions", {
-    method: "POST", headers: { "Content-Type": "application/json", ...(cfg.clave ? { Authorization: "Bearer " + cfg.clave } : {}) },
-    body: JSON.stringify({ model: cfg.modelo || "auto", stream: true, largo: true, messages: mensajes }),
-  });
-  if (!r.ok || !r.body) throw new Error(String(r.status));
-  const lector = r.body.getReader(), dec = new TextDecoder();
-  let buf = "", texto = "";
-  for (;;) {
-    const { value, done } = await lector.read(); if (done) break;
-    buf += dec.decode(value, { stream: true });
-    const partes = buf.split("\n"); buf = partes.pop();
-    for (const p of partes) { const s2 = p.replace(/^data:\s*/, "").trim(); if (!s2 || s2 === "[DONE]") continue; try { texto += JSON.parse(s2).choices?.[0]?.delta?.content || ""; } catch (e) { /* trozo incompleto */ } }
-  }
-  return texto.replace(/<think>[\s\S]*?<\/think>\s*/g, "");
 }
 function pintarTexto(pieza, p0, meta, op, notas, lineaDestacada, busq) {
   const caja = $("#texto");
