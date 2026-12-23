@@ -1200,8 +1200,9 @@ async function leer(id, params) {
   estado.obraActual = { meta, p0, pieza, parte };
   const lit = (await datos("traducciones_literarias.json").catch(() => ({})))[id];
   if (lit && parte === 0) p0.traduccion = lit;
-  const tipoTrad = lit ? "literaria" : "trabajo";
-  const tieneTrad = parte === 0 && p0.traduccion && Object.keys(p0.traduccion).length > 0;
+  pieza.traduccion = parte === 0 ? p0.traduccion : await datos(`trad/${meta.i}-${parte}.json`).catch(() => null);
+  const tipoTrad = lit || parte > 0 ? "literaria" : "trabajo";
+  const tieneTrad = !!pieza.traduccion && Object.keys(pieza.traduccion).length > 0;
   const pref = (k, def) => { const v = guardado("lector_" + k); return v === null ? def : v === "1"; };
   const op = { paralelo: tieneTrad && pref("paralelo", true), notas: pref("notas", true), original: false };
   const autor = estado.cat.autor[meta.a];
@@ -1248,7 +1249,7 @@ function pintarTexto(pieza, p0, meta, op, notas, lineaDestacada, busq) {
       const nota = terminos.findIndex((n) => w.includes(n.t) || (n.t.includes(" ") && n.t.split(" ")[0] === w));
       return `<span class="pal${nota >= 0 ? " nota" : ""}" data-k="${k}" data-j="${j++}" ${nota >= 0 ? `data-n="${nota}"` : ""} tabindex="0">${marcar(w)}</span>`;
     }).join(meta.hm ? "" : " ");
-    const es = op.paralelo ? `<div class="es" lang="es">${esc(p0.traduccion?.[k] || "")}</div>` : "";
+    const es = op.paralelo ? `<div class="es" lang="es">${esc(pieza.traduccion?.[k] || "")}</div>` : "";
     return `<div class="linea${k === lineaDestacada ? " resaltada" : ""}" id="l${k}"><button class="preg" data-k="${k}" aria-label="${esc(t("preguntar"))}" title="${esc(t("preguntar"))}">?</button><div>${palabras}</div>${es}</div>`;
   }).join("");
   caja.onclick = (ev) => {

@@ -621,8 +621,27 @@ def construir():
         if len(tr) != len(lin):
             raise SystemExit(f"{oid}: {len(tr)} líneas en la traducción, {len(lin)} en el original")
         salida[oid] = tr
+    # Novelas largas: una traducción por parte en atlas/traducciones_lit/novelas/<obra>/<parte>.json
+    # ({"es": [...]} con una entrada por línea no vacía). Solo se publican las partes completas.
+    destino = DOCS / "trad"
+    destino.mkdir(exist_ok=True)
+    partes = 0
+    for d in sorted((RAIZ / "atlas" / "traducciones_lit" / "novelas").glob("*")):
+        o = obras[d.name]
+        for f in sorted(d.glob("*.json"), key=lambda x: int(x.stem)):
+            p = int(f.stem)
+            lin = json.loads((DOCS / "texto" / f"{o['i']}-{p}.json").read_text())["lineas"]
+            es = json.loads(f.read_text())["es"]
+            if len(es) != sum(1 for l in lin if l.strip()):
+                continue
+            it = iter(es)
+            tr = [next(it) if l.strip() else "" for l in lin]
+            (destino / f"{o['i']}-{p}.json").write_text(json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
+            if p == 0:
+                salida[d.name] = tr
+            partes += 1
     (DOCS / "traducciones_literarias.json").write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")))
-    print(f"{len(salida)} obras traducidas")
+    print(f"{len(salida)} obras traducidas; {partes} partes de novelas")
 
 
 if __name__ == "__main__":
