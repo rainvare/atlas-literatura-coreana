@@ -642,6 +642,8 @@ def construir():
             partes += 1
     (DOCS / "traducciones_literarias.json").write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")))
     print(f"{len(salida)} obras traducidas; {partes} partes de novelas")
+    from atlas import conc_es
+    conc_es.construir()
 
 
 if __name__ == "__main__":

@@ -193,7 +193,7 @@ Object.assign(TEXTOS.en, {"abrir_colab": "Open the Colab notebook that downloads
 Object.assign(TEXTOS.es, {"lomo_equivale": "cada lomo ≈ 10 obras · toca un periodo", "anios": "años"});
 Object.assign(TEXTOS.ko, {"lomo_equivale": "책등 하나 ≈ 10편 · 시기를 눌러 보기", "anios": "년"});
 Object.assign(TEXTOS.en, {"lomo_equivale": "each spine ≈ 10 works · tap a period", "anios": "years"});
-Object.assign(TEXTOS.es, {otros: "Otros", pais: "País", paises: "países", tit_por_pais: "Títulos por país de edición", en_atlas_t: "Autores del Atlas traducidos", en_atlas_p: "toca para leer el original", por_genero: "por género", de_autores_atlas: "de autores del Atlas", estudios_t: "Estudios en español", sin_resultados: "Sin resultados con estos filtros"});
+Object.assign(TEXTOS.es, {otros: "Otros", pais: "País", paises: "países", tit_por_pais: "Títulos por país de edición", en_atlas_t: "Autores del Atlas traducidos", en_atlas_p: "toca para leer el original", por_genero: "por género", de_autores_atlas: "de autores del Atlas", estudios_t: "Estudios en español", sin_resultados: "Sin resultados con estos filtros", busq_es: "en las traducciones al español", ver_original: "original"});
 Object.assign(TEXTOS.ko, {otros: "기타", pais: "나라", paises: "개국", tit_por_pais: "출판 나라별 종수", en_atlas_t: "번역된 아틀라스 작가", en_atlas_p: "눌러서 원문 읽기", por_genero: "갈래별", de_autores_atlas: "아틀라스 작가 작품", estudios_t: "스페인어 연구", sin_resultados: "결과 없음"});
 Object.assign(TEXTOS.en, {otros: "Other", pais: "Country", paises: "countries", tit_por_pais: "Titles by country of publication", en_atlas_t: "Atlas authors in translation", en_atlas_p: "tap to read the original", por_genero: "by genre", de_autores_atlas: "by Atlas authors", estudios_t: "Studies in Spanish", sin_resultados: "No results with these filters"});
 Object.assign(TEXTOS.es, {cg_aria: "Estante de libros pintado al estilo chaekgeori; cada libro es una obra del Atlas", cg_pie: "책거리 · cada libro es una obra del Atlas: tócalo para leerla"});
@@ -217,7 +217,7 @@ Object.assign(TEXTOS.es, {
   estilo_p: "Cada autor tiene una manera propia de unir las palabras. Este mapa no mide los temas sino el estilo: las obras que quedan cerca usan partículas y terminaciones con frecuencias parecidas.",
   trad_t: "Literatura coreana en español",
   trad_p: "¿Qué ha llegado de la literatura coreana a nuestra lengua? Este catálogo reúne los libros traducidos al español que registra el Instituto de Traducción de Literatura de Corea (LTI Korea): quién los tradujo, qué editoriales los publicaron y en qué países.",
-  buscar_p: "¿Cómo aparece el cielo (하늘) en la poesía de la época colonial? ¿Y el amor (사랑)? Aquí se puede buscar una palabra en todas las obras, o cualquier frase tal como está escrita.",
+  buscar_p: "¿Cómo aparece el cielo (하늘) en la poesía de la época colonial? ¿Y el amor (사랑)? Aquí se puede buscar una palabra en todas las obras, o cualquier frase tal como está escrita. Si escribes en español (locura, mar, «la luna»), se busca en las traducciones literarias y se muestra el original al lado.",
   destacadas: "Para empezar a leer",
   metodo_t: "A manera de introducción: cómo está hecho",
   chat_intro: "Pregunta lo que quieras sobre la obra abierta, un autor o la literatura coreana en general. Responde un modelo de lenguaje abierto desde el servidor del Atlas; no hace falta cuenta ni clave. Conviene contrastar sus respuestas con las fuentes.",
@@ -227,7 +227,7 @@ Object.assign(TEXTOS.es, {pie_rol: "Investigadora en literatura coreana · cread
 Object.assign(TEXTOS.ko, {pie_rol: "한국 문학 연구자 · 아틀라스 제작"});
 Object.assign(TEXTOS.en, {pie_rol: "Korean literature researcher · creator of the Atlas"});
 Object.assign(TEXTOS.es, {nav_fuera: "Fuera de Corea", fuera_t: "Literatura coreana fuera de Corea",
-  fuera_p: "Buena parte de la literatura coreana moderna se escribió lejos de la península. Revistas como Changjo nacieron entre estudiantes en Tokio; Gando, en Manchuria, fue tierra de migrantes y de poetas; Shanghái y Pekín, refugio del exilio tras la anexión de 1910. Aquí están los viajes, estudios, exilios y cárceles de los autores del Atlas, y las obras que miran hacia fuera.",
+  fuera_p: "Buena parte de la literatura coreana moderna se escribió lejos de la península. Revistas como Changjo nacieron entre estudiantes en Tokio; Gando, en Manchuria, fue tierra de migrantes y de poetas; Shanghái y Pekín, refugio del exilio tras la anexión de 1910. Aquí están los viajes, estudios, exilios y cárceles de los autores del Atlas, y las obras que miran hacia fuera. Más abajo, la diáspora que escribe en otras lenguas, de Osaka a Almaty, Nueva York, Viena o Estocolmo.",
   mot_estudio: "Estudio", mot_exilio: "Exilio", mot_migracion: "Migración", mot_viaje: "Viaje", mot_prision: "Prisión",
   fu_autores: "autores con vida fuera", fu_ciudades: "ciudades", fu_obras: "obras que nombran lugares de fuera", fu_despues: "autores de la diáspora después de 1962",
   fu_mapa: "Rutas desde la península", fu_mapa_p: "toca una ciudad para ver quién estuvo allí", fu_vidas: "Años fuera, autor por autor", fu_ficha: "Itinerario",
@@ -296,7 +296,7 @@ Object.assign(TEXTOS.ko, {
   red_p: "20세기 초 한국에서 글쓰기는 대개 함께하는 일이었다. 『창조』나 『백조』 같은 동인지는 오늘날로 치면 친구 모임에 가까웠다. 작가를 함께한 잡지, 사조, 학교와 이었다. 노드를 누르면 설명이 나온다.",
   estilo_p: "작가마다 말을 잇는 방식이 다르다. 이 지도는 주제가 아니라 문체를 잰다. 가까이 있는 작품은 조사와 어미를 비슷한 빈도로 쓴다.",
   trad_p: "한국 문학은 스페인어권에 얼마나 닿았을까? 한국문학번역원(LTI Korea)이 기록한 스페인어 번역서를 모았다. 누가 옮기고 어느 출판사가 어느 나라에서 냈는지 볼 수 있다.",
-  buscar_p: "식민지 시기 시에서 하늘은 어떻게 나타날까? 사랑은? 모든 작품에서 낱말을 찾거나, 쓰인 그대로의 구절을 찾을 수 있다.",
+  buscar_p: "식민지 시기 시에서 하늘은 어떻게 나타날까? 사랑은? 모든 작품에서 낱말을 찾거나, 쓰인 그대로의 구절을 찾을 수 있다. 스페인어로 쓰면(locura, mar) 문학 번역에서 찾고 원문을 함께 보여 준다.",
   chat_intro: "펼친 작품, 작가, 한국 문학 전반에 대해 무엇이든 물어보세요. 아틀라스 서버를 통해 공개 언어 모델이 답하며 계정이나 키는 필요 없다. 답은 원문과 함께 확인하는 것이 좋다.",
   fuera_p: "근대 한국 문학의 상당 부분은 한반도 밖에서 쓰였다. 『창조』는 도쿄의 유학생들 사이에서 태어났고, 만주의 간도는 이주민과 시인의 땅이었으며, 1910년 이후 상하이와 베이징은 망명의 피난처였다. 아틀라스 작가들의 여행, 유학, 망명, 투옥의 길과 바깥을 바라보는 작품들을 모았다.",
   fu_ficha_p: "메뉴나 지도, 생애선에서 작가를 고르면 행로를 읽을 수 있다.",
@@ -322,7 +322,7 @@ Object.assign(TEXTOS.en, {
   hero_t1: "Korean literature:", hero_t2: "a place to read its stories",
   hero_p: "Korea has a literary tradition of more than a thousand years, and much of it is already in the public domain. Here are the works held by Korean Wikisource, from the hyangga of Silla to 1962: poetry, fiction, essays, children's literature and drama. Each text can be read up close, in Korean and word by word with a gloss; and from afar, in maps, timelines and networks of magazines and schools.",
   red_p: "In the early twentieth century, writing in Korea was almost always a group effort: magazines like Changjo or Baekjo gathered writers who today we would call a circle of friends. Here each author is linked to the magazines, movements and schools they shared. Tap a node to read its note.",
-  buscar_p: "How does the sky (하늘) appear in colonial-era poetry? And love (사랑)? Search a word across every work, or any phrase exactly as written.",
+  buscar_p: "How does the sky (하늘) appear in colonial-era poetry? And love (사랑)? Search a word across every work, or any phrase exactly as written. Type in Spanish (locura, mar) to search the literary translations, with the original alongside.",
   fuera_p: "Much of modern Korean literature was written away from the peninsula. Magazines like Changjo were born among students in Tokyo; Gando, in Manchuria, was a land of migrants and poets; Shanghai and Beijing sheltered exiles after the 1910 annexation. Here are the journeys, studies, exiles and prisons of the Atlas authors, and the works that look outward.",
   fu_desp_p: "After division and war, Korean literature kept being written in other languages and countries: in Japanese among Koreans in Japan (zainichi), in Russian among the koryo-saram, in Korean in the Yanbian prefecture, in English in the United States. Their works are still under copyright, so the Atlas does not include the texts; this is a list to start looking for them.",
   antologias_p: "Anthologies, magazines and collections with several authors. We don't break them down in the maps or charts, but they are listed here to show they exist and where to find them.",
@@ -341,3 +341,17 @@ Object.assign(TEXTOS.en, {
   datos_lic_t: "Data and licenses", datos_lic_p: "Texts come from Korean Wikisource and are in the public domain (authors who died by 1962). Morphology uses Kiwi; glosses, Wiktionary; the translation catalog, LTI Korea open data; maps, Natural Earth. The code and derived data are open.",
   codigo_datos: "Code and data on GitHub", como_citar: "How to cite", copiar: "Copy", copiado: "Copied",
 });
+Object.assign(TEXTOS.es, { fu_despues: "escritores de la diáspora", dia_lenguas: "lenguas de escritura", dia_t: "La diáspora coreana escribe en otras lenguas",
+  dia_nota: "toca un país para filtrar",
+  dia_p: "La literatura coreana también se escribe en japonés, ruso, inglés, alemán, francés, sueco o danés: la de los coreanos de Japón (zainichi), de China (joseonjok) y de la ex Unión Soviética (koryo-saram), la de los exiliados de la colonia, la de los hijos y nietos de inmigrantes en América y la de los niños adoptados en Europa que, ya adultos, escribieron sobre su origen. Son obras con derechos vigentes: el Atlas las presenta con una ficha, sin textos.",
+  reg_asia: "Asia", reg_ex_urss: "Ex Unión Soviética", reg_america: "América", reg_europa: "Europa",
+  per_migracion: "Migración", per_exilio: "Exilio", per_adopcion: "Adopción", per_segunda: "Segunda generación o más", per_ascendencia: "Ascendencia coreana",
+  dia_en_es: "En español", dia_mapa_p: "Las líneas parten de Seúl; los puntos marcan el país donde escriben" });
+Object.assign(TEXTOS.ko, { fu_despues: "디아스포라 작가", dia_lenguas: "창작 언어", dia_t: "다른 언어로 쓰는 한인 디아스포라", dia_nota: "나라를 누르면 걸러진다",
+  dia_p: "한국 문학은 일본어, 러시아어, 영어, 독일어, 프랑스어, 스웨덴어, 덴마크어로도 쓰인다. 재일 조선인, 조선족, 고려인, 식민지 시기의 망명 작가, 미주 이민 2·3세, 그리고 유럽으로 입양된 뒤 자신의 뿌리를 쓴 작가들. 저작권이 남아 있어 본문 없이 소개만 한다.",
+  reg_asia: "아시아", reg_ex_urss: "옛 소련", reg_america: "아메리카", reg_europa: "유럽",
+  per_migracion: "이주", per_exilio: "망명", per_adopcion: "입양", per_segunda: "이민 2세 이상", per_ascendencia: "한국계", dia_en_es: "스페인어 번역", dia_mapa_p: "선은 서울에서 출발하고, 점은 작가가 쓰는 나라를 표시한다" });
+Object.assign(TEXTOS.en, { fu_despues: "diaspora writers", dia_lenguas: "writing languages", dia_t: "The Korean diaspora writes in other languages", dia_nota: "tap a country to filter",
+  dia_p: "Korean literature is also written in Japanese, Russian, English, German, French, Swedish and Danish: by Koreans in Japan (zainichi), China (joseonjok) and the former Soviet Union (koryo-saram), by exiles from the colonial period, by the children and grandchildren of immigrants in the Americas, and by adoptees raised in Europe who later wrote about their origins. These works are under copyright, so the Atlas shows them as profiles, without texts.",
+  reg_asia: "Asia", reg_ex_urss: "Former USSR", reg_america: "Americas", reg_europa: "Europe",
+  per_migracion: "Migration", per_exilio: "Exile", per_adopcion: "Adoption", per_segunda: "Second generation or later", per_ascendencia: "Korean descent", dia_en_es: "In Spanish", dia_mapa_p: "Lines start in Seoul; dots mark the country where they write" });

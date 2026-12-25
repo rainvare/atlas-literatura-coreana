@@ -80,7 +80,7 @@ function contar(raiz = document) {
     requestAnimationFrame(paso);
   });
 }
-const kpi = (n, etiqueta, color) => `<div class="kpi entra" style="--k:${color || "var(--oro)"}"><b data-cuenta="${n}">0</b><span>${esc(etiqueta)}</span></div>`;
+const kpi = (n, etiqueta, color) => `<div class="kpi entra" style="--k:${color || "var(--oro)"}"><b data-cuenta="${n}">${nf(n)}</b><span>${esc(etiqueta)}</span></div>`;
 function cabeza(etq, titulo, intro, extra = "") {
   return `<div class="cabeza-vista entra"><div><div class="etiqueta-vista">${esc(etq)}</div><h1>${esc(titulo)}</h1>${intro ? `<p class="intro">${esc(intro)}</p>` : ""}</div>${extra}</div>`;
 }
@@ -287,7 +287,7 @@ function chaekgeori() {
 }
 async function inicio() {
   const res = await datos("resumen.json"), { obras, autores, porId, periodos } = estado.cat;
-  const [blog, lit] = await Promise.all([datos("blog.json").catch(() => []), datos("traducciones_literarias.json").catch(() => ({}))]);
+  const lit = await datos("traducciones_literarias.json").catch(() => ({}));
   const destacadas = ["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵", "김만중-구운몽", "작자_미상-가시리"].map((id) => porId[id]).filter(Boolean);
   const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
   vista().innerHTML = `
@@ -299,11 +299,9 @@ async function inicio() {
       ${chaekgeori()}
       <div class="jamo-lluvia" aria-hidden="true">${[..."ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅓㅗㅜㅡㅣ"].map((c, i) => `<span style="--x:${(i * 53) % 100}%;--d:${8 + (i * 7) % 11}s;--r:${(i * 37) % 20}s">${c}</span>`).join("")}</div>
     </section>
-    <div class="kpis">${kpi(res.obras, t("obras"), "var(--coral)")}${kpi(res.autores, t("autores"), "var(--lapis)")}${kpi(res.palabras, t("palabras"), "var(--oro)")}${kpi(Object.keys(lit).length, t("trad_literarias_k"), "var(--celadon)")}${kpi(blog.length, t("entradas_blog"), "var(--marco-2)")}</div>
+    <div class="kpis">${kpi(res.obras, t("obras"), "var(--coral)")}${kpi(res.autores, t("autores"), "var(--lapis)")}${kpi(res.palabras, t("palabras"), "var(--oro)")}${kpi(Object.keys(lit).length, t("trad_literarias_k"), "var(--celadon)")}</div>
     <div class="rejilla">
-      <section class="panel c7 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("poema_azar"))}</h3><button class="btn" id="otro-poema">↻ ${esc(t("otro_poema"))}</button></div><div id="poema-azar" class="poema-azar"></div></section>
-      <section class="panel c5 entra" style="--i:2"><div class="panel-cab"><h3>${esc(t("del_blog"))}</h3><a class="nota-cab" href="https://literaturacoreana.wordpress.com/" target="_blank" rel="noopener">literaturacoreana.wordpress.com ↗</a></div>
-        <ul class="lista-blog">${blog.slice(0, 6).map(entradaBlog).join("")}</ul></section>
+      <section class="panel c12 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("poema_azar"))}</h3><button class="btn" id="otro-poema">↻ ${esc(t("otro_poema"))}</button></div><div id="poema-azar" class="poema-azar"></div></section>
       <section class="panel c7 entra" style="--i:3"><div class="panel-cab"><h3>${esc(t("obras_por_periodo"))}</h3><small>${esc(t("por_genero"))}</small></div><div class="figura" id="fig-per"></div>${leyendaGeneros()}</section>
       <section class="panel c5 entra" style="--i:4"><div class="panel-cab"><h3>${esc(t("autores_mas"))}</h3><small>${esc(t("obra_n"))}</small></div><div class="ranking" id="rk-autores"></div></section>
       <section class="panel c12 entra" style="--i:5"><div class="panel-cab"><h3>${esc(t("destacadas"))}</h3></div><div class="tarjetas">${destacadas.map(tarjeta).join("")}</div></section>
@@ -934,12 +932,13 @@ async function traducciones() {
   activarAutoresEs(cont, todos);
   mundoHisp = mundoHisp || await mapaBase("hispano");
   const pintar = () => {
-    const q = f.q.toLowerCase();
+    const q = normEs(f.q.trim());
     const regs = todos.filter((r) => f.gen.has(r.genero) && (!f.pais || r.pais === f.pais) &&
-      (!q || [r.titulo, r.original, r.autor, r.autor_ko, r.traductores.join(" "), r.editorial].join(" ").toLowerCase().includes(q)));
+      (!q || normEs([r.titulo, r.original, r.autor, r.autor_ko, r.traductores.join(" "), r.editorial, r.pais].join(" ")).includes(q)));
     const trads = new Set(regs.flatMap((r) => r.traductores));
     $("#tr-kpis").innerHTML = kpi(regs.length, t("titulos"), "var(--coral)") + kpi(new Set(regs.map((r) => r.editorial).filter(Boolean)).size, t("editoriales"), "var(--oro)") +
       kpi(trads.size, t("traductores"), "var(--lapis)") + kpi(new Set(regs.map((r) => r.pais).filter(Boolean)).size, t("paises"), "var(--jade)") + kpi(regs.filter((r) => r.en_atlas).length, t("de_autores_atlas"), "var(--sello)");
+    contar($("#tr-kpis"));
     ["#fig-paises", "#fig-anios", "#fig-edit", "#fig-trad"].forEach((s) => { $(s).innerHTML = ""; });
     graficoPaises(regs); graficoAnios(regs, gens); barrasTr("#fig-edit", d3.rollups(regs.filter((r) => r.editorial), (v) => v.length, (r) => r.editorial), "var(--sello)");
     barrasTr("#fig-trad", d3.rollups(regs.flatMap((r) => r.traductores.map((x) => ({ x }))), (v) => v.length, (r) => r.x), "var(--lapis)");
@@ -983,9 +982,9 @@ function activarAutoresEs(cont, todos) {
   const porId = Object.fromEntries([...todos.map((r) => [r.id, r]), ...cont.open_library.map((r) => [r.id, r])]);
   let modo = "todos", q = "";
   const pintar = () => {
-    const qq = q.toLowerCase();
+    const qq = normEs(q.trim());
     const as = cont.autores.filter((a) => (modo === "todos" || (modo === "resena" && a.bio) || (modo === "diaspora" && a.diaspora) || (modo === "atlas" && a.en_atlas)) &&
-      (!qq || [a.es, a.ko, ...a.libros.map((i) => porId[i]?.titulo || "")].join(" ").toLowerCase().includes(qq)));
+      (!qq || normEs([a.es, a.ko, ...a.libros.flatMap((i) => [porId[i]?.titulo, porId[i]?.editorial, (porId[i]?.traductores || []).join(" ")])].join(" ")).includes(qq)));
     $("#fa-lista").innerHTML = as.slice(0, 120).map((a) => `<article class="tarjeta-autor">
       <header><h4>${esc(a.es)}${/[가-힣]/.test(a.ko) ? ` <small lang="ko">${esc(a.ko)}</small>` : ""}</h4><span>${a.anios ? esc(a.anios) : ""}</span>
         ${a.diaspora ? `<em class="insig">${esc(t("fa_diaspora"))}</em>` : ""}${a.en_atlas ? `<a class="insig" href="#leer?a=${encod(a.ko)}">${esc(t("leer_en_atlas"))}</a>` : ""}</header>
@@ -1053,7 +1052,7 @@ function graficoPaises(regs) {
 const MOTIVOS = { estudio: "var(--g-poesia)", exilio: "var(--g-narrativa)", migracion: "var(--g-ensayo)", viaje: "var(--g-infantil)", prision: "var(--g-teatro)" };
 const REGIONES = ["japon", "china", "manchuria"];
 async function fuera() {
-  const d = await datos("exterior.json");
+  const [d, dia] = await Promise.all([datos("exterior.json"), datos("diaspora.json").catch(() => ({ autores: [], paises: {} }))]);
   const { porId } = estado.cat;
   const its = d.itinerarios;
   const f = { autor: "", motivos: new Set(Object.keys(MOTIVOS)) };
@@ -1061,16 +1060,18 @@ async function fuera() {
   vista().innerHTML = `${cabeza("해외 · Diáspora", t("fuera_t"), t("fuera_p"))}
     <div class="filtros entra"><div class="grupo">${Object.keys(MOTIVOS).map((m) => `<button class="chip-f" data-m="${m}" style="--c:${MOTIVOS[m]}" aria-pressed="true"><i></i>${esc(t("mot_" + m))}</button>`).join("")}</div>
       <select id="fu-autor" aria-label="${esc(t("autores"))}"><option value="">${esc(t("autores"))}: ${esc(t("todos"))}</option>${its.map((a) => `<option value="${a.ko}">${esc(nombreKo(a.ko))}</option>`).join("")}</select></div>
-    <div class="kpis">${kpi(its.length, t("fu_autores"), "var(--coral)")}${kpi(new Set(its.flatMap((a) => a.tramos.map((x) => x.l))).size, t("fu_ciudades"), "var(--lapis)")}${kpi(d.obras.length, t("fu_obras"), "var(--oro)")}${kpi(d.diaspora.length, t("fu_despues"), "var(--jade)")}</div>
+    <div class="kpis" id="kpis-fu"></div>
     <div class="rejilla">
       <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("fu_mapa"))}</h3><span class="nota-cab">${esc(t("fu_mapa_p"))}</span></div><div class="figura" id="fig-fuera"></div><div id="fu-ley"></div></section>
       <section class="panel c7 entra"><div class="panel-cab"><h3>${esc(t("fu_vidas"))}</h3></div><div class="figura" id="fig-vidas"></div></section>
       <section class="panel c5 entra"><div class="panel-cab"><h3>${esc(t("fu_ficha"))}</h3></div><div id="fu-ficha" class="ficha-fuera"></div></section>
       <section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("fu_lugares"))}</h3><span class="nota-cab">${esc(t("fu_lugares_p"))}</span></div><div class="figura" id="fig-lfuera"></div></section>
       <section class="panel c6 entra"><div class="panel-cab"><h3>${esc(t("fu_obras_t"))}</h3><span class="nota-cab" id="fu-lsel"></span></div><ul class="lista-atlas" id="fu-obras"></ul></section>
-      <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("fu_desp_t"))}</h3></div><p class="intro">${esc(t("fu_desp_p"))}</p>
-        <div class="tabla-env"><table><thead><tr><th>${esc(t("autores"))}</th><th>${esc(t("fu_zona"))}</th><th>${esc(t("fu_lengua"))}</th><th>${esc(t("fu_obra"))}</th></tr></thead><tbody>
-        ${d.diaspora.map((x) => `<tr><td><b>${esc(x.es)}</b> <small lang="ko">${esc(x.ko)}</small><br><small>${esc(x.v)}</small></td><td>${esc(t("zona_" + x.zona))}</td><td>${esc(x.lengua)}</td><td><i>${esc(x.obra)}</i></td></tr>`).join("")}</tbody></table></div>${await blogDe({ tema: "fuera" })}</section>
+      <section class="panel c12 entra" id="diaspora"><div class="panel-cab"><h3>${esc(t("dia_t"))}</h3><span class="nota-cab">${esc(t("dia_nota"))}</span></div><p class="intro">${esc(t("dia_p"))}</p>
+        <div class="filtros"><div class="grupo">${DIA_REG.map((r) => `<button class="chip-f" data-dr="${r}" aria-pressed="true">${esc(t("reg_" + r))}</button>`).join("")}</div>
+          <div class="grupo">${Object.keys(DIA_PERFIL).map((k) => `<button class="chip-f" data-dp="${k}" style="--c:${DIA_PERFIL[k]}" aria-pressed="true"><i></i>${esc(t("per_" + k))}</button>`).join("")}</div>
+          <input id="dia-q" type="search" placeholder="${esc(t("filtrar"))}"></div>
+        <div class="figura" id="fig-dia"></div><p class="resumen-res" id="dia-n"></p><div class="tarjetas-autor" id="dia-lista"></div></section>
     </div>`;
   mundo = mundo || await mapaBase("asia");
   let lugarSel = "";
@@ -1085,6 +1086,10 @@ async function fuera() {
     const tramos = sel.flatMap((a) => a.tramos.filter((x) => f.motivos.has(x.m)).map((x) => ({ ...x, ko: a.ko })));
     mapaFuera(tramos);
     vidasFuera(its, f);
+    const obrasSel = d.obras.filter((o) => !f.autor || porId[o.id]?.a === f.autor);
+    $("#kpis-fu").innerHTML = kpi(new Set(tramos.map((x) => x.ko)).size, t("fu_autores"), "var(--coral)") + kpi(new Set(tramos.map((x) => x.l)).size, t("fu_ciudades"), "var(--lapis)") +
+      kpi(obrasSel.length, t("fu_obras"), "var(--oro)") + kpi(dia.autores.length, t("fu_despues"), "var(--jade)") + kpi(new Set(dia.autores.map((a) => a.lengua)).size, t("dia_lenguas"), "var(--sello)");
+    contar($("#kpis-fu"));
     $("#fu-ley").innerHTML = `<div class="leyenda">${Object.keys(MOTIVOS).map((m) => `<span><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="${MOTIVOS[m]}"/></svg>${esc(t("mot_" + m))}</span>`).join("")}</div>`;
     const a = its.find((x) => x.ko === f.autor);
     $("#fu-ficha").innerHTML = a ? `<h4><a href="#leer?a=${encod(a.ko)}">${esc(nombreKo(a.ko))}</a> <small lang="ko">${esc(a.ko)}</small></h4><ol>${a.tramos.map((x) => `<li style="--c:${MOTIVOS[x.m]}"><b>${esc(x.l)}</b> · ${x.d}${x.h !== x.d ? "–" + x.h : ""} · <span>${esc(t("mot_" + x.m))}</span><br><small>${esc(x.n)}</small></li>`).join("")}</ol>
@@ -1098,6 +1103,54 @@ async function fuera() {
   fuera.elegir = (ko) => { f.autor = f.autor === ko ? "" : ko; $("#fu-autor").value = f.autor; pintar(); };
   barrasLugaresFuera(lugaresFuera.slice(0, 12), (l) => { lugarSel = lugarSel === l ? "" : l; listaObras(); });
   pintar(); listaObras();
+  mundoEntero = mundoEntero || await mapaBase("mundo");
+  activarDiaspora(dia);
+}
+// ---------- Diáspora: autores coreanos o de ascendencia coreana que escriben en otras lenguas ----------
+const DIA_REG = ["asia", "ex_urss", "america", "europa"];
+const DIA_PERFIL = { migracion: "var(--g-ensayo)", exilio: "var(--g-narrativa)", adopcion: "var(--g-teatro)", segunda: "var(--g-poesia)", ascendencia: "var(--g-infantil)" };
+let mundoEntero = null;
+function activarDiaspora(dia) {
+  const f = { reg: new Set(DIA_REG), per: new Set(Object.keys(DIA_PERFIL)), pais: "", q: "" };
+  const pintar = () => {
+    const q = normEs(f.q.trim());
+    const base = dia.autores.filter((a) => f.reg.has(a.region) && f.per.has(a.perfil) &&
+      (!q || normEs([a.es, a.ko, a.obra, a.lengua, a.pais_es, a.nota].join(" ")).includes(q)));
+    const lista = base.filter((a) => !f.pais || a.pais === f.pais);
+    mapaDiaspora(dia, base, f, pintar);
+    $("#dia-n").textContent = `${lista.length} ${t("autores")}${f.pais ? " · " + dia.paises[f.pais].es : ""} · ${[...new Set(lista.map((a) => a.lengua))].join(", ")}`;
+    $("#dia-lista").innerHTML = lista.map((a) => `<article class="tarjeta-autor">
+      <header><h4>${esc(a.es)}${a.ko ? ` <small lang="ko">${esc(a.ko)}</small>` : ""}</h4><span>${esc(a.v)}</span>
+        <em class="insig" style="--c:${DIA_PERFIL[a.perfil]}">${esc(t("per_" + a.perfil))}</em><em class="insig">${esc(a.pais_es)} · ${esc(a.lengua)}</em></header>
+      <p><b><i>${esc(a.obra)}</i></b>${a.anio ? ` (${a.anio})` : ""} · ${esc(GENEROS.includes(a.g) ? generoT(a.g) : a.g)}</p>
+      <p>${esc(a.nota)}</p>
+      ${a.en_es.length ? `<p class="meta"><b>${esc(t("dia_en_es"))}:</b> ${a.en_es.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> (${[r.editorial, r.anio].filter(Boolean).map(esc).join(", ")})`).join(" · ")}</p>` : ""}
+      <span class="enlaces"><a href="https://es.wikipedia.org/w/index.php?search=${encod(a.es)}" target="_blank" rel="noopener">Wikipedia ↗</a></span></article>`).join("") || `<p class="intro">${esc(t("sin_resultados"))}</p>`;
+  };
+  vista().querySelectorAll("[data-dr]").forEach((b) => b.onclick = () => { const r = b.dataset.dr; f.reg.has(r) && f.reg.size > 1 ? f.reg.delete(r) : f.reg.add(r); b.setAttribute("aria-pressed", f.reg.has(r)); f.pais = ""; pintar(); });
+  vista().querySelectorAll("[data-dp]").forEach((b) => b.onclick = () => { const k = b.dataset.dp; f.per.has(k) && f.per.size > 1 ? f.per.delete(k) : f.per.add(k); b.setAttribute("aria-pressed", f.per.has(k)); pintar(); });
+  $("#dia-q").oninput = (e) => { f.q = e.target.value; pintar(); };
+  pintar();
+}
+function mapaDiaspora(dia, lista, f, repintar) {
+  const el = $("#fig-dia"); el.innerHTML = "";
+  const W = 960, H = 430;
+  const proy = d3.geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H - 6]], { type: "MultiPoint", coordinates: [[-125, 58], [150, 58], [-80, 15], [140, 25]] });
+  const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  if (mundoEntero) svg.append("path").attr("class", "tierra").attr("d", d3.geoPath(proy)(mundoEntero));
+  const SEUL = [126.98, 37.57], ps = proy(SEUL);
+  const grupos = d3.groups(lista, (a) => a.pais).map(([k, v]) => ({ k, v, p: proy([dia.paises[k].lon, dia.paises[k].lat]) }));
+  svg.append("g").selectAll("path").data(grupos).join("path").attr("fill", "none").attr("stroke", "var(--oro)").attr("stroke-opacity", .45).attr("stroke-width", 1.5).attr("stroke-dasharray", "4 4")
+    .attr("d", (g) => d3.geoPath(proy)({ type: "LineString", coordinates: [SEUL, [dia.paises[g.k].lon, dia.paises[g.k].lat]] }));
+  const r = d3.scaleSqrt().domain([1, d3.max(grupos, (g) => g.v.length) || 1]).range([6, 22]);
+  svg.append("g").selectAll("circle").data(grupos).join("circle").attr("class", "marca-dato").style("cursor", "pointer")
+    .attr("cx", (g) => g.p[0]).attr("cy", (g) => g.p[1]).attr("r", (g) => r(g.v.length))
+    .attr("fill", (g) => (!f.pais || f.pais === g.k ? "var(--coral)" : "var(--texto-3)")).attr("fill-opacity", .85).attr("stroke", "var(--fondo)").attr("stroke-width", 2)
+    .on("mousemove", (ev, g) => tooltip(`<b>${esc(dia.paises[g.k].es)}</b><br>${g.v.map((a) => esc(a.es)).join(", ")}`, ev)).on("mouseleave", () => tooltip(null))
+    .on("click", (ev, g) => { tooltip(null); f.pais = f.pais === g.k ? "" : g.k; repintar(); });
+  svg.append("g").selectAll("text").data(grupos).join("text").attr("class", "etiqueta").attr("x", (g) => g.p[0] + r(g.v.length) + 4).attr("y", (g) => g.p[1] + 4).text((g) => `${dia.paises[g.k].es} ${g.v.length}`);
+  svg.append("rect").attr("x", ps[0] - 5).attr("y", ps[1] - 5).attr("width", 10).attr("height", 10).attr("fill", "var(--sello)").attr("transform", `rotate(45 ${ps[0]} ${ps[1]})`);
+  svg.append("text").attr("class", "etiqueta sec").attr("x", W - 10).attr("y", H - 10).attr("text-anchor", "end").text(t("dia_mapa_p"));
 }
 function mapaFuera(tramos) {
   const el = $("#fig-fuera"); el.innerHTML = "";
@@ -1343,6 +1396,7 @@ async function buscar(_, params) {
       <button class="btn principal">${esc(t("buscar"))}</button></form><div id="res"></div></div>`;
   $("#f-buscar").onsubmit = (e) => { e.preventDefault(); location.hash = `buscar?q=${encod($("#q").value.trim())}&m=${$("#modo").value}&a=${encod($("#autor").value)}`; };
   if (!q) return;
+  if (!/[가-힣一-龥]/.test(q) && /[a-záéíóúüñ]/i.test(q)) return buscarEs(q, modo, autorSel, pag);
   let hits = [], total = 0;
   if (modo === "lema") {
     const entrada = (await datos(`conc/${clave(q)}.json`).catch(() => ({})))[q];
@@ -1378,6 +1432,54 @@ async function buscar(_, params) {
   const paginas = Math.ceil(hits.length / POR_PAGINA);
   const base = `buscar?q=${encod(q)}&m=${modo}&a=${encod(autorSel)}`;
   $("#res").innerHTML = `<p class="resumen-res">${nf(total)} ${esc(t("resultados"))}${hits.length < total ? ` · ${esc(t("muestra"))}: ${nf(hits.length)}` : ""} · ${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
+    ${filas.join("")}
+    <div class="paginador">${pag > 0 ? `<a class="btn" href="#${base}&pg=${pag - 1}">${esc(t("anterior"))}</a>` : ""}<span>${pag + 1} / ${paginas}</span>${pag < paginas - 1 ? `<a class="btn" href="#${base}&pg=${pag + 1}">${esc(t("siguiente"))}</a>` : ""}</div>`;
+}
+
+// Búsqueda en español: índice de las traducciones literarias (docs/datos/conc_es), sin tildes ni mayúsculas.
+const normEs = (s) => String(s).toLowerCase().replace(/ñ/g, "\0").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\0/g, "ñ");
+async function lineaEs(i, p, l) {
+  const o = estado.cat.obras[i];
+  if (p === 0) { const lit = await datos("traducciones_literarias.json").catch(() => ({})); return lit[o.id]?.[l] || ""; }
+  return (await datos(`trad/${i}-${p}.json`).catch(() => []))[l] || "";
+}
+async function buscarEs(q, modo, autorSel, pag) {
+  const { obras } = estado.cat;
+  const nq = normEs(q).trim(), palabras = nq.match(/[a-zñ]+/g) || [];
+  const larga = palabras.filter((w) => w.length >= 3).sort((a, b) => b.length - a.length)[0];
+  if (!larga) { $("#res").innerHTML = `<p>${esc(t("sin_resultados"))}</p>`; return; }
+  const ini = /[a-zñ]/.test(larga[0]) ? larga[0] : "x";
+  const idx = await datos(`conc_es/${ini}.json`).catch(() => ({}));
+  // Una sola palabra en modo lema: también sus formas (locura → locuras; mar → mares).
+  const claves = modo === "lema" && palabras.length === 1 ? Object.keys(idx).filter((w) => w === larga || (larga.length >= 3 && w.startsWith(larga) && w.length - larga.length <= 3)) : [larga];
+  const vistos = new Set();
+  let hits = claves.flatMap((w) => idx[w] || []).filter(([i, p, l]) => { const k = `${i}-${p}-${l}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .map(([i, p, l]) => ({ i, p, l }));
+  if (autorSel) hits = hits.filter((h) => obras[h.i].a === autorSel);
+  if (palabras.length > 1 || modo === "literal") {
+    const conTexto = await Promise.all(hits.map(async (h) => ({ ...h, es: await lineaEs(h.i, h.p, h.l) })));
+    hits = conTexto.filter((h) => normEs(h.es).includes(nq));
+  }
+  hits.sort((a, b) => (obras[a.i].y || 9999) - (obras[b.i].y || 9999) || a.i - b.i || a.p - b.p || a.l - b.l);
+  if (!hits.length) { $("#res").innerHTML = `<p>${esc(t("sin_resultados"))}</p>`; return; }
+  const pagina = hits.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA);
+  const filas = await Promise.all(pagina.map(async (h, k) => {
+    const es = h.es ?? await lineaEs(h.i, h.p, h.l), ko = (await datos(`texto/${h.i}-${h.p}.json`)).lineas[h.l] || "";
+    const n = normEs(es), objetivos = palabras.length > 1 || modo === "literal" ? [nq] : claves;
+    let pos = -1, fin = -1;
+    for (const w of objetivos) {
+      let j = n.indexOf(w);
+      while (j >= 0 && j > 0 && /[a-zñ]/.test(n[j - 1])) j = n.indexOf(w, j + 1);
+      if (j >= 0 && (pos < 0 || j < pos)) { pos = j; fin = j + w.length; }
+    }
+    if (pos >= 0 && objetivos.length === claves.length) while (fin < n.length && /[a-zñ]/.test(n[fin])) fin++;
+    const o = obras[h.i];
+    return `<div class="resultado res-es" style="--i:${k}"><div class="izq"><span>${esc(pos < 0 ? es.slice(0, 60) : es.slice(Math.max(0, pos - 60), pos))}</span></div><div class="clave">${esc(pos < 0 ? "" : es.slice(pos, fin))}</div><div class="der">${esc(pos < 0 ? "" : es.slice(fin, fin + 60))}</div>
+      <div class="ref"><small lang="ko">${esc(ko)}</small><br><a href="#leer/${encod(o.id)}?p=${h.p}&l=${h.l}">${esc(o.es || o.t)}</a> · ${esc(nombreKo(o.a))}${o.y ? " · " + o.y : ""}</div></div>`;
+  }));
+  const porAutor = d3.rollups(hits, (v) => v.length, (h) => obras[h.i].a).sort((a, b) => b[1] - a[1]);
+  const paginas = Math.ceil(hits.length / POR_PAGINA), base = `buscar?q=${encod(q)}&m=${modo}&a=${encod(autorSel)}`;
+  $("#res").innerHTML = `<p class="resumen-res">${nf(hits.length)} ${esc(t("resultados"))} ${esc(t("busq_es"))} · ${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
     ${filas.join("")}
     <div class="paginador">${pag > 0 ? `<a class="btn" href="#${base}&pg=${pag - 1}">${esc(t("anterior"))}</a>` : ""}<span>${pag + 1} / ${paginas}</span>${pag < paginas - 1 ? `<a class="btn" href="#${base}&pg=${pag + 1}">${esc(t("siguiente"))}</a>` : ""}</div>`;
 }
