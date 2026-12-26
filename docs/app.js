@@ -890,7 +890,7 @@ const PAISES = {
   "쿠바": ["Cuba", 23.11, -82.37], "에콰도르": ["Ecuador", -0.18, -78.47], "미국": ["Estados Unidos", 38.9, -77.0], "코스타리카": ["Costa Rica", 9.93, -84.08],
 };
 const ESTUDIOS = [
-  { t: "Literatura coreana 한국 문학", a: "Hernández Cueto, J. y Réquiz Molina, R. I. V.", d: "CIEC, Universidad Antonio Nariño, 2023", u: "https://www.academia.edu/124984104" },
+  { t: "Literatura coreana 한국 문학", a: "Hernández Cueto, M. C. y Réquiz Molina, R. I. V.", d: "Centro de Investigación en Estudios Coreanos, Universidad Autónoma de Nayarit (México), y Centro de Estudios de Asia y África, Universidad de los Andes (Venezuela), 2023", u: "https://www.academia.edu/124984104" },
   { t: "Literatura coreana (blog)", a: "Réquiz Molina, R. I. V.", d: "Reseñas y estudios", u: "https://literaturacoreana.wordpress.com/" },
 ];
 const colorTr = (g) => (GENEROS.includes(g) ? colorGenero(g) : "var(--texto-3)");
