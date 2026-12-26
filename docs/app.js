@@ -61,7 +61,8 @@ function aplicarIdioma() {
 }
 function aplicarTema(tema) {
   document.documentElement.dataset.tema = tema; guardado("tema", tema);
-  $('meta[name="theme-color"]')?.setAttribute("content", tema === "claro" ? "#efe7d4" : "#0d2422");
+  $('meta[name="theme-color"]')?.setAttribute("content", tema === "claro" ? "#ffffff" : "#0d2422");
+  const bt = $("#tema"); if (bt) bt.innerHTML = ico(tema === "claro" ? "luna" : "sol");
 }
 function leyendaGeneros(gs = GENEROS, interactiva = false) {
   const s = (g) => `<svg width="14" height="14" aria-hidden="true"><path transform="translate(7,7)" d="${d3.symbol(simboloGenero(g), 70)()}" fill="${colorGenero(g)}"/></svg>`;
@@ -295,7 +296,7 @@ async function inicio() {
       <div class="entra"><div class="insignia"><i></i>${nf(res.obras)} ${esc(t("obras"))} · ${nf(res.autores)} ${esc(t("autores"))} · 1.300 ${esc(t("anios"))}</div>
         <h1>${esc(t("hero_t1"))} <span>${esc(t("hero_t2"))}</span></h1><p>${esc(t("hero_p"))}</p>
         <blockquote class="poema" id="poema-hero" lang="ko"></blockquote>
-        <div class="botones"><a class="btn principal magnetico" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))} →</a><a class="btn magnetico" href="#clasica">${esc(t("nav_clasica"))}</a><button class="btn fantasma magnetico" id="ir-chat">✦ ${esc(t("abrir_chat"))}</button></div></div>
+        <div class="botones"><a class="btn principal magnetico" href="#leer/${encod("김소월-진달래꽃")}">${esc(t("empezar_leer"))} ${ico("flecha")}</a><a class="btn magnetico" href="#clasica">${esc(t("nav_clasica"))}</a><button class="btn fantasma magnetico" id="ir-chat">${ico("chat")} ${esc(t("abrir_chat"))}</button></div></div>
       ${chaekgeori()}
       <div class="jamo-lluvia" aria-hidden="true">${[..."ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅓㅗㅜㅡㅣ"].map((c, i) => `<span style="--x:${(i * 53) % 100}%;--d:${8 + (i * 7) % 11}s;--r:${(i * 37) % 20}s">${c}</span>`).join("")}</div>
     </section>
@@ -354,18 +355,18 @@ async function blogDe({ autor, obra, tema }) {
 
 // ---------- Acerca del Atlas ----------
 async function acerca() {
-  const secciones = [["leer", "📖"], ["clasica", "📜"], ["mapa", "🗺"], ["tiempo", "⏳"], ["red", "🕸"], ["estilo", "✒"], ["buscar", "🔎"], ["fuera", "✈"], ["traducciones", "🌎"]];
+  const secciones = [["leer", "leer"], ["clasica", "clasica"], ["mapa", "mapa"], ["tiempo", "tiempo"], ["red", "red"], ["estilo", "estilo"], ["buscar", "buscar"], ["fuera", "fuera"], ["traducciones", "traducciones"]];
   vista().innerHTML = `${cabeza("소개 · About", t("acerca_t"), t("acerca_p"))}
     <div class="rejilla">
       <section class="panel c12 entra"><div class="panel-cab"><h3>${esc(t("acerca_que"))}</h3></div>
-        <div class="funciones">${secciones.map(([k, ic], i) => `<a class="funcion" style="--i:${i}" href="#${k}"><span class="ic">${ic}</span><b>${esc(t("nav_" + (k === "buscar" ? "buscar" : k === "traducciones" ? "trad" : k)))}</b><small>${esc(t("fn_" + k))}</small></a>`).join("")}</div></section>
+        <div class="funciones">${secciones.map(([k, ic], i) => `<a class="funcion" style="--i:${i}" href="#${k}"><span class="ic">${ico(ic)}</span><b>${esc(t("nav_" + (k === "buscar" ? "buscar" : k === "traducciones" ? "trad" : k)))}</b><small>${esc(t("fn_" + k))}</small></a>`).join("")}</div></section>
       <section class="panel c7 entra"><div class="panel-cab"><h3>${esc(t("metodo_t"))}</h3></div><ul class="metodo">${t("metodo").map((m) => `<li>${esc(m)}</li>`).join("")}</ul></section>
       <section class="panel c5 entra autora"><div class="panel-cab"><h3>${esc(t("sobre_autora"))}</h3></div>
         <div class="autora-cab"><img src="logo.png" width="56" height="56" alt=""><div><b>R. Indira Valentina Réquiz Molina</b><small>${esc(t("pie_rol"))}</small></div></div>
         <p>${esc(t("bio_autora"))}</p>
         <nav class="pie-enlaces"><a href="https://literaturacoreana.wordpress.com/" target="_blank" rel="noopener">Blog</a><a href="https://ula.academia.edu/RIndiraValentinaR%C3%A9quiz" target="_blank" rel="noopener">Academia.edu</a><a href="https://www.researchgate.net/profile/R-Indira-Valentina-Requiz" target="_blank" rel="noopener">ResearchGate</a><a href="https://github.com/rainvare" target="_blank" rel="noopener">GitHub</a></nav></section>
       <section class="panel c7 entra"><div class="panel-cab"><h3>${esc(t("datos_lic_t"))}</h3></div><p class="intro">${esc(t("datos_lic_p"))}</p>
-        <p><a class="btn" href="https://github.com/rainvare/atlas-literatura-coreana" target="_blank" rel="noopener">${esc(t("codigo_datos"))} ↗</a></p></section>
+        <p><a class="btn" href="https://github.com/rainvare/atlas-literatura-coreana" target="_blank" rel="noopener">${esc(t("codigo_datos"))}${ico("externo", "ext")}</a></p></section>
       <section class="panel c5 entra"><div class="panel-cab"><h3>${esc(t("como_citar"))}</h3></div>
         <p class="cita" id="cita">Réquiz Molina, R. I. V. (${new Date().getFullYear()}). <i>Atlas computacional de la literatura coreana</i> [sitio web]. https://rainvare.github.io/atlas-literatura-coreana/</p>
         <button class="btn" id="copiar-cita">${esc(t("copiar"))}</button></section>
@@ -897,7 +898,7 @@ const generoTr = (g) => (GENEROS.includes(g) ? generoT(g) : t("otros"));
 async function traducciones() {
   const d = await datos("traducciones_es.json");
   if (d.pendiente || !d.registros?.length) {
-    vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}<div class="panel entra"><h3>${esc(t("trad_pend_t"))}</h3><p class="intro">${esc(t("trad_pend"))}</p><p><a class="btn principal" href="https://colab.research.google.com/github/rainvare/atlas-literatura-coreana/blob/main/notebooks/catalogo_lti.ipynb" target="_blank" rel="noopener">${esc(t("abrir_colab"))} ↗</a></p></div>`;
+    vista().innerHTML = `${cabeza("번역 · Translations", t("trad_t"), t("trad_p"))}<div class="panel entra"><h3>${esc(t("trad_pend_t"))}</h3><p class="intro">${esc(t("trad_pend"))}</p><p><a class="btn principal" href="https://colab.research.google.com/github/rainvare/atlas-literatura-coreana/blob/main/notebooks/catalogo_lti.ipynb" target="_blank" rel="noopener">${esc(t("abrir_colab"))}${ico("externo", "ext")}</a></p></div>`;
     return;
   }
   const todos = d.registros;
@@ -961,10 +962,10 @@ async function traducciones() {
 // Una línea de libro: título, datos, descripción propia y enlaces (ficha LTI, editorial o tienda).
 function libroEs(r) {
   const enl = [];
-  if (r.url) enl.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.id?.startsWith("ol") ? t("ficha_ol") : t("ficha_lti"))} ↗</a>`);
-  if (r.fuente_url && r.fuente_tipo === "editorial") enl.push(`<a href="${esc(r.fuente_url)}" target="_blank" rel="noopener">${esc(t("en_editorial"))} ↗</a>`);
-  else if (r.editorial_web) enl.push(`<a href="${esc(r.editorial_web)}" target="_blank" rel="noopener">${esc(t("web_editorial"))} ↗</a>`);
-  if (r.fuente_url && r.fuente_tipo === "tienda") enl.push(`<a href="${esc(r.fuente_url)}" target="_blank" rel="noopener nofollow">${esc(t("donde_comprar"))} ↗</a>`);
+  if (r.url) enl.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.id?.startsWith("ol") ? t("ficha_ol") : t("ficha_lti"))}${ico("externo", "ext")}</a>`);
+  if (r.fuente_url && r.fuente_tipo === "editorial") enl.push(`<a href="${esc(r.fuente_url)}" target="_blank" rel="noopener">${esc(t("en_editorial"))}${ico("externo", "ext")}</a>`);
+  else if (r.editorial_web) enl.push(`<a href="${esc(r.editorial_web)}" target="_blank" rel="noopener">${esc(t("web_editorial"))}${ico("externo", "ext")}</a>`);
+  if (r.fuente_url && r.fuente_tipo === "tienda") enl.push(`<a href="${esc(r.fuente_url)}" target="_blank" rel="noopener nofollow">${esc(t("donde_comprar"))}${ico("externo", "ext")}</a>`);
   const trad = (r.traductores || []).join(", ");
   return `<li class="libro-es"><b>${esc(r.titulo)}</b>${r.original ? ` <small lang="ko">${esc(r.original)}</small>` : ""}
     <small class="meta">${[r.editorial, r.pais, r.anio].filter(Boolean).map(esc).join(" · ")}${trad ? ` · ${esc(t("trad_por"))} ${esc(trad)}` : ""}</small>
@@ -1125,7 +1126,7 @@ function activarDiaspora(dia) {
       <p><b><i>${esc(a.obra)}</i></b>${a.anio ? ` (${a.anio})` : ""} · ${esc(GENEROS.includes(a.g) ? generoT(a.g) : a.g)}</p>
       <p>${esc(a.nota)}</p>
       ${a.en_es.length ? `<p class="meta"><b>${esc(t("dia_en_es"))}:</b> ${a.en_es.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a> (${[r.editorial, r.anio].filter(Boolean).map(esc).join(", ")})`).join(" · ")}</p>` : ""}
-      <span class="enlaces"><a href="https://es.wikipedia.org/w/index.php?search=${encod(a.es)}" target="_blank" rel="noopener">Wikipedia ↗</a></span></article>`).join("") || `<p class="intro">${esc(t("sin_resultados"))}</p>`;
+      <span class="enlaces"><a href="https://es.wikipedia.org/w/index.php?search=${encod(a.es)}" target="_blank" rel="noopener">Wikipedia${ico("externo", "ext")}</a></span></article>`).join("") || `<p class="intro">${esc(t("sin_resultados"))}</p>`;
   };
   vista().querySelectorAll("[data-dr]").forEach((b) => b.onclick = () => { const r = b.dataset.dr; f.reg.has(r) && f.reg.size > 1 ? f.reg.delete(r) : f.reg.add(r); b.setAttribute("aria-pressed", f.reg.has(r)); f.pais = ""; pintar(); });
   vista().querySelectorAll("[data-dp]").forEach((b) => b.onclick = () => { const k = b.dataset.dp; f.per.has(k) && f.per.size > 1 ? f.per.delete(k) : f.per.add(k); b.setAttribute("aria-pressed", f.per.has(k)); pintar(); });
@@ -1373,7 +1374,7 @@ async function mostrarGlosa(el, pieza, terminos) {
   const n = el.dataset.n !== undefined ? terminos[+el.dataset.n] : null;
   const nota = n ? `<div class="morf"><div class="nota-ed">${esc(t("nota_ed"))}</div>${esc(estado.idioma === "en" ? n.en : n.es)}</div>` : "";
   if (!pop.isConnected) return;
-  pop.innerHTML = `<button class="cerrar" aria-label="${esc(t("cerrar"))}">×</button><div class="w" lang="ko">${esc(w)}</div><div class="rr">${esc(t("morfemas"))}</div>${nota}${hanjaHtml}${bloques || (hanjaHtml ? "" : `<p class="rr">${esc(t("sin_glosa"))}</p>`)}
+  pop.innerHTML = `<button class="cerrar" aria-label="${esc(t("cerrar"))}">${ico("cerrar")}</button><div class="w" lang="ko">${esc(w)}</div><div class="rr">${esc(t("morfemas"))}</div>${nota}${hanjaHtml}${bloques || (hanjaHtml ? "" : `<p class="rr">${esc(t("sin_glosa"))}</p>`)}
     <div class="acciones"><button data-chat="${k}">${esc(t("preguntar"))}</button></div>`;
   pop.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8)) + "px";
   pop.querySelector(".cerrar").onclick = () => { pop.remove(); el.classList.remove("activa"); el.focus(); };
@@ -1505,7 +1506,7 @@ function abrirChat(linea) {
   const lineaTxt = oa && linea != null ? oa.pieza.lineas[linea] : "";
   const sugerencias = oa ? (chat.modo === "apr" ? ["sug_apr1", "sug_apr2", "sug_apr3"] : ["sug_inv1", "sug_inv2", "sug_inv3"]) : ["sug_gen1", "sug_gen2", "sug_gen3"];
   panel.hidden = false;
-  panel.innerHTML = `<header><h2 id="chat-titulo"><i class="estado-ia" id="c-dot"></i>${esc(t("chat_t"))}</h2><button class="icono" id="cerrar-chat" aria-label="${esc(t("cerrar"))}">×</button></header>
+  panel.innerHTML = `<header><h2 id="chat-titulo"><i class="estado-ia" id="c-dot"></i>${esc(t("chat_t"))}</h2><button class="icono" id="cerrar-chat" aria-label="${esc(t("cerrar"))}">${ico("cerrar")}</button></header>
     ${oa ? `<div class="contexto" lang="ko">${esc(oa.meta.t)} · ${esc(oa.meta.a)}${lineaTxt ? `<br>«${esc(lineaTxt.slice(0, 200))}»` : ""}</div>` : ""}
     <div style="padding:.7rem 1rem 0"><div class="segmento"><button data-m="inv" aria-pressed="${chat.modo === "inv"}">${esc(t("chat_modo_inv"))}</button><button data-m="apr" aria-pressed="${chat.modo === "apr"}">${esc(t("chat_modo_apr"))}</button></div></div>
     <div class="cuerpo" id="c-cuerpo">${chat.historial.map(burbuja).join("") || `<div class="msg sis" id="c-intro">${esc(t("chat_intro"))}</div><div class="sugerencias">${sugerencias.map((k) => `<button data-s="${esc(t(k))}">${esc(t(k))}</button>`).join("")}</div>`}</div>
@@ -1671,7 +1672,8 @@ function revelar() { if (!observadorRevela) return; vista().querySelectorAll(".p
 interacciones();
 document.querySelectorAll("[data-idioma]").forEach((b) => b.onclick = () => { estado.idioma = b.dataset.idioma; guardado("idioma", estado.idioma); aplicarIdioma(); enrutar(); });
 $("#tema").onclick = () => aplicarTema(document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro");
-aplicarTema(guardado("tema") || "oscuro");
+document.querySelectorAll("[data-ico]").forEach((e) => { e.innerHTML = ico(e.dataset.ico); });
+aplicarTema(guardado("tema") || "claro");
 aplicarIdioma();
 // Visitas: sin cookies ni identificadores; solo la sección, el sitio de origen y el idioma.
 function contarVisita() {
