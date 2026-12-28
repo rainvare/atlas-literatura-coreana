@@ -395,9 +395,9 @@ h1 { font-weight: 800; letter-spacing: -.035em; } h2, h3 { letter-spacing: -.02e
 .cg-libro:hover > *, .cg-libro:focus-visible > * { transform: translateY(-5px); filter: brightness(1.12); }
 .cg-libro { animation: cg-entra .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
 @keyframes cg-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.cg-gato { transform-box: fill-box; animation: cg-respira 4s ease-in-out infinite; transform-origin: bottom; }
+.cg-tigre { transform-box: fill-box; animation: cg-respira 4s ease-in-out infinite; transform-origin: bottom; }
 @keyframes cg-respira { 50% { transform: scaleY(1.04); } }
-@media (prefers-reduced-motion: reduce) { .cg-libro, .cg-gato { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cg-libro, .cg-tigre { animation: none; } }
 
 /* Logo y pie con autoría */
 img.sello.logo { padding: 0; background: #f1e8d3; object-fit: cover; }
@@ -480,7 +480,7 @@ img.sello.logo { padding: 0; background: #f1e8d3; object-fit: cover; }
 .magnetico { transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 .onda { position: fixed; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none; z-index: 9999; border: 2px solid var(--oro); animation: onda .6s ease-out forwards; }
 @keyframes onda { to { transform: scale(7); opacity: 0; } }
-.cg-gato { cursor: pointer; }
+.cg-tigre { cursor: pointer; }
 .cg-miau { font: 600 13px var(--sans); fill: #fff; paint-order: stroke; stroke: #3b281d; stroke-width: 3px; animation: miau 1.4s ease-out forwards; }
 @keyframes miau { from { opacity: 0; transform: translateY(4px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-18px); } }
 .revela { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -713,16 +713,19 @@ mark.busq { background: color-mix(in srgb, var(--jade-6) 22%, transparent); }
 .cg-letra { paint-order: stroke; stroke: rgba(0,0,0,.25); stroke-width: .6px; }
 .cg-libro:hover > *, .cg-libro:focus-visible > * { transform: translateY(-7px); filter: brightness(1.08) drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
 
-/* ---------- El gato que pasea ---------- */
-.gato-paseo { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 45; pointer-events: none; overflow: visible; opacity: 0; transition: opacity .4s; }
-.gato-paseo.visible { opacity: 1; }
-.gato-paseo .gato-tacto { pointer-events: all; cursor: pointer; }
-.chaekgeori svg .cg-gato { transition: opacity .5s; }
-.chaekgeori svg.sin-gato .cg-gato { opacity: 0; }
-.pestanas a.gato-pisa { color: var(--jade-6); background: var(--jade-1) !important; }
-.gato-golpe { animation: gato-golpe .6s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
-@keyframes gato-golpe { 0% { transform: none; } 20% { transform: translate(var(--gx, 4px), 3px) rotate(1.2deg); } 45% { transform: translate(calc(var(--gx, 4px) * -.6), -2px) rotate(-.8deg); } 70% { transform: translate(1px, 1px) rotate(.3deg); } 100% { transform: none; } }
-.gato-burbuja { position: fixed; z-index: 46; transform: translate(-50%, -100%); background: var(--panel); color: var(--texto); border: 1px solid var(--linea-2); border-radius: 12px; padding: 4px 10px; font: 600 13px var(--sans); box-shadow: 0 6px 16px rgba(0,0,0,.1); pointer-events: none; animation: gato-burbuja 1.6s ease-out forwards; }
-@keyframes gato-burbuja { 0% { opacity: 0; transform: translate(-50%, -80%) scale(.8); } 15% { opacity: 1; transform: translate(-50%, -100%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -130%); } }
-/* un solo gato: mientras pasea, el del estante desaparece */
-.gato-suelto .chaekgeori .cg-gato { opacity: 0; }
+/* ---------- El tigre que pasea ---------- */
+.tigre-paseo { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 45; pointer-events: none; overflow: visible; opacity: 0; transition: opacity .4s; }
+.tigre-paseo.visible { opacity: 1; }
+.tigre-paseo .tigre-tacto { pointer-events: all; cursor: pointer; }
+.chaekgeori svg .cg-tigre { transition: opacity .5s; }
+.chaekgeori svg.sin-tigre .cg-tigre { opacity: 0; }
+.pestanas a.tigre-pisa { color: var(--jade-6); background: var(--jade-1) !important; }
+.tigre-golpe { animation: tigre-golpe .6s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+@keyframes tigre-golpe { 0% { transform: none; } 20% { transform: translate(var(--gx, 4px), 3px) rotate(1.2deg); } 45% { transform: translate(calc(var(--gx, 4px) * -.6), -2px) rotate(-.8deg); } 70% { transform: translate(1px, 1px) rotate(.3deg); } 100% { transform: none; } }
+.tigre-burbuja { position: fixed; z-index: 46; transform: translate(-50%, -100%); background: var(--panel); color: var(--texto); border: 1px solid var(--linea-2); border-radius: 12px; padding: 4px 10px; font: 600 13px var(--sans); box-shadow: 0 6px 16px rgba(0,0,0,.1); pointer-events: none; animation: tigre-burbuja 1.6s ease-out forwards; }
+@keyframes tigre-burbuja { 0% { opacity: 0; transform: translate(-50%, -80%) scale(.8); } 15% { opacity: 1; transform: translate(-50%, -100%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -130%); } }
+/* un solo tigre: mientras pasea, el del estante desaparece */
+.tigre-suelto .chaekgeori .cg-tigre { opacity: 0; }
+/* el tigre duerme */
+.tigre-zzz { position: fixed; z-index: 46; pointer-events: none; font: italic 600 15px var(--serif, Georgia), serif; color: #6b7a86; opacity: 0; animation: tigre-zzz 3.4s ease-out forwards; }
+@keyframes tigre-zzz { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: .85; } 100% { opacity: 0; transform: translate(var(--zx, 20px), -46px) scale(1.4); } }

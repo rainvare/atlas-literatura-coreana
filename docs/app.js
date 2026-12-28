@@ -291,7 +291,7 @@ function chaekgeori() {
       <rect x="${x + 14}" y="${base - 12}" width="6" height="6" fill="#d1a650"/><rect x="${x + 3}" y="${base - 40}" width="28" height="18" rx="2" fill="#2e4a3c"/><rect x="${x + 1}" y="${base - 43}" width="32" height="5" rx="2" fill="#24392e"/>
       <circle cx="${x + 17}" cy="${base - 31}" r="3" fill="#d1a650"/></g>`);
   // tigre dormido al estilo de la pintura popular: ocre plano, rayas y contorno de tinta
-  const gato = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)" filter="url(#cg-sombra)"><g class="cg-gato" stroke="#2a1c13" stroke-width=".9" stroke-linejoin="round">
+  const tigre = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)" filter="url(#cg-sombra)"><g class="cg-tigre" stroke="#2a1c13" stroke-width=".9" stroke-linejoin="round">
       <path d="M58 -1c9 0 15-5 13-12" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 -1c9 0 15-5 13-12" stroke="#e3963c" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
       <path d="M2 0c-2-14 10-21 27-21 17 0 29 6 29 17 0 3-1 4-2 4z" fill="#e3963c"/>
       <path d="M8 -1c10 2 30 2 46 0" stroke="none" fill="none"/><path d="M6 0c8-5 34-5 48 0z" fill="#f7ecd2" stroke="none"/>
@@ -327,7 +327,7 @@ function chaekgeori() {
   caja(F, y, 180, h); dePie(F + 14, b, 160, 92, 128, true);
   caja(F * 2 + 180, y, 104, h); jarron(F * 2 + 232, b, 1);
   caja(F * 3 + 284, y, 166, h); dePie(F * 3 + 296, b, 150, 100, 134);
-  caja(F * 4 + 450, y, W - (F * 5 + 450), h); { const top = pila(F * 4 + 464, b, 5, 104, 132); gato(F * 4 + 474, top); }
+  caja(F * 4 + 450, y, W - (F * 5 + 450), h); { const top = pila(F * 4 + 464, b, 5, 104, 132); tigre(F * 4 + 474, top); }
   // fila 2
   [y, h] = filas[1]; b = y + h - 6;
   caja(F, y, 140, h); { const top = pila(F + 14, b, 4, 96, 118); orquidea(F + 60, top); }
@@ -1701,7 +1701,7 @@ async function preguntar(q) {
 }
 
 // ---------- Interacciones ----------
-// Onda de tinta al tocar, botones que siguen al puntero, tarjetas que se inclinan, gato que maúlla,
+// Onda de tinta al tocar, botones que siguen al puntero, tarjetas que se inclinan, tigre que ruge,
 // paneles que aparecen al desplazarse y barra de lectura.
 function interacciones() {
   const fino = matchMedia("(pointer: fine)").matches;
@@ -1720,7 +1720,7 @@ function interacciones() {
     document.addEventListener("pointerout", (ev) => { const el = ev.target.closest?.(".magnetico, .tarjeta, .funcion"); if (el && !el.contains(ev.relatedTarget)) el.style.transform = ""; });
   }
   document.addEventListener("click", (ev) => {
-    const g = ev.target.closest?.(".cg-gato"); if (!g) return;
+    const g = ev.target.closest?.(".cg-tigre"); if (!g) return;
     const svg = g.ownerSVGElement, b = g.getBBox(), p = svg.createSVGPoint(); p.x = b.x + b.width / 2; p.y = b.y - 4;
     const q = p.matrixTransform(g.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse());
     const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
