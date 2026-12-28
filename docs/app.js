@@ -1462,7 +1462,7 @@ async function buscar(_, params) {
       <select id="autor"><option value="">${esc(t("todos_autores"))}</option>${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>
       <button class="btn principal">${esc(t("buscar"))}</button></form><div id="res"></div></div>`;
   $("#f-buscar").onsubmit = (e) => { e.preventDefault(); location.hash = `buscar?q=${encod($("#q").value.trim())}&m=${$("#modo").value}&a=${encod($("#autor").value)}`; };
-  if (!q) return;
+  if (!q) return glosarioTraduccion();
   if (!/[가-힣一-龥]/.test(q) && /[a-záéíóúüñ]/i.test(q)) return buscarEs(q, modo, autorSel, pag);
   let hits = [], total = 0;
   if (modo === "lema") {
@@ -1501,6 +1501,15 @@ async function buscar(_, params) {
   $("#res").innerHTML = `<p class="resumen-res">${nf(total)} ${esc(t("resultados"))}${hits.length < total ? ` · ${esc(t("muestra"))}: ${nf(hits.length)}` : ""} · ${porAutor.slice(0, 8).map(([a, n]) => `${esc(nombreKo(a))} ${n}`).join(" · ")}</p>
     ${filas.join("")}
     <div class="paginador">${pag > 0 ? `<a class="btn" href="#${base}&pg=${pag - 1}">${esc(t("anterior"))}</a>` : ""}<span>${pag + 1} / ${paginas}</span>${pag < paginas - 1 ? `<a class="btn" href="#${base}&pg=${pag + 1}">${esc(t("siguiente"))}</a>` : ""}</div>`;
+}
+
+// Glosario de traducción: cómo se tradujeron los términos sin equivalente directo.
+async function glosarioTraduccion() {
+  const g = await datos("glosario_traduccion.json").catch(() => []);
+  if (!g.length) return;
+  const orden = [...g].sort((a, b) => a.ko.localeCompare(b.ko, "ko"));
+  $("#res").innerHTML = `<section class="glosario-trad"><h3>${esc(t("glosario_t"))}</h3><p class="nota-pie">${esc(t("glosario_p"))}</p>
+    <dl>${orden.map((e) => `<div><dt><span lang="ko">${esc(e.ko)}</span>${e.hj ? ` <small lang="ko">${esc(e.hj)}</small>` : ""} → <b>${esc(e.es)}</b></dt><dd>${esc(e.nota)}</dd></div>`).join("")}</dl></section>`;
 }
 
 // Búsqueda en español: índice de las traducciones literarias (docs/datos/conc_es), sin tildes ni mayúsculas.

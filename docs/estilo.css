@@ -735,3 +735,11 @@ html, body { overflow-x: clip; max-width: 100%; }
 /* espacio libre en la cabecera entre el título y los botones: ahí pasean el tigre y la urraca */
 .cabecera { column-gap: 1.5rem; }
 @media (max-width: 760px) { .cabecera { grid-template-columns: auto 1fr auto; grid-template-areas: "marca . ajustes" "nav nav nav"; column-gap: .75rem; } .marca { gap: .5rem; } }
+/* glosario de traducción (Concordancias) */
+.glosario-trad { margin-top: 1.5rem; }
+.glosario-trad h3 { margin: 0 0 .3rem; font-size: 1rem; }
+.glosario-trad dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: .6rem 1.4rem; margin: 1rem 0 0; }
+.glosario-trad dl > div { border-left: 2px solid var(--jade-2, #bfe9dc); padding: .1rem 0 .1rem .8rem; }
+.glosario-trad dt { font-size: .95rem; }
+.glosario-trad dt small { color: var(--texto-3); }
+.glosario-trad dd { margin: .2rem 0 0; color: var(--texto-2); font-size: .85rem; line-height: 1.5; }

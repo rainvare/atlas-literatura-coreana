@@ -642,6 +642,8 @@ def construir():
             partes += 1
     (DOCS / "traducciones_literarias.json").write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")))
     publicar_ligero(salida, obras)
+    # glosario de las decisiones de traducción (se muestra en Concordancias)
+    (DOCS / "glosario_traduccion.json").write_text((RAIZ / "atlas" / "glosario_traduccion.json").read_text())
     print(f"{len(salida)} obras traducidas; {partes} partes de novelas")
     from atlas import conc_es
     conc_es.construir()
