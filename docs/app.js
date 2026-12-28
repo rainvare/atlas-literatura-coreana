@@ -1341,7 +1341,7 @@ async function leer(id, params) {
       <button class="btn" id="abrir-chat">${esc(t("abrir_chat"))}</button></div>
     ${selectorPartes}
     ${meta.hm ? `<p class="aviso">${esc(t("hanmun_aviso"))}</p>` : meta.s.arcaico ? `<p class="aviso">${esc(t("arcaico"))}</p>` : ""}
-    ${tieneTrad ? `<p class="aviso ${tipoTrad === "literaria" ? "aviso-lit" : ""}">${esc(t(tipoTrad === "literaria" ? "trad_literaria" : "trad_trabajo"))}</p>` : ""}
+    ${tieneTrad ? `<p class="aviso ${tipoTrad === "literaria" ? "aviso-lit" : ""}">${esc(t(tipoTrad === "literaria" ? "trad_literaria" : "trad_trabajo"))}</p>` : `<p class="aviso">${esc(t("sin_trad"))}</p>`}
     <div class="hoja entra"><div id="texto"></div></div>${selectorPartes}${await blogDe({ obra: meta.id, autor: meta.a })}`;
   document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { location.hash = `leer/${encod(id)}?p=${b.dataset.p}`; });
   document.querySelectorAll("#sel-parte").forEach((s) => s.onchange = (e) => { location.hash = `leer/${encod(id)}?p=${e.target.value}`; });

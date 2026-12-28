@@ -262,7 +262,7 @@ Object.assign(TEXTOS.en, {pest_autores: "Authors", pest_antologias: "Anthologies
 
 // ---------- v4: traducciones literarias, blog, acerca, y versiones completas en coreano e inglés ----------
 Object.assign(TEXTOS.es, {
-  trad_literaria: "Traducción literaria al español del Atlas, verso a verso.",
+  trad_literaria: "Traducción literaria al español del Atlas, verso a verso.", sin_trad: "Esta obra todavía no tiene traducción al español en el Atlas.",
   trad_auto: "Traducción automática generada al momento con un modelo de lenguaje; sirve para orientarse, no para citar.",
   traducir_ia: "Traducir con IA", traducir_ia_p: "Esta obra aún no tiene traducción: puedes pedir una versión automática, verso a verso.", traduciendo: "Traduciendo…",
   trad_literarias_k: "obras con traducción literaria", entradas_blog: "entradas del blog",
@@ -303,7 +303,7 @@ Object.assign(TEXTOS.ko, {
   fu_desp_p: "분단과 전쟁 뒤에도 한국 문학은 다른 언어와 다른 나라에서 이어졌다. 재일 조선인의 일본어, 고려인의 러시아어, 연변의 한국어, 미국의 영어로. 이 작품들은 아직 저작권이 있어 아틀라스에 본문을 싣지 않으며, 찾아 읽기 위한 목록만 둔다.",
   autores_es_p: "한국과 디아스포라에서 스페인어로 책이 나온 작가들이다. 작가 소개와 책 설명은 아틀라스가 직접 썼고, 출판사의 전체 소개는 한국문학번역원 자료에, 출판사 링크는 책이 나온 곳과 구입처로 이어진다.",
   antologias_p: "여러 작가가 함께 실린 선집, 잡지, 모음집이다. 지도나 그래프에는 나누어 넣지 않았지만, 있다는 것과 어디서 찾을 수 있는지 보여 주려고 여기에 모았다.",
-  trad_literaria: "아틀라스의 스페인어 문학 번역, 행 단위 대역.", trad_auto: "언어 모델이 즉석에서 만든 자동 번역이다. 길잡이용이며 인용용이 아니다.",
+  trad_literaria: "아틀라스의 스페인어 문학 번역, 행 단위 대역.", sin_trad: "이 작품은 아직 아틀라스의 스페인어 번역이 없습니다.", trad_auto: "언어 모델이 즉석에서 만든 자동 번역이다. 길잡이용이며 인용용이 아니다.",
   traducir_ia: "AI로 번역", traducir_ia_p: "이 작품은 아직 번역이 없다. 행 단위 자동 번역을 요청할 수 있다.", traduciendo: "번역 중…",
   trad_literarias_k: "문학 번역 작품", entradas_blog: "블로그 글", poema_azar: "오늘의 시", otro_poema: "다른 시", del_blog: "블로그에서", leer_completo: "전문 읽기", ver_todos: "모두 보기", en_el_blog: "블로그 「한국 문학」에서",
   nav_acerca: "소개", acerca_t: "아틀라스 소개",
@@ -327,7 +327,7 @@ Object.assign(TEXTOS.en, {
   fu_desp_p: "After division and war, Korean literature kept being written in other languages and countries: in Japanese among Koreans in Japan (zainichi), in Russian among the koryo-saram, in Korean in the Yanbian prefecture, in English in the United States. Their works are still under copyright, so the Atlas does not include the texts; this is a list to start looking for them.",
   antologias_p: "Anthologies, magazines and collections with several authors. We don't break them down in the maps or charts, but they are listed here to show they exist and where to find them.",
   autores_es_p: "Korean authors with books in Spanish, from Korea and the diaspora. The profiles and book descriptions are our own; the full publisher description is on the LTI Korea record, and the publisher link leads to the page where it was published and can be bought.",
-  trad_literaria: "Literary translation into Spanish by the Atlas, line by line.", trad_auto: "Machine translation generated on the spot by a language model; useful for orientation, not for quoting.",
+  trad_literaria: "Literary translation into Spanish by the Atlas, line by line.", sin_trad: "This work does not have a Spanish translation in the Atlas yet.", trad_auto: "Machine translation generated on the spot by a language model; useful for orientation, not for quoting.",
   traducir_ia: "Translate with AI", traducir_ia_p: "This work has no translation yet: you can ask for a machine version, line by line.", traduciendo: "Translating…",
   trad_literarias_k: "works with literary translation", entradas_blog: "blog posts", poema_azar: "A random poem", otro_poema: "Another", del_blog: "From the blog", leer_completo: "Read it all", ver_todos: "see all", en_el_blog: "On the blog Literatura coreana",
   nav_acerca: "About", acerca_t: "About the Atlas",
