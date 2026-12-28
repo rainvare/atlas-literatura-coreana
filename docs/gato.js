@@ -88,8 +88,42 @@
   el("path", { d: "M13 3 q8 -3 15 -2 M13 4.4 q8 1 13 4", stroke: TINTA, "stroke-width": .5, fill: "none" }, bigotes);
   const cerca = el("g", {}, gato);
   const pataTC = pata(cerca, OCRE, [17, 10.5, 9], true), pataDC = pata(cerca, OCRE, [13.5, 10]);
+  // para la lectura: gat (갓) de crin negra y pipa larga (장죽), como el tigre fumador de la pintura popular
+  const atuendo = el("g", { opacity: 0 }, cabeza);
+  const pipa = el("g", {}, atuendo);
+  el("path", { d: "M13 7.5 L50 3", stroke: "#4a3424", "stroke-width": 1.8, "stroke-linecap": "round" }, pipa);
+  el("path", { d: "M13 7.5 L17 7", stroke: "#c9a24a", "stroke-width": 2.4, "stroke-linecap": "round" }, pipa);
+  el("path", { d: "M47 -1 l7 0 l-1 6 l-5 0 z", fill: "#c9a24a", stroke: TINTA, "stroke-width": .5 }, pipa);
+  const brasa = el("ellipse", { cx: 50.5, cy: -.8, rx: 2.6, ry: 1, fill: "#ff7a2a" }, pipa);
+  const gat = el("g", {}, atuendo);
+  el("path", { d: "M-6 -14 L-12 12 M10 -14 L14 12", stroke: TINTA, "stroke-width": .6, "stroke-dasharray": "1.2 1.6", fill: "none" }, gat); // 갓끈
+  el("ellipse", { cx: 2, cy: -15.5, rx: 19, ry: 3.6, fill: "#1b1b1f", "fill-opacity": .72 }, gat);
+  el("path", { d: "M-4 -16 L-3.4 -27 Q2 -29 7.4 -27 L8 -16 Z", fill: "#1b1b1f", "fill-opacity": .85 }, gat);
+  el("path", { d: "M-3.6 -22 Q2 -23.5 7.6 -22", stroke: "#55555c", "stroke-width": .6, fill: "none" }, gat);
   const tacto = el("ellipse", { cx: 0, cy: -42, rx: 56, ry: 32, fill: "transparent", class: "gato-tacto" }, raiz);
   const titulo = el("title", {}, tacto);
+
+  // humo: bocanadas suaves que suben, crecen y se deshacen
+  defs.insertAdjacentHTML("beforeend", `<filter id="gt-humo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter>`);
+  const humoG = el("g", { filter: "url(#gt-humo)" }, svg);
+  const humo = [];
+  function soplar(x, y, n, vx, r0) {
+    for (let i = 0; i < n; i++) {
+      const c = el("circle", { fill: "#cfd4d6" }, humoG);
+      humo.push({ c, x: x + azar(-2, 2), y: y + azar(-2, 2), vx: vx + azar(-4, 4), vy: azar(-16, -9), r: r0 * azar(.7, 1.2), t: 0, vida: azar(2.6, 4) });
+    }
+  }
+  function moverHumo(dt) {
+    for (let i = humo.length - 1; i >= 0; i--) {
+      const h = humo[i]; h.t += dt;
+      if (h.t > h.vida) { h.c.remove(); humo.splice(i, 1); continue; }
+      h.vx *= Math.exp(-dt * .8); h.x += (h.vx + 5 * Math.sin(h.t * 1.6 + i)) * dt; h.y += h.vy * dt; h.r += dt * 4.5;
+      h.c.setAttribute("cx", h.x.toFixed(1)); h.c.setAttribute("cy", h.y.toFixed(1)); h.c.setAttribute("r", h.r.toFixed(1));
+      h.c.setAttribute("opacity", (.55 * Math.min(1, h.t * 3) * (1 - h.t / h.vida)).toFixed(2));
+    }
+  }
+  const centro = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const leyendo = () => /^#(leer|lector)\/./.test(location.hash);
 
   // ---------- la urraca (까치): negra, blanca y azul tornasol, de cola larga ----------
   const urracaG = el("g", { class: "urraca", opacity: 0 }, svg);
@@ -102,6 +136,9 @@
   el("circle", { cx: 9, cy: -16.5, r: 4.6, fill: "#16161c" }, uCabeza);
   el("path", { d: "M12.8 -17.8 L18.6 -16.4 L12.8 -15 z", fill: "#3a3a40" }, uCabeza);
   el("circle", { cx: 10.4, cy: -17.6, r: .9, fill: "#fff" }, uCabeza);
+  const uGat = el("g", { opacity: 0 }, uCabeza);
+  el("ellipse", { cx: 9, cy: -20.5, rx: 7.5, ry: 1.5, fill: "#1b1b1f", "fill-opacity": .75 }, uGat);
+  el("path", { d: "M6.6 -21 L7 -26 Q9 -27 11 -26 L11.4 -21 Z", fill: "#1b1b1f", "fill-opacity": .9 }, uGat);
   const uAla = el("g", {}, urraca);
   el("path", { d: "M5 -13 Q-4 -19 -13 -12 Q-4 -8 5 -10 z", fill: "#22355e" }, uAla);
   el("path", { d: "M1 -12.5 Q-3 -15 -7 -12.5 Q-3 -10.5 1 -11 z", fill: "#fbfaf6" }, uAla);
@@ -194,6 +231,9 @@
     ojo.setAttribute("transform", `translate(6 -3) scale(1 ${clamp(abre, .05, 1.1)})`);
     pupila.setAttribute("r", P.ojos > 1 ? 3 : 2.1);
     lengua.setAttribute("opacity", P.lengua);
+    st.atuendo = lerp(st.atuendo || 0, st.accion?.tipo === "fumar" ? 1 : 0, 1 - Math.exp(-dt * 3));
+    atuendo.setAttribute("opacity", st.atuendo.toFixed(2));
+    gat.setAttribute("transform", `translate(0 ${((1 - st.atuendo) * -10).toFixed(1)})`);
     // cola: diez segmentos con una onda que viaja hacia la punta
     const [bx, by] = rot(-15, -6, -inc); let px = cx + bx, py = cy + by + 37 - 37, ang = P.colaA * RAD;
     const pts = [[px, py]];
@@ -238,6 +278,7 @@
   // ---------- acciones ----------
   function hacer(tipo, extra = {}) { st.accion = { tipo, t: 0, ...extra }; }
   function decidir() {
+    if (leyendo() && st.plataforma?.tipo === "menu") return hacer("fumar", { dur: 1e9, prox: 1.2 });
     const p = st.plataforma, r = rectDe(p), margen = 45 * st.esc;
     const opciones = [["caminar", 34], ["sentarse", 14], ["mirar", 8], ["lamer", 9], ["saltar", 22]];
     if (p.tipo === "kpi" || p.tipo === "grafico" || p.tipo === "texto" || p.tipo === "panel") opciones.push(["jugar", 18]);
@@ -357,7 +398,7 @@
   // ---------- bucle ----------
   function paso(dt) {
     const a = st.accion; if (!a) return decidir();
-    a.t += dt; st.paseo += dt;
+    a.t += dt; if (a.tipo !== "fumar") st.paseo += dt;
     // la plataforma se mueve con el scroll; si se pierde, el gato baja
     if (st.plataforma && a.tipo !== "saltar") {
       if (!plataformaValida(st.plataforma)) return caer();
@@ -423,6 +464,19 @@
           const r = rectDe(st.plataforma), m = 45 * st.esc;
           if (u.estado === "posada") saltarA(st.plataforma, clamp(u.x - r.left - Math.sign(u.x - st.x) * 20 * st.esc, m, r.width - m));
           else st.accion = null;
+        }
+        break;
+      }
+      case "fumar": { // sentado, tranquilo, ojos entornados; aspira (la brasa se aviva) y suelta el humo
+        if (!leyendo()) { st.accion = null; break; }
+        a.prox -= dt;
+        const aspira = a.prox < .9 && a.prox > 0;
+        mezclar({ ...POSES.echado(), cabeza: aspira ? -12 : -6, ojos: aspira ? .1 : .5, colaVel: .25, ronroneo: 0, dn: [44, 0], dl: [38, 0] }, k * .6);
+        brasa.setAttribute("fill", aspira ? "#ffb347" : "#ff7a2a"); brasa.setAttribute("rx", aspira ? 3 : 2.6);
+        if (st.atuendo > .9 && Math.random() < dt * 1.6) { const [bx, by] = centro(brasa); soplar(bx, by - 2, 1, 0, 1.6 * st.esc); } // hilo de la pipa
+        if (a.prox < 0) {
+          a.prox = azar(3.5, 6.5);
+          if (st.atuendo > .9) { const [mx, my] = centro(lengua); soplar(mx + st.dir * 4, my, 6, st.dir * 22, 3 * st.esc); } // bocanada
         }
         break;
       }
@@ -492,10 +546,18 @@
         else if (z < .6) u.cola = 1; else if (z < .8) u.pico = .45;
         u.dir = Math.random() < .75 ? (Math.sign(st.x - u.x) || 1) : -u.dir; // casi siempre mira al tigre
       }
-      if ((u.canto -= dt) < 0) { u.canto = azar(12, 25); urracaCanta(); }
+      const lee = leyendo() && st.accion?.tipo === "fumar";
+      u.gat = lerp(u.gat || 0, lee ? 1 : 0, 1 - Math.exp(-dt * 3)); uGat.setAttribute("opacity", u.gat.toFixed(2));
+      if (lee) { // se queda quieta junto al tigre, de cara a él
+        const quiero = clamp(st.ox + st.dir * 175 * st.esc, 30, r.width - 30);
+        u.cal = (u.cal || 0) - dt;
+        if (Math.abs(quiero - u.ox) > 60 * st.esc && u.cal < 0) { u.cal = 3; urracaVolar(quiero); return; }
+        u.dir = Math.sign(st.x - u.x) || 1; u.prox = Math.max(u.prox, 1);
+      }
+      else if ((u.canto -= dt) < 0) { u.canto = azar(12, 25); urracaCanta(); }
       // el tigre se acerca, salta o la acecha: vuela
       const cerca = Math.abs(st.x - u.x) < (st.enAire ? 140 : 80) * st.esc;
-      if (st.activo && cerca) urracaHuye();
+      if (st.activo && cerca && !lee) urracaHuye();
     }
     const brinco = u.salto > 0 ? -6 * Math.sin(Math.PI * u.salto / .22) : 0;
     urracaG.setAttribute("transform", `translate(${u.x.toFixed(1)} ${(u.y + brinco).toFixed(1)}) scale(${u.dir * e} ${e})`);
@@ -508,6 +570,7 @@
   function bucle(ts) {
     const dt = Math.min(.05, (ts - (ultimo || ts)) / 1000); ultimo = ts;
     if (st.activo) { st.t += dt; paso(dt); dibujar(dt); }
+    if (humo.length) moverHumo(dt);
     if (u.estado !== "fuera") actualizarUrraca(dt);
     rafId = requestAnimationFrame(bucle);
   }
