@@ -290,10 +290,16 @@ function chaekgeori() {
   const caja_laca = (x, base) => out.push(`<g class="cg-obj" filter="url(#cg-sombra)"><rect x="${x}" y="${base - 18}" width="34" height="18" rx="2" fill="#7a3b2a"/><rect x="${x - 2}" y="${base - 22}" width="38" height="6" rx="2" fill="#5e2b1f"/>
       <rect x="${x + 14}" y="${base - 12}" width="6" height="6" fill="#d1a650"/><rect x="${x + 3}" y="${base - 40}" width="28" height="18" rx="2" fill="#2e4a3c"/><rect x="${x + 1}" y="${base - 43}" width="32" height="5" rx="2" fill="#24392e"/>
       <circle cx="${x + 17}" cy="${base - 31}" r="3" fill="#d1a650"/></g>`);
-  const gato = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)" filter="url(#cg-sombra)"><g class="cg-gato">
-      <path d="M0 0c-2-14 10-22 26-22 18 0 30 6 30 18 0 3-1 4-2 4z" fill="#e9e2d4"/><path d="M14-21c8-3 22-2 30 6-6 2-18 2-30-6z" fill="#d48a3c"/>
-      <path d="M54 0c8-1 14-6 12-12" stroke="#d48a3c" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <circle cx="4" cy="-10" r="10" fill="#e9e2d4"/><path d="M-4-16l1-9 6 5zM8-19l5-7 1 9z" fill="#d48a3c"/><path d="M-1-9q2 2 4 0M6-9q2 2 4 0" stroke="#3a2a20" stroke-width="1" fill="none"/></g></g>`);
+  // tigre dormido al estilo de la pintura popular: ocre plano, rayas y contorno de tinta
+  const gato = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)" filter="url(#cg-sombra)"><g class="cg-gato" stroke="#2a1c13" stroke-width=".9" stroke-linejoin="round">
+      <path d="M58 -1c9 0 15-5 13-12" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 -1c9 0 15-5 13-12" stroke="#e3963c" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+      <path d="M2 0c-2-14 10-21 27-21 17 0 29 6 29 17 0 3-1 4-2 4z" fill="#e3963c"/>
+      <path d="M8 -1c10 2 30 2 46 0" stroke="none" fill="none"/><path d="M6 0c8-5 34-5 48 0z" fill="#f7ecd2" stroke="none"/>
+      ${[16, 23, 30, 37, 44, 51].map((sx, i) => `<path d="M${sx} -20c3 4 2 9 -1 13c0-4-1-8-3-12z" fill="#2a1c13" stroke="none"/>`).join("")}
+      <path d="M-6 -15a4 4 0 1 1 6 -4M7 -20a4 4 0 1 1 6 3" fill="#e3963c"/>
+      <ellipse cx="4" cy="-9" rx="12" ry="10" fill="#e3963c"/><path d="M-7 -4q6 7 18 2q-1-5-8-5q-6-1-10 3z" fill="#f7ecd2"/>
+      <path d="M0 -17q1 3 0 5M4 -18q1 3 0 5M-7 -10q3 0 4 3" fill="none" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M-3 -9q2 2 4 0M6 -9q2 2 4 0" fill="none" stroke-width="1.1" stroke-linecap="round"/><path d="M2.5 -5.5l2 1l-2 1z" fill="#2a1c13"/></g></g>`);
   const orquidea = (cx, base) => out.push(`<g class="cg-obj" filter="url(#cg-sombra)"><path d="M${cx - 11} ${base}l-3-18h28l-3 18z" fill="#c9cfd6"/><path d="M${cx - 14} ${base - 18}h28" stroke="#2f4f8f" stroke-width="2"/>
       <path d="M${cx} ${base - 18}c-6-14-16-18-26-20M${cx} ${base - 18}c4-16 12-24 24-28M${cx} ${base - 18}c-1-14 2-24 6-34" stroke="#4f7a4a" stroke-width="2" fill="none"/>
       <circle cx="${cx + 7}" cy="${base - 52}" r="3" fill="#f2efe6"/><circle cx="${cx + 12}" cy="${base - 48}" r="2.5" fill="#f2efe6"/></g>`);
@@ -1719,7 +1725,7 @@ function interacciones() {
     const q = p.matrixTransform(g.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse());
     const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
     txt.setAttribute("x", q.x); txt.setAttribute("y", q.y); txt.setAttribute("text-anchor", "middle"); txt.setAttribute("class", "cg-miau");
-    txt.textContent = ["야옹", "냐옹", "miau"][Math.floor(Math.random() * 3)]; svg.appendChild(txt); setTimeout(() => txt.remove(), 1500);
+    txt.textContent = ["어흥", "드르렁", "zzz"][Math.floor(Math.random() * 3)]; svg.appendChild(txt); setTimeout(() => txt.remove(), 1500);
   });
   const barra = document.createElement("div"); barra.className = "barra-progreso"; document.body.appendChild(barra);
   addEventListener("scroll", () => { const h = document.documentElement; barra.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + "%"; }, { passive: true });

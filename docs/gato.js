@@ -1,9 +1,9 @@
-/* El gato del chaekgeori.
-   Un minuto después de entrar, el gato de la estantería salta y recorre la web: camina sobre el menú,
-   se sube a las tarjetas, se sienta, se lame la pata, se estira y juega con los gráficos y los títulos.
+/* El tigre y la urraca (까치호랑이), como en la pintura popular coreana.
+   Un minuto después de entrar, el tigre dormido de la estantería despierta, salta al menú y lo recorre;
+   una urraca llega, se posa delante de él y se le burla, y cuando el tigre la acecha o se acerca, vuela.
    Es un esqueleto en SVG (cadera, rodilla, corvejón, hombro, codo, cola de diez segmentos) animado con
-   cinemática inversa y un ciclo de marcha de cuatro tiempos; el pelaje sale de un filtro de ruido.
-   Un clic: maúlla. Doble clic: se va hasta la próxima visita. No aparece con «reducir movimiento». */
+   cinemática inversa; colores planos, rayas a pincel y contorno de tinta.
+   Un clic: ruge. Doble clic: se va hasta la próxima visita. No aparece con «reducir movimiento». */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try { if (sessionStorage.getItem("gato-fuera")) return; } catch (e) {}
@@ -14,77 +14,98 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const azar = (a, b) => a + Math.random() * (b - a);
   const RAD = Math.PI / 180;
-  const BLANCO = "#f3eee6", SOMBRA_PIEL = "#d9cfc1", NARANJA = "#d4843a", OSCURO = "#3d3029";
+  const OCRE = "#e3963c", OCRE_OSC = "#c8742a", CREMA = "#f7ecd2", TINTA = "#2a1c13";
 
-  // ---------- dibujo ----------
+  // ---------- dibujo: el tigre de la pintura popular (minhwa), colores planos y contorno de tinta ----------
   const svg = el("svg", { class: "gato-paseo", "aria-hidden": "true" });
   const defs = el("defs", {}, svg);
   defs.innerHTML = `
-    <filter id="gt-pelo" x="-15%" y="-15%" width="130%" height="130%">
-      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.9" xChannelSelector="R" yChannelSelector="G" result="d"/>
-      <feMorphology in="d" operator="dilate" radius=".9" result="dil"/>
-      <feFlood flood-color="#6b5a4a" flood-opacity=".5"/><feComposite in2="dil" operator="in" result="borde"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".3 1.4" numOctaves="2" seed="8" result="h"/>
-      <feColorMatrix in="h" values="0 0 0 0 .2  0 0 0 0 .14  0 0 0 0 .09  0 0 0 -1.1 .62" result="hs"/>
-      <feComposite in="hs" in2="d" operator="in" result="hebras"/>
-      <feMerge><feMergeNode in="borde"/><feMergeNode in="d"/><feMergeNode in="hebras"/></feMerge>
+    <filter id="gt-tinta" x="-15%" y="-20%" width="130%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feMorphology in="d" operator="dilate" radius="1.15" result="dil"/>
+      <feFlood flood-color="${TINTA}"/><feComposite in2="dil" operator="in" result="borde"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".05 .9" numOctaves="2" seed="2" result="p"/>
+      <feColorMatrix in="p" values="0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .2  0 0 0 -.9 .45" result="ps"/>
+      <feComposite in="ps" in2="d" operator="in" result="pincel"/>
+      <feMerge><feMergeNode in="borde"/><feMergeNode in="d"/><feMergeNode in="pincel"/></feMerge>
     </filter>
-    <radialGradient id="gt-cuerpo" cx=".45" cy=".25" r=".8"><stop offset="0" stop-color="#fffdf8"/><stop offset=".6" stop-color="${BLANCO}"/><stop offset="1" stop-color="${SOMBRA_PIEL}"/></radialGradient>
-    <radialGradient id="gt-cabeza" cx=".4" cy=".3" r=".75"><stop offset="0" stop-color="#fffdf8"/><stop offset=".7" stop-color="${BLANCO}"/><stop offset="1" stop-color="#d6ccbd"/></radialGradient>
-    <radialGradient id="gt-naranja" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#e9a25a"/><stop offset="1" stop-color="#b8692b"/></radialGradient>
-    <radialGradient id="gt-ojo" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#d7e48a"/><stop offset=".7" stop-color="#8fae3c"/><stop offset="1" stop-color="#5d7a22"/></radialGradient>
+    <linearGradient id="gt-lomo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98530"/><stop offset=".55" stop-color="${OCRE}"/><stop offset="1" stop-color="#eeb466"/></linearGradient>
     <clipPath id="gt-silueta" clipPathUnits="userSpaceOnUse">
-      <ellipse cx="-29" cy="-39" rx="20" ry="19"/><ellipse cx="0" cy="-40" rx="37" ry="16"/><ellipse cx="26" cy="-40" rx="17" ry="17.5"/>
+      <ellipse cx="-29" cy="-39" rx="19" ry="17"/><ellipse cx="0" cy="-40" rx="38" ry="14"/><ellipse cx="26" cy="-40" rx="17" ry="16"/>
     </clipPath>
     <filter id="gt-sombra-suelo"><feGaussianBlur stdDeviation="3"/></filter>`;
   const raiz = el("g", {}, svg);
-  const sombra = el("ellipse", { rx: 46, ry: 5, fill: "#000", opacity: .18, filter: "url(#gt-sombra-suelo)" }, raiz);
-  const gato = el("g", { class: "gato-cuerpo", filter: "url(#gt-pelo)" }, raiz);
-  const trazo = (padre, color, ancho) => el("path", { fill: "none", stroke: color, "stroke-width": ancho, "stroke-linecap": "round", "stroke-linejoin": "round" }, padre);
-  // patas lejanas (más oscuras, detrás)
+  const sombra = el("ellipse", { rx: 50, ry: 5, fill: "#000", opacity: .18, filter: "url(#gt-sombra-suelo)" }, raiz);
+  const gato = el("g", { class: "gato-cuerpo", filter: "url(#gt-tinta)" }, raiz);
+  const trazo = (padre, color, ancho, extra = {}) => el("path", { fill: "none", stroke: color, "stroke-width": ancho, "stroke-linecap": "round", "stroke-linejoin": "round", ...extra }, padre);
+  // cada pata: hueso de color + rayas de tinta encima (un trazo punteado sobre el mismo recorrido)
+  const pata = (padre, col, anchos, trasera) => {
+    const P = { a: trazo(padre, col, anchos[0]), b: trazo(padre, col, anchos[1]) };
+    if (trasera) P.c = trazo(padre, col, anchos[2]);
+    P.r = trazo(padre, TINTA, anchos[1] * .9, { "stroke-dasharray": "2.6 7", "stroke-dashoffset": 4, "stroke-linecap": "butt", opacity: .9 });
+    P.p = el("ellipse", { rx: 7, ry: 4, fill: col === OCRE ? CREMA : "#e6d6b4" }, padre);
+    return P;
+  };
   const lejos = el("g", {}, gato);
-  const pataTL = { a: trazo(lejos, "#d6ccbe", 14), b: trazo(lejos, "#d6ccbe", 9), c: trazo(lejos, "#d6ccbe", 7.5), p: el("ellipse", { rx: 6, ry: 3.6, fill: "#d6ccbe" }, lejos) };
-  const pataDL = { a: trazo(lejos, "#d6ccbe", 12), b: trazo(lejos, "#d6ccbe", 8.5), p: el("ellipse", { rx: 6, ry: 3.6, fill: "#d6ccbe" }, lejos) };
-  // cola
+  const pataTL = pata(lejos, OCRE_OSC, [15, 10, 8.5], true), pataDL = pata(lejos, OCRE_OSC, [12.5, 9.5]);
+  // cola larga, anillada, con la punta de tinta, como en los 호작도
   const colaG = el("g", {}, gato);
-  const cola = trazo(colaG, BLANCO, 9), colaPunta = trazo(colaG, NARANJA, 8);
-  // cuerpo (gira con la inclinación)
+  const cola = trazo(colaG, OCRE, 9.5), colaRayas = trazo(colaG, TINTA, 9, { "stroke-dasharray": "3.2 6.5", "stroke-linecap": "butt" }), colaPunta = trazo(colaG, TINTA, 9.5);
+  // cuerpo
   const cuerpo = el("g", {}, gato);
-  el("ellipse", { cx: -29, cy: -39, rx: 20, ry: 19, fill: "url(#gt-cuerpo)" }, cuerpo);
-  el("ellipse", { cx: 0, cy: -40, rx: 37, ry: 16, fill: "url(#gt-cuerpo)" }, cuerpo);
-  el("ellipse", { cx: 26, cy: -40, rx: 17, ry: 17.5, fill: "url(#gt-cuerpo)" }, cuerpo);
-  const manchas = el("g", { "clip-path": "url(#gt-silueta)" }, cuerpo);
-  el("ellipse", { cx: -8, cy: -52, rx: 24, ry: 9, fill: "url(#gt-naranja)" }, manchas);
-  el("ellipse", { cx: -34, cy: -50, rx: 11, ry: 9, fill: OSCURO, opacity: .85 }, manchas);
-  el("ellipse", { cx: 14, cy: -55, rx: 9, ry: 6, fill: "url(#gt-naranja)" }, manchas);
-  el("ellipse", { cx: 2, cy: -27, rx: 30, ry: 4, fill: "#000", opacity: .06 }, manchas);
-  // cuello y cabeza
-  const cuello = trazo(gato, BLANCO, 17);
-  const cabezaG = el("g", {}, gato), cabeza = el("g", { transform: "scale(1.12)" }, cabezaG);
-  el("path", { d: "M-9 -9 L-6 -25 L3 -13 Z", fill: "#c9bfb0" }, cabeza); // oreja lejana
-  el("ellipse", { cx: 1, cy: 3, rx: 15, ry: 11, fill: "url(#gt-cabeza)" }, cabeza); // mejillas
-  el("circle", { cx: 0, cy: -2, r: 13, fill: "url(#gt-cabeza)" }, cabeza);
-  el("path", { d: "M-7 -13 Q -6 -6 2 -9 Q 1 -14 -3 -15 Z", fill: "url(#gt-naranja)" }, cabeza); // mancha de la frente
-  el("path", { d: "M-3 -10 L2 -27 L10 -11 Z", fill: "url(#gt-naranja)" }, cabeza); // oreja cercana
-  el("path", { d: "M0 -12 L3 -22 L7 -12 Z", fill: "#e8a7a0" }, cabeza);
-  el("ellipse", { cx: 10, cy: 4, rx: 6.5, ry: 5, fill: "#fbf8f2" }, cabeza); // hocico
-  const ojo = el("g", { transform: "translate(5 -2)" }, cabeza);
-  el("path", { d: "M-4.5 0 Q0 -4 4.5 0 Q0 3.2 -4.5 0 Z", fill: "url(#gt-ojo)", stroke: "#2b221c", "stroke-width": .7 }, ojo);
-  const pupila = el("ellipse", { cx: .6, cy: 0, rx: .9, ry: 2.4, fill: "#120c08" }, ojo);
-  el("circle", { cx: -1, cy: -1, r: .7, fill: "#fff", opacity: .9 }, ojo);
-  el("path", { d: "M14.5 1.2 l2.4 1.4 l-2.6 1.2 z", fill: "#d98a8f" }, cabeza); // nariz
-  el("path", { d: "M14.5 4 q-1 2.6 -3.6 2.4 M14.5 4 q.6 2.4 2.2 2.6", stroke: "#7a5a50", "stroke-width": .7, fill: "none" }, cabeza);
-  const lengua = el("path", { d: "M12.6 6.6 q1.4 3 2.8 0 z", fill: "#e48a92", opacity: 0 }, cabeza);
-  const bigotes = el("g", { stroke: "#fff", "stroke-width": .55, opacity: .9, "stroke-linecap": "round" }, cabeza);
-  el("path", { d: "M12 4 q10 -3 20 -2 M12 5.4 q10 0 19 3 M11 6.4 q9 3 16 7" , fill: "none" }, bigotes);
-  // patas cercanas (delante)
+  el("ellipse", { cx: -29, cy: -39, rx: 19, ry: 17, fill: "url(#gt-lomo)" }, cuerpo);
+  el("ellipse", { cx: 0, cy: -40, rx: 38, ry: 14, fill: "url(#gt-lomo)" }, cuerpo);
+  el("ellipse", { cx: 26, cy: -40, rx: 17, ry: 16, fill: "url(#gt-lomo)" }, cuerpo);
+  const pelaje = el("g", { "clip-path": "url(#gt-silueta)" }, cuerpo);
+  el("ellipse", { cx: 2, cy: -25, rx: 40, ry: 6.5, fill: CREMA }, pelaje); // vientre claro
+  // rayas a pincel: cuñas que bajan desde el lomo, cada una un poco distinta
+  [-46, -38, -30, -21, -13, -4, 5, 14, 22, 31, 39].forEach((x, i) => {
+    const l = 13 + (i % 3) * 3, c = (i % 2 ? 3 : -2);
+    el("path", { d: `M${x - 2.4} -58 c${4 + c} ${l * .35} ${3} ${l * .7} ${-1 + c * .4} ${l} c${-1} ${-l * .45} ${-1.6} ${-l * .7} ${-3} ${-l} z`, fill: TINTA }, pelaje);
+    if (i % 3 === 1) el("path", { d: `M${x + 4} -32 q2 -5 -1 -9 q4 3 3 9 z`, fill: TINTA, opacity: .85 }, pelaje);
+  });
+  // cuello y cabeza grande, de ojos saltones y sonrisa, como en la pintura popular
+  const cuello = trazo(gato, OCRE, 19);
+  const cabezaG = el("g", {}, gato), cabeza = el("g", { transform: "scale(1.38)" }, cabezaG);
+  el("circle", { cx: -7, cy: -12, r: 5, fill: OCRE_OSC }, cabeza); // oreja lejana
+  el("ellipse", { cx: 0, cy: -1, rx: 15, ry: 13, fill: OCRE }, cabeza);
+  el("path", { d: "M-13 3 q2 9 12 10 q9 0 15 -5 q-2 -6 -9 -6 q-10 -2 -18 1 z", fill: CREMA }, cabeza); // barba blanca
+  el("circle", { cx: 2, cy: -13, r: 5.6, fill: OCRE }, cabeza); el("circle", { cx: 2.3, cy: -12.6, r: 3, fill: CREMA }, cabeza); // oreja cercana
+  el("path", { d: "M-6 -13 q2 4 0 8 M-1 -14 q2 4 0 7 M-11 -8 q3 2 2 7 M-12 2 q4 -1 7 2 M-11 6 q4 0 6 3", stroke: TINTA, "stroke-width": 1.7, fill: "none", "stroke-linecap": "round" }, cabeza); // rayas de la frente
+  el("path", { d: "M1 -9 q4 -3 9 -1", stroke: TINTA, "stroke-width": 1.6, fill: "none", "stroke-linecap": "round" }, cabeza); // ceja
+  el("ellipse", { cx: 12, cy: 3, rx: 6.5, ry: 5, fill: CREMA }, cabeza); // hocico
+  const ojo = el("g", { transform: "translate(6 -3)" }, cabeza);
+  el("circle", { r: 4.4, fill: "#f2c94c", stroke: TINTA, "stroke-width": 1.1 }, ojo);
+  const pupila = el("circle", { cx: 1.2, cy: .2, r: 2.1, fill: TINTA }, ojo);
+  el("circle", { cx: -.6, cy: -1.4, r: .9, fill: "#fff" }, ojo);
+  el("path", { d: "M15 -.5 q3 0 3.4 2.4 q-2 1.4 -4 .2 z", fill: TINTA }, cabeza); // nariz
+  el("path", { d: "M17.5 3.5 q-1 4 -9 4.2", stroke: TINTA, "stroke-width": 1.2, fill: "none", "stroke-linecap": "round" }, cabeza); // sonrisa
+  el("path", { d: "M10.5 7.4 l1 2.2 l1.2 -2.3 z M14.4 6.6 l.9 2 l1.1 -2.2 z", fill: "#fff", stroke: TINTA, "stroke-width": .4 }, cabeza); // colmillos
+  const lengua = el("path", { d: "M11.5 7.8 q2 3.2 4 -.4 z", fill: "#d9534f", opacity: 0 }, cabeza);
+  const bigotes = el("g", { fill: TINTA }, cabeza);
+  [[11, 2], [13, 1.5], [12, 4.2], [14.2, 3.6]].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: .55 }, bigotes));
+  el("path", { d: "M13 3 q8 -3 15 -2 M13 4.4 q8 1 13 4", stroke: TINTA, "stroke-width": .5, fill: "none" }, bigotes);
   const cerca = el("g", {}, gato);
-  const pataTC = { a: trazo(cerca, BLANCO, 16), b: trazo(cerca, BLANCO, 9.5), c: trazo(cerca, BLANCO, 8), p: el("ellipse", { rx: 6.5, ry: 3.8, fill: "#fbf8f2" }, cerca) };
-  const pataDC = { a: trazo(cerca, BLANCO, 12.5), b: trazo(cerca, BLANCO, 9), p: el("ellipse", { rx: 6.5, ry: 3.8, fill: "#fbf8f2" }, cerca) };
-  // capa de interacción (sin filtro, para que el clic sea preciso)
-  const tacto = el("ellipse", { cx: 0, cy: -42, rx: 52, ry: 30, fill: "transparent", class: "gato-tacto" }, raiz);
+  const pataTC = pata(cerca, OCRE, [17, 10.5, 9], true), pataDC = pata(cerca, OCRE, [13.5, 10]);
+  const tacto = el("ellipse", { cx: 0, cy: -42, rx: 56, ry: 32, fill: "transparent", class: "gato-tacto" }, raiz);
   const titulo = el("title", {}, tacto);
+
+  // ---------- la urraca (까치): negra, blanca y azul tornasol, de cola larga ----------
+  const urracaG = el("g", { class: "urraca", opacity: 0 }, svg);
+  const urraca = el("g", { filter: "url(#gt-tinta)" }, urracaG);
+  const uCola = el("path", { d: "M-6 -11 L-31 -3 L-29 0 L-5 -7 z", fill: "#22355e" }, urraca);
+  el("path", { d: "M-1 -5 l-1.5 5 M2 -5 l.5 5", stroke: TINTA, "stroke-width": 1.1 }, urraca);
+  el("ellipse", { cx: 0, cy: -11, rx: 10, ry: 6.8, fill: "#16161c" }, urraca);
+  el("ellipse", { cx: 2.5, cy: -8, rx: 6.2, ry: 4.2, fill: "#fbfaf6" }, urraca);
+  const uCabeza = el("g", {}, urraca);
+  el("circle", { cx: 9, cy: -16.5, r: 4.6, fill: "#16161c" }, uCabeza);
+  el("path", { d: "M12.8 -17.8 L18.6 -16.4 L12.8 -15 z", fill: "#3a3a40" }, uCabeza);
+  el("circle", { cx: 10.4, cy: -17.6, r: .9, fill: "#fff" }, uCabeza);
+  const uAla = el("g", {}, urraca);
+  el("path", { d: "M5 -13 Q-4 -19 -13 -12 Q-4 -8 5 -10 z", fill: "#22355e" }, uAla);
+  el("path", { d: "M1 -12.5 Q-3 -15 -7 -12.5 Q-3 -10.5 1 -11 z", fill: "#fbfaf6" }, uAla);
+  const uTacto = el("circle", { cx: 0, cy: -11, r: 16, fill: "transparent", class: "gato-tacto" }, urracaG);
 
   // ---------- esqueleto ----------
   const CADERA_X = -31, LONG = 61; // del anca al hombro
@@ -104,12 +125,14 @@
     P.a.setAttribute("d", `M${jx} ${jy}L${kx} ${ky}`);
     P.b.setAttribute("d", `M${kx} ${ky}L${hx2} ${hy2}`);
     P.c.setAttribute("d", `M${hx2} ${hy2}L${fx} ${fy}`);
+    P.r.setAttribute("d", `M${jx} ${jy}L${kx} ${ky}L${hx2} ${hy2}L${fx} ${fy}`);
     P.p.setAttribute("cx", fx + 2); P.p.setAttribute("cy", fy - 2);
   }
   function pataDelantera(P, jx, jy, fx, fy) {
     const [kx, ky, fx2, fy2] = ik(jx, jy, fx, fy - 2, 22, 24, 1);
     P.a.setAttribute("d", `M${jx} ${jy}L${kx} ${ky}`);
     P.b.setAttribute("d", `M${kx} ${ky}L${fx2} ${fy2}`);
+    P.r.setAttribute("d", `M${jx} ${jy}L${kx} ${ky}L${fx2} ${fy2}`);
     P.p.setAttribute("cx", fx2 + 2); P.p.setAttribute("cy", fy2 + .5);
   }
 
@@ -168,18 +191,18 @@
     // ojos: parpadeo y pupila que se dilata cuando juega
     st.parpadeo -= dt; let abre = P.ojos;
     if (st.parpadeo < 0) { st.parpadeo = azar(2.5, 6); } else if (st.parpadeo < .14) abre *= Math.abs(st.parpadeo - .07) / .07;
-    ojo.setAttribute("transform", `translate(5 -2) scale(1 ${clamp(abre, .05, 1.1)})`);
-    pupila.setAttribute("rx", P.ojos > 1 ? 2.2 : .9);
+    ojo.setAttribute("transform", `translate(6 -3) scale(1 ${clamp(abre, .05, 1.1)})`);
+    pupila.setAttribute("r", P.ojos > 1 ? 3 : 2.1);
     lengua.setAttribute("opacity", P.lengua);
     // cola: diez segmentos con una onda que viaja hacia la punta
     const [bx, by] = rot(-15, -6, -inc); let px = cx + bx, py = cy + by + 37 - 37, ang = P.colaA * RAD;
     const pts = [[px, py]];
     for (let i = 0; i < 10; i++) {
       ang += P.colaRizo * .16 + .1 * Math.sin(st.t * 1.7 * P.colaVel - i * .55);
-      px += 5.6 * Math.cos(ang); py += 5.6 * Math.sin(ang); pts.push([px, py]);
+      px += 6.2 * Math.cos(ang); py += 6.2 * Math.sin(ang); pts.push([px, py]);
     }
     const ruta = (a) => "M" + a.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
-    cola.setAttribute("d", ruta(pts)); colaPunta.setAttribute("d", ruta(pts.slice(7)));
+    cola.setAttribute("d", ruta(pts)); colaRayas.setAttribute("d", ruta(pts.slice(0, 9))); colaPunta.setAttribute("d", ruta(pts.slice(8)));
   }
 
   function mezclar(obj, k) {
@@ -220,6 +243,7 @@
     if (p.tipo === "kpi" || p.tipo === "grafico" || p.tipo === "texto" || p.tipo === "panel") opciones.push(["jugar", 18]);
     if (p.tipo !== "menu" && p.tipo !== "suelo") opciones.push(["estirarse", 6], ["echarse", 5]);
     if (p.tipo === "menu") opciones.push(["caminar", 30], ["jugar", 14], ["estirarse", 5], ["echarse", 4]);
+    if (p.tipo === "menu" && u.estado === "posada" && Math.abs(u.x - st.x) < 330 * st.esc) opciones.push(["acechar", 40]);
     if (st.paseo > st.duracion) return volver();
     let tot = opciones.reduce((a, o) => a + o[1], 0), r0 = Math.random() * tot, elegida = "caminar";
     for (const [n, w] of opciones) { if ((r0 -= w) < 0) { elegida = n; break; } }
@@ -234,6 +258,8 @@
       return saltarA(p, ox);
     }
     if (elegida === "saltar") { const ok = saltarA(elegirPlataforma()); if (!ok) hacer("sentarse", { dur: azar(3, 6) }); return; }
+    if (elegida === "acechar") { st.dir = Math.sign(u.x - st.x) || 1; return hacer("acechar", { dur: azar(1, 2) }); }
+    if (elegida === "mirar" && u.estado === "posada") st.dir = Math.sign(u.x - st.x) || 1;
     if (elegida === "sentarse") return hacer("sentarse", { dur: azar(4, 9) });
     if (elegida === "mirar") return hacer("mirar", { dur: azar(1.5, 3.5) });
     if (elegida === "lamer") return hacer("lamer", { dur: azar(3, 5) });
@@ -308,7 +334,8 @@
         st.pose = base(); hacer("caminar", { a: innerWidth * azar(.55, .8) });
       }
     }
-    titulo.textContent = { es: "Un clic: maúlla. Doble clic: se va.", ko: "한 번 누르면 야옹, 두 번 누르면 떠나요.", en: "Click: meow. Double-click: it leaves." }[document.documentElement.lang] || "Miau";
+    titulo.textContent = { es: "Un clic: ruge. Doble clic: se va.", ko: "한 번 누르면 어흥, 두 번 누르면 떠나요.", en: "Click: roar. Double-click: it leaves." }[document.documentElement.lang] || "어흥";
+    setTimeout(urracaLlega, azar(3.5, 5) * 1000);
   }
   function volver() {
     const estante = document.querySelector(".chaekgeori .cg-gato"), svgE = estante?.closest("svg");
@@ -321,6 +348,7 @@
   function ocultar(definitivo) {
     st.activo = false; svg.classList.remove("visible");
     document.documentElement.classList.remove("gato-suelto");
+    if (u.estado !== "fuera") urracaVolar(0, true);
     document.querySelectorAll(".chaekgeori svg.sin-gato").forEach((s) => s.classList.remove("sin-gato"));
     tabPisada?.classList.remove("gato-pisa"); tabPisada = null;
     if (!definitivo) setTimeout(aparecer, azar(200, 300) * 1000);
@@ -389,8 +417,17 @@
         }
         break;
       }
+      case "acechar": { // se agazapa mirando a la urraca, mueve la cola, y salta hacia ella
+        mezclar({ ...POSES.agazapado(), cabeza: -4, colaVel: 3.5, colaRizo: .5, ojos: 1.15 }, 1 - Math.exp(-dt * 10));
+        if (a.t > a.dur) {
+          const r = rectDe(st.plataforma), m = 45 * st.esc;
+          if (u.estado === "posada") saltarA(st.plataforma, clamp(u.x - r.left - Math.sign(u.x - st.x) * 20 * st.esc, m, r.width - m));
+          else st.accion = null;
+        }
+        break;
+      }
       case "aterrizar": mezclar(POSES.agazapado(), 1 - Math.exp(-dt * 18)); if (a.t > a.dur) st.accion = null; break;
-      case "maullar": mezclar({ ...POSES.sentado(), cabeza: -34, ronroneo: a.t > .8 ? 1 : 0 }, k); if (a.t > a.dur) st.accion = null; break;
+      case "maullar": mezclar({ ...POSES.sentado(), cabeza: -34, lengua: a.t < .9 ? 1 : 0, ronroneo: a.t > .9 ? .6 : 0 }, k); if (a.t > a.dur) st.accion = null; break;
       case "irse": {
         if (st.plataforma?.tipo === "menu") { const rm = rectDe(st.plataforma); hacer("caminar", { a: st.x < innerWidth / 2 ? -rm.left - 150 : innerWidth - rm.left + 150, libre: true }); break; }
         if (st.plataforma !== suelo) { caer(); break; }
@@ -401,17 +438,84 @@
     marcarPestana();
   }
 
+  // ---------- la urraca ----------
+  // En los 까치호랑이 la urraca, mensajera de buenas noticias, se burla del tigre desde una rama.
+  // Aquí se posa en el menú, delante del tigre; cuando él se acerca o la acecha, vuela un poco más allá.
+  const u = { estado: "fuera", x: 0, y: 0, ox: 0, dir: -1, t: 0, prox: 2, salto: 0, cola: 0, pico: 0, canto: azar(10, 18), vuelo: null };
+  const menuPlat = () => plataformas().find((p) => p.tipo === "menu");
+  function urracaVolar(ox, salir) {
+    const m = menuPlat(); if (!m && !salir) return;
+    const r = m ? rectDe(m) : { left: 0, top: 0, width: innerWidth };
+    const tx = salir ? (u.x < innerWidth / 2 ? -60 : innerWidth + 60) : r.left + ox, ty = salir ? -40 : r.top;
+    const dist = Math.hypot(tx - u.x, ty - u.y);
+    u.vuelo = { x0: u.x, y0: u.y, ox, salir, t: 0, T: .55 + dist / 700, alto: salir ? 10 : 34 + dist * .12 };
+    u.estado = "volando"; u.dir = tx >= u.x ? 1 : -1;
+  }
+  function urracaLlega() {
+    if (!st.activo || u.estado !== "fuera") return;
+    const m = menuPlat(); if (!m) return;
+    const r = rectDe(m), lado = st.x > r.left + r.width / 2 ? -1 : 1;
+    u.x = lado > 0 ? innerWidth + 40 : -40; u.y = r.top - 120;
+    urracaVolar(clamp(st.x - r.left + lado * azar(170, 260) * st.esc, 30, r.width - 30));
+    urracaG.setAttribute("opacity", 1);
+  }
+  function urracaHuye() {
+    const m = menuPlat(); if (!m) return urracaVolar(0, true);
+    const r = rectDe(m), lejos = Math.sign(u.x - st.x) || 1;
+    let ox = u.ox + lejos * azar(170, 290) * st.esc;
+    if (ox < 30 || ox > r.width - 30) ox = st.x - r.left - lejos * azar(170, 260) * st.esc; // del otro lado del tigre
+    urracaVolar(clamp(ox, 30, r.width - 30));
+  }
+  function urracaCanta() { burbuja(Math.random() < .5 ? "깍깍" : "깍!", u.x, u.y - 30 * st.esc); u.pico = .5; }
+  function actualizarUrraca(dt) {
+    u.t += dt; const e = st.esc * 1.55;
+    let ala = 0;
+    if (u.estado === "volando") {
+      const v = u.vuelo; v.t += dt;
+      let tx, ty;
+      if (v.salir) { tx = v.x0 < innerWidth / 2 ? -60 : innerWidth + 60; ty = -40; }
+      else { const m = menuPlat(); if (!m) { v.salir = true; return; } const r = rectDe(m); tx = r.left + v.ox; ty = r.top; }
+      const k = clamp(v.t / v.T, 0, 1), q = k * k * (3 - 2 * k);
+      u.x = lerp(v.x0, tx, q); u.y = lerp(v.y0, ty, q) - 4 * v.alto * k * (1 - k);
+      ala = 55 * Math.sin(u.t * 30) * (1 - Math.pow(k, 6) * .7);
+      if (k >= 1) {
+        if (v.salir) { u.estado = "fuera"; urracaG.setAttribute("opacity", 0); return; }
+        u.estado = "posada"; u.ox = v.ox; u.prox = azar(.6, 1.5); u.salto = .2;
+      }
+    } else if (u.estado === "posada") {
+      const m = menuPlat(); if (!m) return urracaVolar(0, true);
+      const r = rectDe(m); u.x = r.left + u.ox; u.y = r.top;
+      u.prox -= dt; u.salto = Math.max(0, u.salto - dt); u.cola *= Math.exp(-dt * 6); u.pico = Math.max(0, u.pico - dt);
+      if (u.prox < 0) {
+        u.prox = azar(.8, 2.6); const z = Math.random();
+        if (z < .35) { u.salto = .22; u.ox = clamp(u.ox + (Math.random() < .5 ? -1 : 1) * azar(6, 16), 30, r.width - 30); }
+        else if (z < .6) u.cola = 1; else if (z < .8) u.pico = .45;
+        u.dir = Math.random() < .75 ? (Math.sign(st.x - u.x) || 1) : -u.dir; // casi siempre mira al tigre
+      }
+      if ((u.canto -= dt) < 0) { u.canto = azar(12, 25); urracaCanta(); }
+      // el tigre se acerca, salta o la acecha: vuela
+      const cerca = Math.abs(st.x - u.x) < (st.enAire ? 140 : 80) * st.esc;
+      if (st.activo && cerca) urracaHuye();
+    }
+    const brinco = u.salto > 0 ? -6 * Math.sin(Math.PI * u.salto / .22) : 0;
+    urracaG.setAttribute("transform", `translate(${u.x.toFixed(1)} ${(u.y + brinco).toFixed(1)}) scale(${u.dir * e} ${e})`);
+    uAla.setAttribute("transform", `rotate(${ala.toFixed(1)} 4 -12)`);
+    uCola.setAttribute("transform", `rotate(${(-18 * u.cola * Math.sin(u.t * 18)).toFixed(1)} -6 -9)`);
+    uCabeza.setAttribute("transform", u.pico > 0 ? `rotate(${18 * Math.sin(Math.PI * u.pico / .5)} 7 -14)` : "");
+  }
+
   let ultimo = 0, rafId = 0;
   function bucle(ts) {
     const dt = Math.min(.05, (ts - (ultimo || ts)) / 1000); ultimo = ts;
     if (st.activo) { st.t += dt; paso(dt); dibujar(dt); }
+    if (u.estado !== "fuera") actualizarUrraca(dt);
     rafId = requestAnimationFrame(bucle);
   }
 
   // ---------- interacción ----------
-  function burbuja(texto) {
+  function burbuja(texto, x = st.x, y = st.y - 100 * st.esc) {
     const b = document.createElement("div"); b.className = "gato-burbuja"; b.textContent = texto;
-    b.style.left = st.x + "px"; b.style.top = (st.y - 95 * st.esc) + "px"; document.body.appendChild(b);
+    b.style.left = x + "px"; b.style.top = y + "px"; document.body.appendChild(b);
     setTimeout(() => b.remove(), 1600);
   }
   let clicT = 0;
@@ -423,8 +527,9 @@
       st.duracion = 0; volver(); st.definitivo = true; return;
     }
     clicT = ahora;
-    setTimeout(() => { if (clicT === ahora && !st.enAire) { burbuja(["야옹", "냐옹", { es: "¡Miau!", en: "Meow!" }[document.documentElement.lang] || "Miau"][Math.floor(Math.random() * 3)]); hacer("maullar", { dur: 3.5 }); } }, 360);
+    setTimeout(() => { if (clicT === ahora && !st.enAire) { burbuja(["어흥!", "어흥", { es: "¡Grrr!", en: "Roar!" }[document.documentElement.lang] || "¡Grrr!"][Math.floor(Math.random() * 3)]); hacer("maullar", { dur: 3.5 }); } }, 360);
   });
+  uTacto.addEventListener("click", () => { if (u.estado === "posada") { urracaCanta(); setTimeout(urracaHuye, 350); } });
   const ocultarOriginal = ocultar;
   ocultar = (def) => ocultarOriginal(def || st.definitivo);
 
