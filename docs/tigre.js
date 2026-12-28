@@ -35,6 +35,8 @@
       <ellipse cx="-29" cy="-39" rx="19" ry="17"/><ellipse cx="0" cy="-40" rx="38" ry="14"/><ellipse cx="26" cy="-40" rx="17" ry="16"/>
     </clipPath>
     <filter id="gt-sombra-suelo"><feGaussianBlur stdDeviation="3"/></filter>`;
+  if (matchMedia("(max-width: 900px), (pointer: coarse)").matches) // en el teléfono, solo el contorno: el ruido animado es caro
+    defs.querySelector("#gt-tinta").innerHTML = `<feMorphology in="SourceGraphic" operator="dilate" radius="1.15" result="dil"/><feFlood flood-color="${TINTA}"/><feComposite in2="dil" operator="in" result="borde"/><feMerge><feMergeNode in="borde"/><feMergeNode in="SourceGraphic"/></feMerge>`;
   const raiz = el("g", {}, svg);
   const sombra = el("ellipse", { rx: 50, ry: 5, fill: "#000", opacity: .18, filter: "url(#gt-sombra-suelo)" }, raiz);
   const tigre = el("g", { class: "tigre-cuerpo", filter: "url(#gt-tinta)" }, raiz);
@@ -205,7 +207,10 @@
   // ---------- estado ----------
   const st = { x: -200, y: 0, dir: 1, esc: 1, pose: base(), fase: 0, t: 0, parpadeo: 0,
     accion: null, plataforma: null, ox: 0, activo: false, visible: false };
-  const escala = () => innerWidth < 600 ? .58 : innerWidth < 1000 ? .72 : .85;
+  const escala = () => { // que sentado quepa entre el menú y el borde superior de la pantalla
+    const tope = document.querySelector(".pestanas")?.getBoundingClientRect().top || 60;
+    return Math.min(innerWidth < 600 ? .5 : .85, Math.max(.36, (tope - 4) / 92));
+  };
 
   function dibujar(dt) {
     const P = st.pose, s = st.esc;
@@ -285,7 +290,7 @@
     if (p.tipo !== "menu" && p.tipo !== "suelo") opciones.push(["estirarse", 6], ["echarse", 5]);
     if (p.tipo === "menu") opciones.push(["caminar", 14], ["jugar", 7], ["estirarse", 6], ["echarse", 8]);
     if (p.tipo === "menu" && u.estado === "posada" && Math.abs(u.x - st.x) < 330 * st.esc) opciones.push(["acechar", 22]);
-    if (st.paseo > st.duracion) return st.salir ? volver() : hacer("adormecer", { dur: azar(7, 10) }); // a los tres minutos se sienta y se duerme
+    if (st.paseo > st.duracion) return st.salir ? volver() : hacer("reposar", { mira: azar(4, 8), cab: 0 }); // a los tres minutos se sienta y se queda tranquilo
     let tot = opciones.reduce((a, o) => a + o[1], 0), r0 = Math.random() * tot, elegida = "caminar";
     for (const [n, w] of opciones) { if ((r0 -= w) < 0) { elegida = n; break; } }
     if (elegida === "caminar") {
@@ -375,7 +380,7 @@
         st.pose = base(); hacer("caminar", { a: innerWidth * azar(.55, .8) });
       }
     }
-    titulo.textContent = { es: "Un clic: ruge (o se despierta). Doble clic: se va.", ko: "한 번 누르면 어흥, 두 번 누르면 떠나요.", en: "Click: roar. Double-click: it leaves." }[document.documentElement.lang] || "어흥";
+    titulo.textContent = { es: "Un clic: ruge. Doble clic: se va.", ko: "한 번 누르면 어흥, 두 번 누르면 떠나요.", en: "Click: roar. Double-click: it leaves." }[document.documentElement.lang] || "어흥";
     setTimeout(urracaLlega, azar(3.5, 5) * 1000);
   }
   function volver() {
@@ -484,17 +489,10 @@
         }
         break;
       }
-      case "adormecer": { // sentado, parpadea cada vez más lento, cabecea
-        const f = clamp(a.t / a.dur, 0, 1);
-        mezclar({ ...POSES.sentado(), cabeza: -16 + 22 * f + 5 * Math.sin(a.t * 1.1) * f, ojos: lerp(.8, .08, f), colaVel: .3, resp: .8, respVel: 1.3 }, k * .5);
-        if (a.t > a.dur) hacer("dormir", { zzz: 2 });
-        break;
-      }
-      case "dormir": { // ovillado, la cabeza sobre las patas, respiración lenta
-        if (leyendo()) { hacer("despertar", { dur: 2.8 }); break; }
-        mezclar({ ...POSES.echado(), cabeza: 16, cabezaX: -3, ojos: .02, colaA: 176, colaRizo: -.12, colaVel: .12, ronroneo: 0, resp: 1.3, respVel: 1.05, dn: [40, 0], dl: [36, 0] }, k * .35);
-        if ((a.zzz -= dt) < 0) { a.zzz = azar(3, 4.5); zzz(); }
-        if (a.t > 18 && u.estado === "posada") urracaVolar(0, true); // la urraca se aburre y se va
+      case "reposar": { // sentado y quieto: respira, parpadea y de vez en cuando gira la cabeza despacio
+        if (leyendo()) { st.accion = null; break; }
+        if ((a.mira -= dt) < 0) { a.mira = azar(5, 10); a.cab = Math.random() < .4 ? azar(-22, -6) : 0; if (Math.random() < .25 && u.estado === "posada") st.dir = Math.sign(u.x - st.x) || 1; }
+        mezclar({ ...POSES.sentado(), cabeza: -10 + a.cab, ojos: .8, colaVel: .3, resp: .9, respVel: 1.4 }, k * .4);
         break;
       }
       case "aterrizar": mezclar(POSES.agazapado(), 1 - Math.exp(-dt * 8)); if (a.t > a.dur) st.accion = null; break;
@@ -598,11 +596,6 @@
     b.style.left = x + "px"; b.style.top = y + "px"; document.body.appendChild(b);
     setTimeout(() => b.remove(), 1600);
   }
-  function zzz() {
-    const z = document.createElement("div"); z.className = "tigre-zzz"; z.textContent = "z";
-    const [hx, hy] = centro(ojo); z.style.left = (hx + st.dir * 8) + "px"; z.style.top = (hy - 10) + "px";
-    z.style.setProperty("--zx", (st.dir * 26) + "px"); document.body.appendChild(z); setTimeout(() => z.remove(), 3400);
-  }
   let clicT = 0;
   tacto.addEventListener("click", () => {
     const ahora = performance.now();
@@ -612,7 +605,7 @@
       st.duracion = 0; st.salir = true; volver(); st.definitivo = true; return;
     }
     clicT = ahora;
-    setTimeout(() => { if (clicT === ahora && /dormir|adormecer/.test(st.accion?.tipo)) { st.paseo = 0; hacer("despertar", { dur: 2.8 }); return; }
+    setTimeout(() => { if (clicT === ahora && st.accion?.tipo === "reposar") st.paseo = 0; // al tocarlo, ruge y vuelve a pasear
       if (clicT === ahora && !st.enAire) { burbuja(["어흥!", "어흥", { es: "¡Grrr!", en: "Roar!" }[document.documentElement.lang] || "¡Grrr!"][Math.floor(Math.random() * 3)]); hacer("maullar", { dur: 3.5 }); } }, 360);
   });
   uTacto.addEventListener("click", () => { if (u.estado === "posada") { urracaCanta(); setTimeout(urracaHuye, 350); } });

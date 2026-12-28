@@ -641,9 +641,24 @@ def construir():
                 salida[d.name] = tr
             partes += 1
     (DOCS / "traducciones_literarias.json").write_text(json.dumps(salida, ensure_ascii=False, separators=(",", ":")))
+    publicar_ligero(salida, obras)
     print(f"{len(salida)} obras traducidas; {partes} partes de novelas")
     from atlas import conc_es
     conc_es.construir()
+
+
+def publicar_ligero(salida, obras):
+    """La web no descarga el archivo completo (varios MB): cada obra tiene su trad/{i}-0.json,
+    y el inicio usa una muestra pequeña de poemas breves (lit_inicio.json)."""
+    import random
+    destino = DOCS / "trad"
+    for oid, tr in salida.items():
+        (destino / f"{obras[oid]['i']}-0.json").write_text(json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
+    citas = ["윤동주-서시", "김소월-진달래꽃", "이육사-광야", "한용운-님의_침묵", "김기림-바다와_나비"]
+    breves = sorted(oid for oid, tr in salida.items() if len(tr) <= 40 and obras[oid].get("g") == "poesía")
+    muestra = set(random.Random(7).sample(breves, min(120, len(breves)))) | {c for c in citas if c in salida}
+    ligero = {"n": len(salida), "poemas": {oid: salida[oid][:24] for oid in sorted(muestra)}}
+    (DOCS / "lit_inicio.json").write_text(json.dumps(ligero, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":

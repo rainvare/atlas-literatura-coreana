@@ -353,7 +353,7 @@ function chaekgeori() {
 }
 async function inicio() {
   const res = await datos("resumen.json"), { obras, autores, porId, periodos } = estado.cat;
-  const lit = await datos("traducciones_literarias.json").catch(() => ({}));
+  const ligero = await datos("lit_inicio.json").catch(() => ({ n: 0, poemas: {} })), lit = ligero.poemas;
   const destacadas = ["김소월-진달래꽃", "윤동주-서시", "이효석-메밀꽃_필_무렵", "현진건-운수_좋은_날", "이상-날개", "한용운-님의_침묵", "김만중-구운몽", "작자_미상-가시리"].map((id) => porId[id]).filter(Boolean);
   const porAutor = d3.rollup(obras, (v) => v.length, (o) => o.a);
   vista().innerHTML = `
@@ -365,7 +365,7 @@ async function inicio() {
       ${chaekgeori()}
       <div class="jamo-lluvia" aria-hidden="true">${[..."ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅓㅗㅜㅡㅣ"].map((c, i) => `<span style="--x:${(i * 53) % 100}%;--d:${8 + (i * 7) % 11}s;--r:${(i * 37) % 20}s">${c}</span>`).join("")}</div>
     </section>
-    <div class="kpis">${kpi(res.obras, t("obras"), "var(--coral)")}${kpi(res.autores, t("autores"), "var(--lapis)")}${kpi(res.palabras, t("palabras"), "var(--oro)")}${kpi(Object.keys(lit).length, t("trad_literarias_k"), "var(--celadon)")}</div>
+    <div class="kpis">${kpi(res.obras, t("obras"), "var(--coral)")}${kpi(res.autores, t("autores"), "var(--lapis)")}${kpi(res.palabras, t("palabras"), "var(--oro)")}${kpi(ligero.n, t("trad_literarias_k"), "var(--celadon)")}</div>
     <div class="rejilla">
       <section class="panel c12 entra" style="--i:1"><div class="panel-cab"><h3>${esc(t("poema_azar"))}</h3><button class="btn" id="otro-poema">↻ ${esc(t("otro_poema"))}</button></div><div id="poema-azar" class="poema-azar"></div></section>
       <section class="panel c7 entra" style="--i:3"><div class="panel-cab"><h3>${esc(t("obras_por_periodo"))}</h3><small>${esc(t("por_genero"))}</small></div><div class="figura" id="fig-per"></div>${leyendaGeneros()}</section>
@@ -1317,7 +1317,7 @@ async function leer(id, params) {
   const [p0, pieza] = await Promise.all([datos(`texto/${meta.i}-0.json`), datos(`texto/${meta.i}-${parte}.json`)]);
   if (estado.obraActual?.meta.id !== id) chat.historial = [];
   estado.obraActual = { meta, p0, pieza, parte };
-  const lit = (await datos("traducciones_literarias.json").catch(() => ({})))[id];
+  const lit = await datos(`trad/${meta.i}-0.json`).catch(() => null);
   if (lit && parte === 0) p0.traduccion = lit;
   pieza.traduccion = parte === 0 ? p0.traduccion : await datos(`trad/${meta.i}-${parte}.json`).catch(() => null);
   const tipoTrad = lit || parte > 0 ? "literaria" : "trabajo";
@@ -1506,7 +1506,6 @@ async function buscar(_, params) {
 const normEs = (s) => String(s).toLowerCase().replace(/ñ/g, "\0").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\0/g, "ñ");
 async function lineaEs(i, p, l) {
   const o = estado.cat.obras[i];
-  if (p === 0) { const lit = await datos("traducciones_literarias.json").catch(() => ({})); return lit[o.id]?.[l] || ""; }
   return (await datos(`trad/${i}-${p}.json`).catch(() => []))[l] || "";
 }
 async function buscarEs(q, modo, autorSel, pag) {
