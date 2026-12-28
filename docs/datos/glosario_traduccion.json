@@ -311,5 +311,23 @@
   "ko": "(중략), (하략)",
   "es": "(Se omite parte del texto), (Se omite el resto)",
   "nota": "Cortes señalados en la edición original; se traducen y no se rellenan."
+ },
+ {
+  "ko": "전중",
+  "hj": "田中",
+  "es": "Tanaka",
+  "nota": "Apellido japonés escrito con su lectura coreana (전중); se restituye la lectura japonesa."
+ },
+ {
+  "ko": "장사",
+  "hj": "壯士",
+  "es": "Jangsa («el forzudo»)",
+  "nota": "Apodo que se vuelve nombre propio; se transcribe y se glosa la primera vez."
+ },
+ {
+  "ko": "의형",
+  "hj": "義兄",
+  "es": "hermano de juramento",
+  "nota": "Amigo con quien se ha jurado hermandad."
  }
 ]
