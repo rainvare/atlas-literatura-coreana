@@ -280,6 +280,17 @@
     return p.tipo === "menu" ? r.top > -5 : r.top > cabeceraAbajo() + 30 && r.top < innerHeight - 10;
   }
 
+  // Tramo del menú por el que anda: entre el título y los botones (no se para sobre los botones ni el logo).
+  function zona(pad, sobreTitulo) {
+    const m = menuPlat(); if (!m) return [pad, innerWidth - pad];
+    const r = rectDe(m), marca = document.querySelector(".marca b")?.getBoundingClientRect(), aj = document.querySelector(".ajustes")?.getBoundingClientRect();
+    let a = (marca && !sobreTitulo ? marca.right - r.left : 0) + pad, b = (aj ? aj.left - r.left : r.width) - pad;
+    if (b - a < 16) { a = pad; } // si no hay sitio, puede pasar sobre el título, nunca sobre los botones
+    if (b < a) b = a;
+    return [a, b];
+  }
+  const zonaT = () => zona(50 * st.esc), zonaU = () => zona(22 * st.esc, true); // la urraca, liviana, también se posa sobre el título
+
   // ---------- acciones ----------
   function hacer(tipo, extra = {}) { st.accion = { tipo, t: 0, ...extra }; }
   function decidir() {
@@ -294,12 +305,13 @@
     let tot = opciones.reduce((a, o) => a + o[1], 0), r0 = Math.random() * tot, elegida = "caminar";
     for (const [n, w] of opciones) { if ((r0 -= w) < 0) { elegida = n; break; } }
     if (elegida === "caminar") {
-      const destino = p.tipo === "menu" ? (st.ox < r.width / 2 ? r.width - margen : margen) : azar(margen, r.width - margen);
+      const [za, zb] = zonaT();
+      const destino = p.tipo === "menu" ? (Math.random() < .5 ? azar(za, zb) : (st.ox < (za + zb) / 2 ? zb : za)) : azar(margen, r.width - margen);
       if (Math.abs(destino - st.ox) < 30) return hacer("mirar", { dur: 2 });
       return hacer("caminar", { a: destino, rapido: Math.random() < .2 });
     }
     if (elegida === "saltar" && p.tipo === "menu") { // saltito de una pestaña a otra
-      const ox = clamp(st.ox + (Math.random() < .5 ? -1 : 1) * azar(90, 220) * st.esc, margen, r.width - margen);
+      const ox = clamp(st.ox + (Math.random() < .5 ? -1 : 1) * azar(90, 220) * st.esc, ...zonaT());
       if (Math.abs(ox - st.ox) < 50) return hacer("mirar", { dur: 2 });
       return saltarA(p, ox);
     }
@@ -325,7 +337,7 @@
   function saltarA(p, ox) {
     if (!p) return false;
     const r = rectDe(p), m = 45 * st.esc;
-    const destino = ox ?? clamp(st.x - r.left + azar(-140, 140), m, r.width - m);
+    const destino = p.tipo === "menu" ? clamp(ox ?? st.x - r.left + azar(-140, 140), ...zonaT()) : ox ?? clamp(st.x - r.left + azar(-140, 140), m, r.width - m);
     const tx = r.left + destino, ty = r.top;
     if (Math.hypot(tx - st.x, ty - st.y) > 1600) return false;
     hacer("saltar", { p, ox: destino, x0: st.x, y0: st.y, fase: "agazapar", alto: 40 + Math.max(0, st.y - ty) * .55 });
@@ -372,9 +384,10 @@
     } else {
       const menu = plataformas().find((p) => p.tipo === "menu");
       if (menu) {
-        const rm = rectDe(menu);
-        st.plataforma = menu; st.dir = -1; st.ox = rm.width + 90 * st.esc; st.x = rm.left + st.ox; st.y = rm.top;
-        st.pose = base(); hacer("caminar", { a: rm.width * azar(.55, .8), libre: true });
+        const rm = rectDe(menu), [za, zb] = zonaT(), ox = azar(za, zb);
+        st.plataforma = null; st.dir = -1; st.x = rm.left + ox + 70 * st.esc; st.y = -120 * st.esc;
+        st.pose = { ...base(), ...POSES.aire(200) };
+        hacer("saltar", { p: menu, ox, x0: st.x, y0: st.y, fase: "aire", alto: 8 });
       } else {
         st.plataforma = suelo; st.dir = -1; st.x = innerWidth + 90 * st.esc; st.y = innerHeight - 3; st.ox = st.x;
         st.pose = base(); hacer("caminar", { a: innerWidth * azar(.55, .8) });
@@ -407,7 +420,8 @@
     // la plataforma se mueve con el scroll; si se pierde, el tigre baja
     if (st.plataforma && a.tipo !== "saltar") {
       if (!plataformaValida(st.plataforma)) return caer();
-      const r = rectDe(st.plataforma); if (!a.libre) st.ox = clamp(st.ox, 10, r.width - 10); st.x = r.left + st.ox; st.y = r.top;
+      const r = rectDe(st.plataforma);
+      if (!a.libre) { const [za, zb] = st.plataforma.tipo === "menu" ? zonaT() : [10, r.width - 10]; if (st.ox < za - 1 || st.ox > zb + 1) { if (a.tipo !== "caminar") hacer("caminar", { a: clamp(st.ox, za, zb) }); } } st.x = r.left + st.ox; st.y = r.top;
     }
     const k = 1 - Math.exp(-dt * 4);
     switch (a.tipo) {
@@ -471,7 +485,7 @@
         mezclar({ ...POSES.agazapado(), cabeza: -4, colaVel: 2, colaRizo: .5, ojos: 1.15 }, 1 - Math.exp(-dt * 4));
         if (a.t > a.dur) {
           const r = rectDe(st.plataforma), m = 45 * st.esc;
-          if (u.estado === "posada") saltarA(st.plataforma, clamp(u.x - r.left - Math.sign(u.x - st.x) * 20 * st.esc, m, r.width - m));
+          if (u.estado === "posada") saltarA(st.plataforma, u.x - r.left - Math.sign(u.x - st.x) * 20 * st.esc);
           else st.accion = null;
         }
         break;
@@ -498,7 +512,7 @@
       case "aterrizar": mezclar(POSES.agazapado(), 1 - Math.exp(-dt * 8)); if (a.t > a.dur) st.accion = null; break;
       case "maullar": mezclar({ ...POSES.sentado(), cabeza: -34, lengua: a.t < .9 ? 1 : 0, ronroneo: a.t > .9 ? .6 : 0 }, k); if (a.t > a.dur) st.accion = null; break;
       case "irse": {
-        if (st.plataforma?.tipo === "menu") { const rm = rectDe(st.plataforma); hacer("caminar", { a: st.x < innerWidth / 2 ? -rm.left - 150 : innerWidth - rm.left + 150, libre: true }); break; }
+        if (st.plataforma?.tipo === "menu") { hacer("saltar", { p: null, destinoLibre: [st.x + st.dir * 90 * st.esc, -160 * st.esc], x0: st.x, y0: st.y, fase: "agazapar", alto: 30, alFinal: "guardar" }); break; }
         if (st.plataforma !== suelo) { caer(); break; }
         hacer("caminar", { a: st.ox < innerWidth / 2 ? -150 : innerWidth + 150, rapido: false });
         break;
@@ -525,15 +539,16 @@
     const m = menuPlat(); if (!m) return;
     const r = rectDe(m), lado = st.x > r.left + r.width / 2 ? -1 : 1;
     u.x = lado > 0 ? innerWidth + 40 : -40; u.y = r.top - 120;
-    urracaVolar(clamp(st.x - r.left + lado * azar(170, 260) * st.esc, 30, r.width - 30));
+    urracaVolar(clamp(st.x - r.left + lado * azar(170, 260) * st.esc, ...zonaU()));
     urracaG.setAttribute("opacity", 1);
   }
   function urracaHuye() {
     const m = menuPlat(); if (!m) return urracaVolar(0, true);
     const r = rectDe(m), lejos = Math.sign(u.x - st.x) || 1;
     let ox = u.ox + lejos * azar(170, 290) * st.esc;
-    if (ox < 30 || ox > r.width - 30) ox = st.x - r.left - lejos * azar(170, 260) * st.esc; // del otro lado del tigre
-    urracaVolar(clamp(ox, 30, r.width - 30));
+    const [ua, ub] = zonaU();
+    if (ox < ua || ox > ub) ox = st.x - r.left - lejos * azar(170, 260) * st.esc; // del otro lado del tigre
+    urracaVolar(clamp(ox, ua, ub));
   }
   function urracaCanta() { burbuja(Math.random() < .5 ? "깍깍" : "깍!", u.x, u.y - 30 * st.esc); u.pico = .5; }
   function actualizarUrraca(dt) {
@@ -557,14 +572,14 @@
       u.prox -= dt; u.salto = Math.max(0, u.salto - dt); u.cola *= Math.exp(-dt * 6); u.pico = Math.max(0, u.pico - dt);
       if (u.prox < 0) {
         u.prox = azar(1.6, 4.2); const z = Math.random();
-        if (z < .35) { u.salto = .3; u.ox = clamp(u.ox + (Math.random() < .5 ? -1 : 1) * azar(6, 16), 30, r.width - 30); }
+        if (z < .35) { u.salto = .3; u.ox = clamp(u.ox + (Math.random() < .5 ? -1 : 1) * azar(6, 16), ...zonaU()); }
         else if (z < .6) u.cola = 1; else if (z < .8) u.pico = .45;
         u.dir = Math.random() < .75 ? (Math.sign(st.x - u.x) || 1) : -u.dir; // casi siempre mira al tigre
       }
       const lee = leyendo() && st.accion?.tipo === "fumar";
       u.gat = lerp(u.gat || 0, lee ? 1 : 0, 1 - Math.exp(-dt * 3)); uGat.setAttribute("opacity", u.gat.toFixed(2));
       if (lee) { // se queda quieta junto al tigre, de cara a él
-        const quiero = clamp(st.ox + st.dir * 175 * st.esc, 30, r.width - 30);
+        const quiero = clamp(st.ox + st.dir * 175 * st.esc, ...zonaU());
         u.cal = (u.cal || 0) - dt;
         if (Math.abs(quiero - u.ox) > 60 * st.esc && u.cal < 0) { u.cal = 3; urracaVolar(quiero); return; }
         u.dir = Math.sign(st.x - u.x) || 1; u.prox = Math.max(u.prox, 1);
@@ -620,7 +635,7 @@
     document.body.appendChild(svg);
     rafId = requestAnimationFrame(bucle);
     const prueba = /[?&](tigre|gato)=ya/.test(location.search);
-    if (prueba) window.tigreAtlas = { st, hacer, POSES };
+    if (prueba) window.tigreAtlas = { st, hacer, POSES, zonaT, zonaU, u };
     const espera = prueba ? 1500 : 60000;
     setTimeout(aparecer, espera);
   }

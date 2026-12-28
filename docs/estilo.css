@@ -670,10 +670,10 @@ mark.busq { background: color-mix(in srgb, var(--jade-6) 22%, transparent); }
 
 @media (max-width: 760px) {
   .cabecera { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "marca ajustes" "nav nav"; column-gap: .5rem; }
-  .marca b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .marca b { font-size: 13px; line-height: 1.15; white-space: normal; max-width: 6.6em; }
   .marca span { min-width: 0; }
   .marca small { display: none; }
-  img.sello.logo { width: 32px; height: 32px; }
+  img.sello.logo { width: 30px; height: 30px; }
   .idiomas button { padding: .25rem .45rem; }
   .pestanas a { padding: .6rem .7rem; }
   .indice { top: auto; position: static; max-height: none; }
@@ -733,3 +733,6 @@ html, body { overflow-x: clip; max-width: 100%; }
   body, :root[data-tema="claro"] body { background-attachment: scroll !important; }
   .panel, .kpi, .tarjeta { backdrop-filter: none !important; }
 }
+/* espacio libre en la cabecera entre el título y los botones: ahí pasean el tigre y la urraca */
+.cabecera { column-gap: 1.5rem; }
+@media (max-width: 760px) { .cabecera { grid-template-columns: auto 1fr auto; grid-template-areas: "marca . ajustes" "nav nav nav"; column-gap: .75rem; } .marca { gap: .5rem; } }
