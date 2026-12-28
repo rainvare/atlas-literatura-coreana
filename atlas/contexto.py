@@ -150,7 +150,7 @@ TITULOS = {
     "이효석-메밀꽃_필_무렵": ("Cuando florece el alforfón", "When the Buckwheat Blooms"),
     "현진건-B사감과_러브레터": ("La celadora B y las cartas de amor", "Matron B and the Love Letters"),
     "현진건-고향": ("Tierra natal", "Hometown"), "현진건-빈처": ("Una esposa pobre", "A Poor Man's Wife"),
-    "현진건-운수_좋은_날": ("Un día de suerte", "A Lucky Day"), "강경애-마약": ("Narcótico", "Narcotic"), "강경애-파금": ("El laúd roto", "The Broken Lute"), "정지용-향수": ("Nostalgia", "Nostalgia"),
+    "현진건-운수_좋은_날": ("Un día de suerte", "A Lucky Day"), "강경애-마약": ("Narcótico", "Narcotic"), "강경애-파금": ("El laúd roto", "The Broken Lute"), "강경애-산남": ("El hombre del monte", "The Mountain Man"), "정지용-향수": ("Nostalgia", "Nostalgia"),
     "채만식-레디메이드_인생": ("Vida prefabricada", "Ready-Made Life"), "채만식-미스터_방": ("Mister Bang", "Mister Bang"),
     "채만식-치숙": ("Mi tío tonto", "My Idiot Uncle"), "이상-거울": ("El espejo", "Mirror"), "이상-권태": ("Tedio", "Ennui"),
     "이상-날개": ("Alas", "Wings"), "김소월-먼_후일": ("Algún día lejano", "Some Distant Day"),

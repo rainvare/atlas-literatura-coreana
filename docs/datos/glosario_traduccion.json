@@ -294,5 +294,22 @@
   "ko": "아저머이",
   "es": "señora",
   "nota": "Forma dialectal del norte de 아주머니, tratamiento para una mujer casada."
+ },
+ {
+  "ko": "정보",
+  "hj": "町步",
+  "es": "jeongbo",
+  "nota": "Medida de superficie y de distancia de origen japonés (unos 100 m de lado). Se conserva."
+ },
+ {
+  "ko": "진사",
+  "hj": "進士",
+  "es": "letrado",
+  "nota": "Título de quien aprobó el examen literario; tratamiento de un notable rural, como 초시."
+ },
+ {
+  "ko": "(중략), (하략)",
+  "es": "(Se omite parte del texto), (Se omite el resto)",
+  "nota": "Cortes señalados en la edición original; se traducen y no se rellenan."
  }
 ]
