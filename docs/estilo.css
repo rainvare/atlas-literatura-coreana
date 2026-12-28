@@ -686,3 +686,29 @@ mark.busq { background: color-mix(in srgb, var(--jade-6) 22%, transparent); }
   .kpi span { font-size: 12px; }
   h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
 }
+
+/* =====================================================================
+   v5.2 · Texturas: papel hanji en el fondo, celosía coreana suave en la
+   portada y tarjetas con un leve grano; estantería con más relieve.
+   ===================================================================== */
+:root {
+  --hanji: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .38 0 0 0 0 .34 0 0 0 -1 .62'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23f)' opacity='.32'/%3E%3C/svg%3E");
+  --fibras: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .45 0 0 0 0 .38 0 0 0 -1.8 1.05'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23g)' opacity='.10'/%3E%3C/svg%3E");
+  /* celosía tradicional (창살) en línea fina */
+  --celosia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%230e9f7e' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M0 28h56M28 0v56M14 14h28v28H14z'/%3E%3C/svg%3E");
+}
+:root[data-tema="claro"] body { background-color: #fcfdfc; background-image: var(--hanji), var(--fibras); background-attachment: fixed; }
+:root:not([data-tema="claro"]) body { background-image: var(--hanji); background-blend-mode: soft-light; }
+.panel, .kpi, .tarjeta-autor, .filtros, .funcion { background-image: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.65)), var(--hanji); background-size: auto, 260px; }
+:root:not([data-tema="claro"]) .panel, :root:not([data-tema="claro"]) .kpi, :root:not([data-tema="claro"]) .tarjeta-autor, :root:not([data-tema="claro"]) .filtros, :root:not([data-tema="claro"]) .funcion { background-image: none; }
+.hoja { background-image: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.82)), var(--hanji); }
+:root:not([data-tema="claro"]) .hoja { background-image: none; }
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ""; position: absolute; inset: -2rem -50vw 0; z-index: -1; background: var(--celosia), radial-gradient(60% 70% at 20% 20%, rgba(14,159,126,.07), transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); pointer-events: none; }
+.cabecera { background-image: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.9)), var(--hanji); backdrop-filter: blur(8px); }
+:root:not([data-tema="claro"]) .cabecera { background-image: none; }
+.chaekgeori svg { border-radius: 8px; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 30px 60px -24px rgba(40,24,12,.55), 0 12px 24px -12px rgba(40,24,12,.35); }
+.chaekgeori { position: relative; }
+.chaekgeori::after { content: ""; display: block; height: 18px; margin: -6px 6% 0; background: radial-gradient(50% 50% at 50% 50%, rgba(40,24,12,.28), transparent 70%); filter: blur(4px); }
+.cg-letra { paint-order: stroke; stroke: rgba(0,0,0,.25); stroke-width: .6px; }
+.cg-libro:hover > *, .cg-libro:focus-visible > * { transform: translateY(-7px); filter: brightness(1.08) drop-shadow(0 6px 4px rgba(0,0,0,.35)); }

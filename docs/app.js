@@ -171,6 +171,38 @@ const LIBROS_HERO = ["김소월-진달래꽃", "윤동주-서시", "한용운-�
   "나도향-물레방아", "나도향-벙어리_삼룡이", "김동인-배따라기", "이상-봉별기", "김소월-엄마야_누나야", "윤동주-소년", "이육사-절정", "현진건-B사감과_러브레터",
   "채만식-레디메이드_인생", "노천명-자화상", "김기림-유리창"];
 const TAPAS = ["#26364f", "#2b2724", "#b48a4e", "#ece2cb", "#7f8fa3", "#9aa88c", "#5b3a2e", "#3f5a6b", "#d9c9a4", "#8a5a44", "#46413a", "#c7b07a"];
+// Texturas y luces del chaekgeori: madera veteada, papel hanji, tela de los lomos, latón, sombras.
+const CG_DEFS = `<defs>
+  <linearGradient id="cg-madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4730"/><stop offset=".55" stop-color="#4e3322"/><stop offset="1" stop-color="#36231a"/></linearGradient>
+  <linearGradient id="cg-madera-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3f2b"/><stop offset="1" stop-color="#3f2a1d"/></linearGradient>
+  <filter id="cg-f-veta" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="4" seed="7"/>
+    <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .13  0 0 0 0 .07  0 0 0 -1.6 1.15"/></filter>
+  <pattern id="cg-veta" patternUnits="userSpaceOnUse" width="640" height="540"><rect width="640" height="540" filter="url(#cg-f-veta)"/></pattern>
+  <filter id="cg-f-hanji" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 -.9 .55"/></filter>
+  <pattern id="cg-hanji" patternUnits="userSpaceOnUse" width="200" height="200"><rect width="200" height="200" filter="url(#cg-f-hanji)"/></pattern>
+  <filter id="cg-f-tela" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="1.4 .35" numOctaves="1" seed="9"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 .9"/></filter>
+  <pattern id="cg-tela" patternUnits="userSpaceOnUse" width="160" height="160"><rect width="160" height="160" filter="url(#cg-f-tela)"/></pattern>
+  <filter id="cg-f-grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="2"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.7 .38"/></filter>
+  <pattern id="cg-grano" patternUnits="userSpaceOnUse" width="240" height="240"><rect width="240" height="240" filter="url(#cg-f-grano)"/></pattern>
+  <linearGradient id="cg-lomo" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".18" stop-color="#000" stop-opacity=".05"/>
+    <stop offset=".38" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity=".04"/><stop offset=".85" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+  <linearGradient id="cg-lomo-h" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+  <linearGradient id="cg-oro" x1="0" x2="1"><stop offset="0" stop-color="#8a6420"/><stop offset=".4" stop-color="#f3d488"/><stop offset=".6" stop-color="#d3a94e"/><stop offset="1" stop-color="#6e4e16"/></linearGradient>
+  <linearGradient id="cg-laton" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58c"/><stop offset=".5" stop-color="#b98a35"/><stop offset="1" stop-color="#6b4e1f"/></linearGradient>
+  <pattern id="cg-hojas" patternUnits="userSpaceOnUse" width="4" height="1.6"><rect width="4" height="1.6" fill="#efe6d0"/><rect y="1.1" width="4" height=".5" fill="#b9ab8c"/></pattern>
+  <radialGradient id="cg-fondo" cx=".5" cy=".3" r=".95"><stop offset="0" stop-color="#f2e7cd"/><stop offset=".7" stop-color="#dccaa3"/><stop offset="1" stop-color="#c4ae82"/></radialGradient>
+  <linearGradient id="cg-ao" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a1a10" stop-opacity=".55"/><stop offset=".22" stop-color="#2a1a10" stop-opacity=".08"/><stop offset=".85" stop-color="#2a1a10" stop-opacity="0"/><stop offset="1" stop-color="#2a1a10" stop-opacity=".25"/></linearGradient>
+  <linearGradient id="cg-ao-l" x1="0" x2="1"><stop offset="0" stop-color="#2a1a10" stop-opacity=".35"/><stop offset=".1" stop-color="#2a1a10" stop-opacity="0"/><stop offset=".9" stop-color="#2a1a10" stop-opacity="0"/><stop offset="1" stop-color="#2a1a10" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="cg-canto" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+  <radialGradient id="cg-luz" cx=".32" cy=".12" r="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".18"/><stop offset=".5" stop-color="#fff6dc" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+  <radialGradient id="cg-celadon" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#cfe6d2"/><stop offset=".55" stop-color="#9fc3a6"/><stop offset="1" stop-color="#6f9a7a"/></radialGradient>
+  <radialGradient id="cg-granada" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#d9545b"/><stop offset=".6" stop-color="#a3242c"/><stop offset="1" stop-color="#5e1218"/></radialGradient>
+  <filter id="cg-sombra" x="-20%" y="-20%" width="150%" height="140%"><feDropShadow dx="3" dy="1.5" stdDeviation="2.2" flood-color="#1d0f06" flood-opacity=".45"/></filter>
+  <filter id="cg-blur"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>`;
 function chaekgeori() {
   const { porId } = estado.cat;
   const vistos = new Set(LIBROS_HERO);
@@ -188,11 +220,19 @@ function chaekgeori() {
   // caja con profundidad: fondo, techo sombreado, lateral y piso
   const caja = (x, y, w, h) => {
     out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-fondo)"/>`,
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-hanji)" opacity=".55"/>`,
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-ao)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-ao-l)"/>`,
       `<path d="M${x} ${y}h${w}l-10 10H${x + 10}V${y + h - 6}L${x} ${y + h}z" fill="#000" opacity=".13"/>`,
       `<path d="M${x} ${y + h}l10 -6H${x + w - 6}l6 6z" fill="#fff" opacity=".22"/>`);
   };
   // libros de pie, de izquierda a derecha; devuelve la x final
   const dePie = (x, base, ancho, hmin, hmax, inclinarUltimo = false) => {
+    out.push(`<g filter="url(#cg-sombra)">`);
+    const fin = dePie0(x, base, ancho, hmin, hmax, inclinarUltimo);
+    out.push(`</g>`);
+    return fin;
+  };
+  const dePie0 = (x, base, ancho, hmin, hmax, inclinarUltimo) => {
     let cx = x;
     while (cx < x + ancho - 14) {
       const o = sig(), w = Math.min(Math.round(R(15, 23)), x + ancho - cx), h = Math.round(R(hmin, hmax)), c = TAPAS[Math.floor(az() * TAPAS.length)];
@@ -202,10 +242,13 @@ function chaekgeori() {
       const ultimo = inclinarUltimo && cx + w + 26 > x + ancho;
       const rot = ultimo ? `rotate(14 ${cx + w} ${base})` : "";
       out.push(`<a href="#leer/${encod(o.id)}" class="cg-libro" style="--d:${n * 35}ms"><title>${esc(titulo(o))}</title><g transform="${rot}">
-        <rect x="${cx}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}"/>
-        <rect x="${cx}" y="${y}" width="2.5" height="${h}" fill="#000" opacity=".18"/><rect x="${cx + w - 2}" y="${y}" width="2" height="${h}" fill="#fff" opacity=".12"/>
-        <rect x="${cx}" y="${y + 6}" width="${w}" height="1.6" fill="${txt}" opacity=".55"/><rect x="${cx}" y="${base - 9}" width="${w}" height="1.6" fill="${txt}" opacity=".55"/>
-        ${chars.map((ch, i) => `<text x="${cx + w / 2}" y="${y + 20 + i * 10}" text-anchor="middle" font-size="9" fill="${txt}" font-family="Gowun Batang, serif">${esc(ch)}</text>`).join("")}</g></a>`);
+        <rect x="${cx}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/>
+        <rect x="${cx}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#cg-tela)" opacity=".5" style="mix-blend-mode:multiply"/>
+        <rect x="${cx}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#cg-lomo)"/>
+        <rect x="${cx + .5}" y="${y + 5}" width="${w - 1}" height="2.2" fill="url(#cg-oro)"/><rect x="${cx + .5}" y="${y + 8.6}" width="${w - 1}" height=".8" fill="url(#cg-oro)" opacity=".8"/>
+        <rect x="${cx + .5}" y="${base - 11}" width="${w - 1}" height="2.2" fill="url(#cg-oro)"/>
+        ${az() < .25 && h > 100 ? `<rect x="${cx + w / 2 - 2.5}" y="${base - 26}" width="5" height="5" rx=".8" fill="#b3342b" opacity=".85"/>` : ""}
+        ${chars.map((ch, i) => `<text x="${cx + w / 2}" y="${y + 21 + i * 10}" text-anchor="middle" font-size="9" fill="${txt}" font-family="Gowun Batang, serif" class="cg-letra">${esc(ch)}</text>`).join("")}</g></a>`);
       cx += w + 1;
       if (ultimo) break;
     }
@@ -213,36 +256,45 @@ function chaekgeori() {
   };
   // pila de libros acostados
   const pila = (x, base, k, wmin, wmax) => {
+    out.push(`<g filter="url(#cg-sombra)">`);
+    const top = pila0(x, base, k, wmin, wmax);
+    out.push(`</g>`);
+    return top;
+  };
+  const pila0 = (x, base, k, wmin, wmax) => {
     let y = base;
     for (let i = 0; i < k; i++) {
       const o = sig(), h = Math.round(R(10, 15)), w = Math.round(R(wmin, wmax)), dx = Math.round(R(-6, 6)), c = TAPAS[Math.floor(az() * TAPAS.length)];
       const txt = claro(c) ? "#2b2724" : "#efe6d2";
       y -= h;
       out.push(`<a href="#leer/${encod(o.id)}" class="cg-libro" style="--d:${n * 35}ms"><title>${esc(titulo(o))}</title>
-        <rect x="${x + dx}" y="${y}" width="${w}" height="${h - 1}" rx="1.5" fill="${c}"/><rect x="${x + dx}" y="${y + h - 3}" width="${w}" height="2" fill="#000" opacity=".2"/>
+        <rect x="${x + dx}" y="${y}" width="${w}" height="${h - 1}" rx="2" fill="${c}"/>
+        <rect x="${x + dx}" y="${y}" width="${w}" height="${h - 1}" rx="2" fill="url(#cg-tela)" opacity=".5" style="mix-blend-mode:multiply"/>
+        <rect x="${x + dx}" y="${y}" width="${w}" height="${h - 1}" rx="2" fill="url(#cg-lomo-h)"/>
+        <rect x="${x + dx + w - 5}" y="${y + 1.5}" width="4" height="${h - 4}" fill="url(#cg-hojas)"/>
         <rect x="${x + dx + 8}" y="${y}" width="1.6" height="${h - 1}" fill="${txt}" opacity=".5"/>
         <text x="${x + dx + 14}" y="${y + h / 2 + 3}" font-size="8" fill="${txt}" font-family="Gowun Batang, serif">${esc(o.t.slice(0, Math.floor((w - 20) / 8)))}</text></a>`);
     }
     return y;
   };
-  const jarron = (cx, base, s = 1) => out.push(`<g transform="translate(${cx} ${base}) scale(${s})" class="cg-obj">
+  const jarron = (cx, base, s = 1) => out.push(`<ellipse cx="${cx}" cy="${base}" rx="${16 * s}" ry="3" fill="#000" opacity=".28" filter="url(#cg-blur)"/><g transform="translate(${cx} ${base}) scale(${s})" class="cg-obj" filter="url(#cg-sombra)">
       <path d="M-9 0c-14-8-16-30-6-40 3-3 3-8 1-12h12c-2 4-2 9 1 12 10 10 8 32-6 40z" fill="#f4efe4" stroke="#c9bfa8" stroke-width=".8"/>
       <path d="M-12-22c6 4 18 4 24 0M-11-12c7 4 15 4 22 0" stroke="#2f4f8f" stroke-width="1.6" fill="none"/>
       <circle cx="-4" cy="-30" r="3" fill="none" stroke="#2f4f8f" stroke-width="1.2"/><circle cx="5" cy="-6" r="2.4" fill="#2f4f8f" opacity=".8"/>
       <path d="M0-52c-4-18-14-26-24-34M0-52c3-16 10-30 20-38M-12-70c-6-4-10-4-14-2" stroke="#5a3d2b" stroke-width="1.6" fill="none"/>
       ${[[-24, -86], [-18, -76], [-26, -72], [20, -90], [14, -80], [8, -66], [-8, -64], [24, -82]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#d9465a"/><circle cx="${x}" cy="${y}" r="1" fill="#f6d36b"/>`).join("")}</g>`);
-  const celadon = (cx, base) => out.push(`<g class="cg-obj"><path d="M${cx - 8} ${base}c-14-6-16-26-4-34h24c12 8 10 28-4 34z" fill="#9fc3a6"/><path d="M${cx - 8} ${base - 34}h16v-5h-16z" fill="#86ad8f"/>
+  const celadon = (cx, base) => out.push(`<ellipse cx="${cx}" cy="${base}" rx="16" ry="3" fill="#000" opacity=".28" filter="url(#cg-blur)"/><g class="cg-obj" filter="url(#cg-sombra)"><path d="M${cx - 8} ${base}c-14-6-16-26-4-34h24c12 8 10 28-4 34z" fill="url(#cg-celadon)"/><path d="M${cx - 8} ${base - 34}h16v-5h-16z" fill="#86ad8f"/>
       <path d="M${cx - 12} ${base - 20}c8 5 16 5 24 0" stroke="#7aa184" fill="none"/><ellipse cx="${cx - 6}" cy="${base - 22}" rx="3" ry="6" fill="#fff" opacity=".3"/></g>`);
-  const granadas = (x, base) => out.push(`<g class="cg-obj">${[[0, 13], [24, 12]].map(([dx, r]) => `<circle cx="${x + dx}" cy="${base - r}" r="${r}" fill="#a3242c"/>
+  const granadas = (x, base) => out.push(`<g class="cg-obj" filter="url(#cg-sombra)">${[[0, 13], [24, 12]].map(([dx, r]) => `<circle cx="${x + dx}" cy="${base - r}" r="${r}" fill="url(#cg-granada)"/>
       <circle cx="${x + dx - r / 3}" cy="${base - r * 1.3}" r="${r / 3.5}" fill="#fff" opacity=".25"/><path d="M${x + dx - 3} ${base - 2 * r}l1-5 2 3 2-3 1 5z" fill="#6e1a1f"/>`).join("")}</g>`);
-  const caja_laca = (x, base) => out.push(`<g class="cg-obj"><rect x="${x}" y="${base - 18}" width="34" height="18" rx="2" fill="#7a3b2a"/><rect x="${x - 2}" y="${base - 22}" width="38" height="6" rx="2" fill="#5e2b1f"/>
+  const caja_laca = (x, base) => out.push(`<g class="cg-obj" filter="url(#cg-sombra)"><rect x="${x}" y="${base - 18}" width="34" height="18" rx="2" fill="#7a3b2a"/><rect x="${x - 2}" y="${base - 22}" width="38" height="6" rx="2" fill="#5e2b1f"/>
       <rect x="${x + 14}" y="${base - 12}" width="6" height="6" fill="#d1a650"/><rect x="${x + 3}" y="${base - 40}" width="28" height="18" rx="2" fill="#2e4a3c"/><rect x="${x + 1}" y="${base - 43}" width="32" height="5" rx="2" fill="#24392e"/>
       <circle cx="${x + 17}" cy="${base - 31}" r="3" fill="#d1a650"/></g>`);
-  const gato = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)"><g class="cg-gato">
+  const gato = (x, base) => out.push(`<g transform="translate(${x} ${base}) scale(1.35)" filter="url(#cg-sombra)"><g class="cg-gato">
       <path d="M0 0c-2-14 10-22 26-22 18 0 30 6 30 18 0 3-1 4-2 4z" fill="#e9e2d4"/><path d="M14-21c8-3 22-2 30 6-6 2-18 2-30-6z" fill="#d48a3c"/>
       <path d="M54 0c8-1 14-6 12-12" stroke="#d48a3c" stroke-width="5" fill="none" stroke-linecap="round"/>
       <circle cx="4" cy="-10" r="10" fill="#e9e2d4"/><path d="M-4-16l1-9 6 5zM8-19l5-7 1 9z" fill="#d48a3c"/><path d="M-1-9q2 2 4 0M6-9q2 2 4 0" stroke="#3a2a20" stroke-width="1" fill="none"/></g></g>`);
-  const orquidea = (cx, base) => out.push(`<g class="cg-obj"><path d="M${cx - 11} ${base}l-3-18h28l-3 18z" fill="#c9cfd6"/><path d="M${cx - 14} ${base - 18}h28" stroke="#2f4f8f" stroke-width="2"/>
+  const orquidea = (cx, base) => out.push(`<g class="cg-obj" filter="url(#cg-sombra)"><path d="M${cx - 11} ${base}l-3-18h28l-3 18z" fill="#c9cfd6"/><path d="M${cx - 14} ${base - 18}h28" stroke="#2f4f8f" stroke-width="2"/>
       <path d="M${cx} ${base - 18}c-6-14-16-18-26-20M${cx} ${base - 18}c4-16 12-24 24-28M${cx} ${base - 18}c-1-14 2-24 6-34" stroke="#4f7a4a" stroke-width="2" fill="none"/>
       <circle cx="${cx + 7}" cy="${base - 52}" r="3" fill="#f2efe6"/><circle cx="${cx + 12}" cy="${base - 48}" r="2.5" fill="#f2efe6"/></g>`);
   // puertas del mueble con miniaturas de tinta
@@ -253,12 +305,16 @@ function chaekgeori() {
       `${[.3, .5, .68].map((k) => `<path d="M${x + w * k} ${y + h - 6}v${-h * .7}" stroke="#5f7a52" stroke-width="2"/><path d="M${x + w * k} ${y + h * .4}l8 -5" stroke="#5f7a52" stroke-width="1.2"/>`).join("")}`,
       `${[0, 1, 2].map((k) => `<path d="M${x + 6} ${y + h * .45 + k * 8}q${w * .2}-6 ${w * .4} 0t${w * .4} 0" stroke="#3f5a6b" stroke-width="1.1" fill="none"/>`).join("")}`,
       `<path d="M${x + w * .2} ${y + h - 8}c4-${h * .4} 10-${h * .55} ${w * .5}-${h * .62}" stroke="#4f7a4a" stroke-width="1.4" fill="none"/><circle cx="${x + w * .66}" cy="${y + h * .32}" r="3" fill="#7d5ba6"/>`][i % 6];
-    out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e6d7b5"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" fill="#f1e7cf" stroke="#b9a67e" stroke-width="1"/>
-      <g class="cg-pintura">${m}</g><circle cx="${i % 2 ? x + 8 : x + w - 8}" cy="${y + h / 2}" r="2.6" fill="#c59a4a"/>`);
+    const hx = i % 2 ? x + 8 : x + w - 8;
+    out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-madera-v)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cg-veta)" opacity=".6" style="mix-blend-mode:multiply"/>
+      <rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" fill="#f1e7cf"/><rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" fill="url(#cg-hanji)"/>
+      <rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/><path d="M${x + 5} ${y + h - 5}h${w - 10}v${-(h - 10)}" fill="none" stroke="#fff" stroke-opacity=".35"/>
+      <g class="cg-pintura" opacity=".85">${m}</g>
+      <rect x="${hx - 3.5}" y="${y + h / 2 - 9}" width="7" height="18" rx="3" fill="url(#cg-laton)" stroke="#6b4e1f" stroke-width=".5"/><circle cx="${hx}" cy="${y + h / 2}" r="2.4" fill="url(#cg-laton)" stroke="#6b4e1f" stroke-width=".5"/>`);
   };
 
   // --- composición ---
-  out.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="url(#cg-madera)"/>`);
+  out.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="url(#cg-madera)"/><rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="url(#cg-veta)" style="mix-blend-mode:multiply"/>`);
   const filas = [[F, 150], [150 + 2 * F, 150], [300 + 3 * F, 112]];
   // fila 1
   let [y, h] = filas[0], b = y + h - 6;
@@ -281,8 +337,11 @@ function chaekgeori() {
   // mueble inferior
   const yP = 412 + 4 * F, hP = H - yP - F, wP = (W - 7 * F) / 6;
   for (let i = 0; i < 6; i++) puerta(F + i * (wP + F), yP, wP, hP, i);
-  const defs = `<defs><linearGradient id="cg-madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3f2d"/><stop offset="1" stop-color="#3b281d"/></linearGradient>
-    <radialGradient id="cg-fondo" cx=".5" cy=".35" r=".9"><stop offset="0" stop-color="#efe2c4"/><stop offset="1" stop-color="#dcc9a2"/></radialGradient></defs>`;
+  // cantos de los tableros: luz arriba, sombra abajo
+  for (const yb of [F + 150, 150 + 2 * F + 150, 300 + 3 * F + 112, yP - F]) out.push(`<rect x="0" y="${yb}" width="${W}" height="${F}" fill="url(#cg-canto)"/>`);
+  out.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="none" stroke="#1d130d" stroke-width="3"/><rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
+    `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#cg-luz)" pointer-events="none"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#cg-grano)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`);
+  const defs = CG_DEFS;
   return `<figure class="chaekgeori entra" aria-label="${esc(t("cg_aria"))}"><svg viewBox="0 0 ${W} ${H}" role="img">${defs}${out.join("")}</svg>
     <figcaption>${esc(t("cg_pie"))}</figcaption></figure>`;
 }
