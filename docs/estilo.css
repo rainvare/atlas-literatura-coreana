@@ -625,3 +625,64 @@ tr:hover td { background: var(--panel-2); }
   .funcion { padding: 14px; } .funcion small { font-size: 12px; }
   .panel { padding: 16px; }
 }
+
+/* =====================================================================
+   v5.1 · Pulido: cabecera en dos filas con menú horizontal, lector blanco,
+   barras jade, buscador adaptable, tarjetas compactas en el teléfono.
+   ===================================================================== */
+.cabecera { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "marca . ajustes" "nav nav nav"; align-items: center; row-gap: 0; padding: 0 clamp(1rem, 3vw, 2rem); }
+.marca { grid-area: marca; padding-block: .6rem; }
+.ajustes { grid-area: ajustes; }
+.pestanas { grid-area: nav; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * clamp(1rem, 3vw, 2rem)); padding: 0 clamp(1rem, 3vw, 2rem) !important; border-top: 1px solid var(--linea) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent); }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestanas a, :root[data-tema="claro"] .pestanas a { border-radius: 0; padding: .7rem .85rem; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pestanas a:hover { background: transparent; color: var(--jade-6); }
+.pestanas a[aria-current="page"], :root[data-tema="claro"] .pestanas a[aria-current="page"] { background: transparent; color: var(--jade-6); border-bottom-color: var(--jade-6); }
+.indice { top: 7.6rem; max-height: calc(100vh - 8.6rem); }
+
+/* Barras de ranking en jade */
+.ranking .barra-r { background: var(--jade-1); }
+.ranking button:hover .barra-r { background: var(--jade-2); }
+
+/* Lector: hoja blanca con margen jade */
+.hoja, :root[data-tema="claro"] .hoja { background: var(--panel); color: var(--texto); border: 1px solid var(--linea); border-radius: 8px; box-shadow: var(--sombra); --texto-2: rgba(0,0,0,.65); --texto-3: rgba(0,0,0,.45); }
+:root:not([data-tema="claro"]) .hoja { --texto-2: rgba(255,255,255,.65); --texto-3: rgba(255,255,255,.45); }
+.linea .es { color: var(--texto-2); border-left: 2px solid var(--jade-2); padding-left: .8rem; }
+.linea.resaltada { background: var(--jade-1); }
+.pal:hover, .pal.activa { background: var(--jade-1); box-shadow: inset 0 -2px 0 var(--jade-5); }
+.pal.nota { text-decoration-color: var(--jade-6); }
+mark.busq { background: color-mix(in srgb, var(--jade-6) 22%, transparent); }
+.interruptor { border-radius: 6px; } .interruptor input { accent-color: var(--jade-6); }
+.indice li a { border-radius: 6px; }
+.indice li a[aria-current="true"] { background: var(--jade-1); color: var(--jade-7); }
+.indice .coleccion { color: var(--jade-6); }
+.popover { border-radius: 8px; border-color: var(--linea); box-shadow: 0 6px 16px 0 rgba(0,0,0,.08), 0 3px 6px -4px rgba(0,0,0,.12), 0 9px 28px 8px rgba(0,0,0,.05); }
+.popover .acciones button { border-radius: 6px; }
+.popover .acciones button:hover { border-color: var(--jade-6); color: var(--jade-6); }
+.obra-tarjeta, .tarjeta-obra { border-radius: 8px; }
+
+/* Buscador (Concordancias): campo ancho, controles debajo en el teléfono */
+.buscador { grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; }
+.buscador button { background: var(--jade-6); color: #fff; border: 1px solid var(--jade-6); min-height: 32px; padding: 4px 15px; cursor: pointer; }
+.buscador button:hover { background: var(--jade-5); }
+.res-es .ref small { color: var(--texto-3); }
+
+@media (max-width: 760px) {
+  .cabecera { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "marca ajustes" "nav nav"; column-gap: .5rem; }
+  .marca b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .marca span { min-width: 0; }
+  .marca small { display: none; }
+  img.sello.logo { width: 32px; height: 32px; }
+  .idiomas button { padding: .25rem .45rem; }
+  .pestanas a { padding: .6rem .7rem; }
+  .indice { top: auto; position: static; max-height: none; }
+  .buscador { grid-template-columns: 1fr 1fr; }
+  .buscador input { grid-column: 1 / -1; }
+  .buscador button { grid-column: 1 / -1; }
+  .kpis { gap: .5rem; }
+  .kpi { padding: 12px 14px; }
+  .kpi b { font-size: 22px; }
+  .kpi span { font-size: 12px; }
+  h1 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+}

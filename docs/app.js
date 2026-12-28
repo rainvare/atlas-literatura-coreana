@@ -1391,7 +1391,7 @@ async function buscar(_, params) {
   const q = params.get("q") || "", modo = params.get("m") || "lema", autorSel = params.get("a") || "", pag = +(params.get("pg") || 0);
   const { obras, autores } = estado.cat;
   vista().innerHTML = `${cabeza("용례 · Concordance", t("buscar_t"), t("buscar_p"))}<div class="panel entra">
-    <form class="buscador" id="f-buscar" style="grid-template-columns:1fr auto auto auto"><input id="q" lang="ko" value="${esc(q)}" autocomplete="off" aria-label="${esc(t("buscar"))}">
+    <form class="buscador" id="f-buscar"><input id="q" lang="ko" value="${esc(q)}" autocomplete="off" aria-label="${esc(t("buscar"))}">
       <select id="modo"><option value="lema" ${modo === "lema" ? "selected" : ""}>${esc(t("modo_lema"))}</option><option value="literal" ${modo === "literal" ? "selected" : ""}>${esc(t("modo_literal"))}</option></select>
       <select id="autor"><option value="">${esc(t("todos_autores"))}</option>${[...autores].sort((a, b) => d3.ascending(nombreAutor(a), nombreAutor(b))).map((a) => `<option value="${esc(a.ko)}" ${a.ko === autorSel ? "selected" : ""}>${esc(nombreAutor(a))}</option>`).join("")}</select>
       <button class="btn principal">${esc(t("buscar"))}</button></form><div id="res"></div></div>`;
@@ -1452,7 +1452,7 @@ async function buscarEs(q, modo, autorSel, pag) {
   const ini = /[a-zñ]/.test(larga[0]) ? larga[0] : "x";
   const idx = await datos(`conc_es/${ini}.json`).catch(() => ({}));
   // Una sola palabra en modo lema: también sus formas (locura → locuras; mar → mares).
-  const claves = modo === "lema" && palabras.length === 1 ? Object.keys(idx).filter((w) => w === larga || (larga.length >= 3 && w.startsWith(larga) && w.length - larga.length <= 3)) : [larga];
+  const claves = modo === "lema" && palabras.length === 1 ? Object.keys(idx).filter((w) => w === larga || w === larga + "s" || w === larga + "es" || (/z$/.test(larga) && w === larga.slice(0, -1) + "ces")) : [larga];
   const vistos = new Set();
   let hits = claves.flatMap((w) => idx[w] || []).filter(([i, p, l]) => { const k = `${i}-${p}-${l}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
     .map(([i, p, l]) => ({ i, p, l }));
