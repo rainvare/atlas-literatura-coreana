@@ -7,7 +7,8 @@ const estado = { idioma: guardado("idioma") || (navigator.language || "es").slic
 if (!TEXTOS[estado.idioma]) estado.idioma = "es";
 const t = (k) => (TEXTOS[estado.idioma][k] ?? TEXTOS.es[k] ?? k);
 const $ = (s, r = document) => r.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// los separadores ornamentales de Wikisource (🙝🙟) no existen en muchas fuentes: se ven como cuadritos
+const esc = (s) => String(s ?? "").replace(/[\u{1F650}-\u{1F67F}]+/gu, "· · ·").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf = (n) => new Intl.NumberFormat(estado.idioma).format(n);
 const vista = () => $("#vista");
 const encod = (id) => encodeURIComponent(id);

@@ -719,7 +719,6 @@ mark.busq { background: color-mix(in srgb, var(--jade-6) 22%, transparent); }
 .tigre-paseo .tigre-tacto { pointer-events: all; cursor: pointer; }
 .chaekgeori svg .cg-tigre { transition: opacity .5s; }
 .chaekgeori svg.sin-tigre .cg-tigre { opacity: 0; }
-.pestanas a.tigre-pisa { color: var(--jade-6); background: var(--jade-1) !important; }
 .tigre-golpe { animation: tigre-golpe .6s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
 @keyframes tigre-golpe { 0% { transform: none; } 20% { transform: translate(var(--gx, 4px), 3px) rotate(1.2deg); } 45% { transform: translate(calc(var(--gx, 4px) * -.6), -2px) rotate(-.8deg); } 70% { transform: translate(1px, 1px) rotate(.3deg); } 100% { transform: none; } }
 .tigre-burbuja { position: fixed; z-index: 46; transform: translate(-50%, -100%); background: var(--panel); color: var(--texto); border: 1px solid var(--linea-2); border-radius: 12px; padding: 4px 10px; font: 600 13px var(--sans); box-shadow: 0 6px 16px rgba(0,0,0,.1); pointer-events: none; animation: tigre-burbuja 1.6s ease-out forwards; }
