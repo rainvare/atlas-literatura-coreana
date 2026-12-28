@@ -197,11 +197,6 @@
     const hb = cabeceraAbajo(), H = innerHeight, lista = [];
     const pest = document.querySelector(".pestanas");
     if (pest) { const r = pest.getBoundingClientRect(); if (r.width > 200) lista.push({ el: pest, tipo: "menu" }); }
-    document.querySelectorAll(".vista .panel, .vista .kpi, .vista h1, .chaekgeori svg, .vista .filtros, .vista .tarjeta-autor, .vista .funcion").forEach((e) => {
-      const r = e.getBoundingClientRect();
-      if (r.width < 150 || r.top < hb + 70 || r.top > H - 40) return;
-      lista.push({ el: e, tipo: e.matches(".kpi") ? "kpi" : e.matches("h1") ? "texto" : e.matches(".chaekgeori svg") ? "estante" : e.querySelector("svg") ? "grafico" : "panel" });
-    });
     return lista;
   }
   const suelo = { el: null, tipo: "suelo" };
@@ -224,7 +219,7 @@
     const opciones = [["caminar", 34], ["sentarse", 14], ["mirar", 8], ["lamer", 9], ["saltar", 22]];
     if (p.tipo === "kpi" || p.tipo === "grafico" || p.tipo === "texto" || p.tipo === "panel") opciones.push(["jugar", 18]);
     if (p.tipo !== "menu" && p.tipo !== "suelo") opciones.push(["estirarse", 6], ["echarse", 5]);
-    if (p.tipo === "menu") opciones.push(["caminar", 30]);
+    if (p.tipo === "menu") opciones.push(["caminar", 30], ["jugar", 14], ["estirarse", 5], ["echarse", 4]);
     if (st.paseo > st.duracion) return volver();
     let tot = opciones.reduce((a, o) => a + o[1], 0), r0 = Math.random() * tot, elegida = "caminar";
     for (const [n, w] of opciones) { if ((r0 -= w) < 0) { elegida = n; break; } }
@@ -232,6 +227,11 @@
       const destino = p.tipo === "menu" ? (st.ox < r.width / 2 ? r.width - margen : margen) : azar(margen, r.width - margen);
       if (Math.abs(destino - st.ox) < 30) return hacer("mirar", { dur: 2 });
       return hacer("caminar", { a: destino, rapido: Math.random() < .2 });
+    }
+    if (elegida === "saltar" && p.tipo === "menu") { // saltito de una pestaña a otra
+      const ox = clamp(st.ox + (Math.random() < .5 ? -1 : 1) * azar(90, 220) * st.esc, margen, r.width - margen);
+      if (Math.abs(ox - st.ox) < 50) return hacer("mirar", { dur: 2 });
+      return saltarA(p, ox);
     }
     if (elegida === "saltar") { const ok = saltarA(elegirPlataforma()); if (!ok) hacer("sentarse", { dur: azar(3, 6) }); return; }
     if (elegida === "sentarse") return hacer("sentarse", { dur: azar(4, 9) });
@@ -255,7 +255,7 @@
     const r = rectDe(p), m = 45 * st.esc;
     const destino = ox ?? clamp(st.x - r.left + azar(-140, 140), m, r.width - m);
     const tx = r.left + destino, ty = r.top;
-    if (Math.hypot(tx - st.x, ty - st.y) > 900) return false;
+    if (Math.hypot(tx - st.x, ty - st.y) > 1600) return false;
     hacer("saltar", { p, ox: destino, x0: st.x, y0: st.y, fase: "agazapar", alto: 40 + Math.max(0, st.y - ty) * .55 });
     st.dir = tx >= st.x ? 1 : -1;
     return true;
@@ -268,7 +268,7 @@
   // juego: la tarjeta, el gráfico o el título reaccionan al zarpazo
   function golpear() {
     const e = st.plataforma?.el; if (!e) return;
-    const blanco = st.plataforma.tipo === "kpi" ? e.querySelector("b") || e : st.plataforma.tipo === "grafico" ? e.querySelector("svg") || e : e;
+    const blanco = st.plataforma.tipo === "menu" ? tabPisada || e : st.plataforma.tipo === "kpi" ? e.querySelector("b") || e : st.plataforma.tipo === "grafico" ? e.querySelector("svg") || e : e;
     blanco.classList.remove("gato-golpe"); void blanco.getBoundingClientRect(); blanco.classList.add("gato-golpe");
     blanco.style.setProperty("--gx", (st.dir * 4) + "px");
     setTimeout(() => blanco.classList.remove("gato-golpe"), 700);
@@ -287,6 +287,7 @@
     if (st.activo) return;
     st.activo = true; st.paseo = 0; st.duracion = azar(150, 210); st.esc = escala();
     svg.classList.add("visible");
+    document.documentElement.classList.add("gato-suelto"); // un solo gato: el del estante se esconde
     const estante = document.querySelector(".chaekgeori .cg-gato");
     const r = estante?.getBoundingClientRect();
     if (r && r.width && r.top > cabeceraAbajo() && r.bottom < innerHeight) {
@@ -297,21 +298,29 @@
       st.pose = { ...base(), ...POSES.echado() };
       hacer("despertar", { dur: 1.6 });
     } else {
-      st.plataforma = suelo; st.dir = -1; st.x = innerWidth + 90 * st.esc; st.y = innerHeight - 3; st.ox = st.x;
-      st.pose = base(); hacer("caminar", { a: innerWidth * azar(.55, .8) });
+      const menu = plataformas().find((p) => p.tipo === "menu");
+      if (menu) {
+        const rm = rectDe(menu);
+        st.plataforma = menu; st.dir = -1; st.ox = rm.width + 90 * st.esc; st.x = rm.left + st.ox; st.y = rm.top;
+        st.pose = base(); hacer("caminar", { a: rm.width * azar(.55, .8), libre: true });
+      } else {
+        st.plataforma = suelo; st.dir = -1; st.x = innerWidth + 90 * st.esc; st.y = innerHeight - 3; st.ox = st.x;
+        st.pose = base(); hacer("caminar", { a: innerWidth * azar(.55, .8) });
+      }
     }
     titulo.textContent = { es: "Un clic: maúlla. Doble clic: se va.", ko: "한 번 누르면 야옹, 두 번 누르면 떠나요.", en: "Click: meow. Double-click: it leaves." }[document.documentElement.lang] || "Miau";
   }
   function volver() {
     const estante = document.querySelector(".chaekgeori .cg-gato"), svgE = estante?.closest("svg");
     const r = estante?.getBoundingClientRect();
-    if (r && svgE?.classList.contains("sin-gato") && r.top > cabeceraAbajo() && r.bottom < innerHeight) {
+    if (r && r.width && r.top > cabeceraAbajo() && r.bottom < innerHeight) {
       return hacer("saltar", { p: null, destinoLibre: [r.left + r.width * .45, r.bottom - 2], x0: st.x, y0: st.y, fase: "agazapar", alto: 60, alFinal: "guardar" });
     }
     hacer("irse");
   }
   function ocultar(definitivo) {
     st.activo = false; svg.classList.remove("visible");
+    document.documentElement.classList.remove("gato-suelto");
     document.querySelectorAll(".chaekgeori svg.sin-gato").forEach((s) => s.classList.remove("sin-gato"));
     tabPisada?.classList.remove("gato-pisa"); tabPisada = null;
     if (!definitivo) setTimeout(aparecer, azar(200, 300) * 1000);
@@ -324,7 +333,7 @@
     // la plataforma se mueve con el scroll; si se pierde, el gato baja
     if (st.plataforma && a.tipo !== "saltar") {
       if (!plataformaValida(st.plataforma)) return caer();
-      const r = rectDe(st.plataforma); st.ox = clamp(st.ox, 10, r.width - 10); st.x = r.left + st.ox; st.y = r.top;
+      const r = rectDe(st.plataforma); if (!a.libre) st.ox = clamp(st.ox, 10, r.width - 10); st.x = r.left + st.ox; st.y = r.top;
     }
     const k = 1 - Math.exp(-dt * 9);
     switch (a.tipo) {
@@ -340,7 +349,7 @@
         st.ox += st.dir * mov; st.fase += mov / ((a.rapido ? 52 : 42) * st.esc);
         if (st.plataforma) st.x = rectDe(st.plataforma).left + st.ox; else st.x += st.dir * mov;
         mezclar(marcha(st.fase, a.rapido), 1 - Math.exp(-dt * 22));
-        if (Math.abs(d) < 1) { st.accion = null; if (st.plataforma === suelo && (st.x < -60 || st.x > innerWidth + 60)) ocultar(); }
+        if (Math.abs(d) < 1) { st.accion = null; if ((st.plataforma === suelo || a.libre) && (st.x < -60 || st.x > innerWidth + 60)) ocultar(); }
         break;
       }
       case "sentarse": case "mirar": case "lamer": case "estirarse": case "echarse": {
@@ -383,6 +392,7 @@
       case "aterrizar": mezclar(POSES.agazapado(), 1 - Math.exp(-dt * 18)); if (a.t > a.dur) st.accion = null; break;
       case "maullar": mezclar({ ...POSES.sentado(), cabeza: -34, ronroneo: a.t > .8 ? 1 : 0 }, k); if (a.t > a.dur) st.accion = null; break;
       case "irse": {
+        if (st.plataforma?.tipo === "menu") { const rm = rectDe(st.plataforma); hacer("caminar", { a: st.x < innerWidth / 2 ? -rm.left - 150 : innerWidth - rm.left + 150, libre: true }); break; }
         if (st.plataforma !== suelo) { caer(); break; }
         hacer("caminar", { a: st.ox < innerWidth / 2 ? -150 : innerWidth + 150, rapido: false });
         break;
